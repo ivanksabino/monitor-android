@@ -5,6 +5,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -114,10 +117,12 @@ internal fun PerfilCabecalho(pessoa: Pessoa, state: State, send: (Action) -> Uni
             }
             .padding(bottom = MonitorSpacing.lg),
     ) {
+        // B7: a capa vai por trás da status bar (edge-to-edge); botões e avatar descem pela altura dela.
+        val statusBar = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
         Box(Modifier.fillMaxWidth()) {
-            Capa(Modifier.fillMaxWidth().height(CapaAltura))
+            Capa(Modifier.fillMaxWidth().height(CapaAltura + statusBar))
             Row(
-                modifier = Modifier.fillMaxWidth().padding(MonitorSpacing.md),
+                modifier = Modifier.fillMaxWidth().padding(top = statusBar).padding(MonitorSpacing.md),
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
                 BotaoVoltar(send)
@@ -132,7 +137,7 @@ internal fun PerfilCabecalho(pessoa: Pessoa, state: State, send: (Action) -> Uni
                 iniciais = pessoa.iniciais,
                 size = MonitorSize.avatar,
                 borderWidth = 4.dp,
-                modifier = Modifier.padding(start = MonitorSpacing.lg, top = CapaAltura - AvatarSobreposicao),
+                modifier = Modifier.padding(start = MonitorSpacing.lg, top = statusBar + CapaAltura - AvatarSobreposicao),
             )
         }
         Column(

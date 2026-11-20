@@ -11,6 +11,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -95,6 +99,9 @@ fun MonitorApp(navigation: AppNavigation, factory: AppFactory, modifier: Modifie
     Scaffold(
         modifier = modifier.fillMaxSize().semantics { testTagsAsResourceId = true },
         containerColor = colors.canvas,
+        // B7: o topo (status bar) fica com cada tela: o Perfil desenha a capa por trás dela (edge-to-edge),
+        // as outras telas recuam pela altura da status bar (ver PilhaDaAba).
+        contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom),
         bottomBar = { BarraDeAbas(navigation.selecionada, onSelecionar = navigation::select) },
     ) { padding ->
         Box(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding)) {
@@ -136,7 +143,15 @@ private fun PilhaDaAba(router: Router, factory: AppFactory) {
         } else {
             defaultPredictivePopTransitionSpec()
         },
-        entryProvider = { key: NavKey -> NavEntry(key) { factory.make(it as Route, router) } },
+        entryProvider = { key: NavKey ->
+            NavEntry(key) {
+                val route = it as Route
+                // Só o Perfil vai por trás da status bar (capa edge-to-edge, B7).
+                Box(if (route is Route.Perfil) Modifier.fillMaxSize() else Modifier.fillMaxSize().statusBarsPadding()) {
+                    factory.make(route, router)
+                }
+            }
+        },
     )
 }
 

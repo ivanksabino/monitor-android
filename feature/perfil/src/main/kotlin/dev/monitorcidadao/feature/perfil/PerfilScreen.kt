@@ -10,7 +10,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -19,6 +21,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -74,6 +77,7 @@ object PerfilTags {
     const val ERRO_TENTAR = "perfil_erro_tentar"
     const val DADOS_SALVOS = "perfil_dados_salvos"
     const val TITULO_OCULTO = "perfil_titulo"
+    const val FAIXA_STATUS_BAR = "perfil_faixa_status_bar"
 
     /** `perfil_stat_presenca`, `perfil_stat_projetos`, `perfil_stat_cota`, `perfil_stat_emendas`. */
     fun stat(chave: String) = "perfil_stat_$chave"
@@ -140,12 +144,17 @@ fun PerfilScreen(
 private fun PerfilConteudo(state: State, send: (Action) -> Unit, sheetAberta: Sheet?) {
     val pessoa = state.pessoa ?: return
     val focos = rememberFocosDeRetorno(sheetAberta)
+    val lista = rememberLazyListState()
+    val capaFora by remember(lista) { derivedStateOf { lista.capaSaiuDaTela() } }
+    // B7: capa por trás da status bar com ícones legíveis sobre o accent; rolada, uma faixa com fundo.
+    IconesDaStatusBar(claros = iconesClarosNaStatusBar(capaFora = capaFora, temaEscuro = Monitor.colors.isDark))
     PullToRefreshBox(
         isRefreshing = state.atualizando,
         onRefresh = { send(Action.PuxouParaAtualizar) },
         modifier = Modifier.fillMaxSize(),
     ) {
         LazyColumn(
+            state = lista,
             modifier = Modifier
                 .fillMaxSize()
                 .testTag(PerfilTags.LISTA),
@@ -200,6 +209,7 @@ private fun PerfilConteudo(state: State, send: (Action) -> Unit, sheetAberta: Sh
                 item(key = "em_breve_${state.secao.chave}") { SecaoEmBreve(state.secao) }
             }
         }
+        if (capaFora) FaixaDaStatusBar()
     }
 }
 
@@ -263,7 +273,7 @@ private fun StatusPagina.paraRodape(): ListFooterState = when (this) {
 /** Primeira carga sem cache: Voltar continua disponível; esqueleto é UM elemento "Carregando perfil". */
 @Composable
 private fun PerfilCarregando(send: (Action) -> Unit) {
-    Column(Modifier.fillMaxSize()) {
+    Column(Modifier.fillMaxSize().statusBarsPadding()) {
         BotaoVoltar(send, Modifier.padding(MonitorSpacing.md))
         TituloOculto()
         SkeletonView(
@@ -282,7 +292,7 @@ private fun PerfilCarregando(send: (Action) -> Unit) {
 /** Erro sem cache: mensagem (anunciada pela live region ao aparecer) + "Tentar de novo" quando faz sentido. */
 @Composable
 private fun PerfilErro(erro: AppError, send: (Action) -> Unit) {
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+    Column(Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState())) {
         BotaoVoltar(send, Modifier.padding(MonitorSpacing.md))
         TituloOculto()
         Column(

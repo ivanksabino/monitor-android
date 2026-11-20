@@ -25,6 +25,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performSemanticsAction
 import dev.monitorcidadao.core.designsystem.MonitorTheme
 import dev.monitorcidadao.core.designsystem.a11y.A11yAnnouncer
@@ -136,6 +137,32 @@ class PerfilScreenA11yTest {
         rule.onNode(hasPaneTitle("Perfil")).assertExists()
         rule.onNodeWithTag(PerfilTags.ERRO_TENTAR).performClick()
         assertEquals(listOf<Action>(Action.TocouTentarDeNovo), acoes)
+    }
+
+    /** B7: ícones claros sobre a capa (tema claro); rolada a capa, faixa com fundo e ícones do tema. */
+    @Test
+    fun `status bar sobre a capa e faixa ao rolar`() {
+        // Lista longa o bastante para rolar a capa para fora numa tela de 2400 dp.
+        setContent(conteudo.copy(posts = AmostrasPosts.paginas(quantas = 4, porPagina = 5).flatten()))
+        val activity = (rule as androidx.compose.ui.test.junit4.AndroidComposeTestRule<*, *>).activity
+        val controle = androidx.core.view.WindowCompat.getInsetsController(activity.window, activity.window.decorView)
+
+        rule.waitForIdle()
+        assertEquals("ícones claros sobre o accent", false, controle.isAppearanceLightStatusBars)
+        rule.onNodeWithTag(PerfilTags.FAIXA_STATUS_BAR).assertDoesNotExist()
+
+        rule.onNodeWithTag(PerfilTags.LISTA).performScrollToIndex(8)
+        rule.waitForIdle()
+        rule.onNodeWithTag(PerfilTags.FAIXA_STATUS_BAR, useUnmergedTree = true).assertExists()
+        assertEquals("ícones escuros sobre a faixa clara", true, controle.isAppearanceLightStatusBars)
+    }
+
+    @Test
+    fun `cor dos icones da status bar segue capa e tema`() {
+        assertTrue(iconesClarosNaStatusBar(capaFora = false, temaEscuro = false))
+        assertTrue(!iconesClarosNaStatusBar(capaFora = true, temaEscuro = false))
+        assertTrue(!iconesClarosNaStatusBar(capaFora = false, temaEscuro = true))
+        assertTrue(iconesClarosNaStatusBar(capaFora = true, temaEscuro = true))
     }
 
     /** D-13: mensagens de erro com o texto do iOS. */
