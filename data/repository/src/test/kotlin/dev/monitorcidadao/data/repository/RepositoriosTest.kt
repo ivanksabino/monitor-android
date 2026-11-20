@@ -11,6 +11,7 @@ import dev.monitorcidadao.domain.PessoaId
 import dev.monitorcidadao.domain.PostId
 import dev.monitorcidadao.domain.PostTipo
 import dev.monitorcidadao.domain.StatusPagina
+import dev.monitorcidadao.domain.repository.PoliticaRede
 import dev.monitorcidadao.domain.repository.EnvioSeguir
 import dev.monitorcidadao.domain.usecase.ObterPerfil
 import dev.monitorcidadao.domain.usecase.ResultadoSeguir
@@ -62,17 +63,26 @@ class RepositoriosTest {
 
     @Test
     fun `pessoa revalidada vai para o banco e o fluxo observado recebe`() = runTest {
-        pessoas.observar(ana).test {
+        pessoas.observarPessoa(ana).test {
             assertNull(awaitItem())
-            pessoas.revalidar(ana)
+            assertEquals("Ana Ribeiro", pessoas.revalidarPessoa(ana).nome)
             assertEquals("Ana Ribeiro", awaitItem()!!.nome)
             cancelAndIgnoreRemainingEvents()
         }
     }
 
     @Test
+    fun `pessoaSalva le o cache sem ir a rede`() = runTest {
+        assertNull(pessoas.pessoaSalva(ana))
+        pessoas.revalidarPessoa(ana, PoliticaRede.IgnorarCache)
+        val pedidosAntes = rotas.pedidos.size
+        assertEquals("Ana Ribeiro", pessoas.pessoaSalva(ana)?.nome)
+        assertEquals(pedidosAntes, rotas.pedidos.size)
+    }
+
+    @Test
     fun `ObterPerfil serve o cache e revalida, e offline mantem o cache`() = runTest {
-        pessoas.revalidar(ana) // aquece o cache
+        pessoas.revalidarPessoa(ana) // aquece o cache
         rotas.falharCom = 503
 
         ObterPerfil(pessoas)(ana).test {
@@ -87,7 +97,7 @@ class RepositoriosTest {
 
     @Test
     fun `pessoa inexistente vira NaoEncontrado`() = runTest {
-        val erro = runCatching { pessoas.revalidar(PessoaId("nao-existe")) }.exceptionOrNull()
+        val erro = runCatching { pessoas.revalidarPessoa(PessoaId("nao-existe")) }.exceptionOrNull()
         assertEquals(AppError.NaoEncontrado, (erro as AppException).erro)
     }
 
@@ -98,14 +108,14 @@ class RepositoriosTest {
         }
         val repo = DefaultPessoaRepository(server.httpClient(), discoCheio)
 
-        val erro = runCatching { repo.revalidar(ana) }.exceptionOrNull()
+        val erro = runCatching { repo.revalidarPessoa(ana) }.exceptionOrNull()
 
         assertEquals(AppError.Desconhecido, (erro as AppException).erro)
     }
 
     @Test
     fun `id que nao cabe na URL vira NaoEncontrado sem ir a rede`() = runTest {
-        val erro = runCatching { pessoas.revalidar(PessoaId("..")) }.exceptionOrNull()
+        val erro = runCatching { pessoas.revalidarPessoa(PessoaId("..")) }.exceptionOrNull()
 
         assertEquals(AppError.NaoEncontrado, (erro as AppException).erro)
         assertTrue(rotas.pedidos.isEmpty())

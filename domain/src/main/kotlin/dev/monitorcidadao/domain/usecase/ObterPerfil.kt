@@ -5,6 +5,7 @@ import dev.monitorcidadao.domain.AppException
 import dev.monitorcidadao.domain.Pessoa
 import dev.monitorcidadao.domain.PessoaId
 import dev.monitorcidadao.domain.repository.PessoaRepository
+import dev.monitorcidadao.domain.repository.PoliticaRede
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -38,7 +39,7 @@ class ObterPerfil(private val pessoas: PessoaRepository) {
         val revalidacao = MutableStateFlow<Revalidacao>(Revalidacao.EmAndamento)
         launch {
             revalidacao.value = try {
-                pessoas.revalidar(id, forcarRede)
+                pessoas.revalidarPessoa(id, if (forcarRede) PoliticaRede.IgnorarCache else PoliticaRede.Padrao)
                 Revalidacao.Ok
             } catch (e: CancellationException) {
                 throw e
@@ -50,7 +51,7 @@ class ObterPerfil(private val pessoas: PessoaRepository) {
                 Revalidacao.Falhou(AppError.Desconhecido)
             }
         }
-        combine(pessoas.observar(id), revalidacao) { pessoa, r ->
+        combine(pessoas.observarPessoa(id), revalidacao) { pessoa, r ->
             PerfilCarregado(
                 pessoa = pessoa,
                 revalidando = r == Revalidacao.EmAndamento,

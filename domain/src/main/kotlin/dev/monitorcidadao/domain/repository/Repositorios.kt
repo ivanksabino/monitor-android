@@ -12,16 +12,29 @@ import kotlinx.coroutines.flow.Flow
 // Interfaces que o Domain exige; as implementações concretas ficam no Data.
 // Falhas chegam como [AppException] (erro de rede nunca sai do Data).
 
+/** Como uma leitura da rede trata o cache HTTP (mesmo nome e casos do iOS, D-12). */
+enum class PoliticaRede {
+    /** Segue o cache HTTP do servidor (e entra num GET idêntico já em voo). */
+    Padrao,
+
+    /** Sempre vai à rede (puxar para atualizar). */
+    IgnorarCache,
+}
+
+/** Perfil: cache local + rede. Mesmos nomes de método do `PessoaRepository` do iOS (D-12). */
 interface PessoaRepository {
-    /** Cache local do perfil; emite de novo a cada gravação. `null` = nunca baixado. */
-    fun observar(id: PessoaId): Flow<Pessoa?>
+    /** O que está salvo no aparelho (`null` = nunca carregado). */
+    suspend fun pessoaSalva(id: PessoaId): Pessoa?
 
     /**
-     * Busca o perfil na rede e grava no cache (quem observa recebe o novo valor).
-     * [forcarRede] = puxar para atualizar (não pega carona em chamada já em voo).
+     * Busca o perfil na rede, grava no cache (quem observa recebe o novo valor) e devolve a versão nova.
+     * [politica] = [PoliticaRede.IgnorarCache] no puxar para atualizar (não pega carona em chamada já em voo).
      * @throws AppException
      */
-    suspend fun revalidar(id: PessoaId, forcarRede: Boolean = false)
+    suspend fun revalidarPessoa(id: PessoaId, politica: PoliticaRede = PoliticaRede.Padrao): Pessoa
+
+    /** Cache local do perfil; emite o valor atual e de novo a cada gravação. `null` = nunca baixado. */
+    fun observarPessoa(id: PessoaId): Flow<Pessoa?>
 }
 
 interface PostsRepository {

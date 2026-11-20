@@ -13,6 +13,7 @@ import dev.monitorcidadao.domain.PessoaResumo
 import dev.monitorcidadao.domain.ResumoMandato
 import dev.monitorcidadao.domain.repository.EnvioSeguir
 import dev.monitorcidadao.domain.repository.PessoaRepository
+import dev.monitorcidadao.domain.repository.PoliticaRede
 import dev.monitorcidadao.domain.repository.SeguindoRepository
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.Flow
@@ -56,14 +57,18 @@ object Amostras {
 class FakePessoaRepository(inicial: Map<PessoaId, Pessoa> = emptyMap()) : PessoaRepository {
     private val cache = MutableStateFlow(inicial)
     var revalidarCom: suspend (PessoaId) -> Pessoa = { throw AppException(AppError.SemConexao) }
+    /** Cada revalidação: id e se ignorou o cache ([PoliticaRede.IgnorarCache]). */
     val revalidacoes = mutableListOf<Pair<PessoaId, Boolean>>()
 
-    override fun observar(id: PessoaId): Flow<Pessoa?> = cache.map { it[id] }.distinctUntilChanged()
+    override suspend fun pessoaSalva(id: PessoaId): Pessoa? = cache.value[id]
 
-    override suspend fun revalidar(id: PessoaId, forcarRede: Boolean) {
-        revalidacoes += id to forcarRede
+    override fun observarPessoa(id: PessoaId): Flow<Pessoa?> = cache.map { it[id] }.distinctUntilChanged()
+
+    override suspend fun revalidarPessoa(id: PessoaId, politica: PoliticaRede): Pessoa {
+        revalidacoes += id to (politica == PoliticaRede.IgnorarCache)
         val nova = revalidarCom(id)
         cache.update { it + (id to nova) }
+        return nova
     }
 }
 

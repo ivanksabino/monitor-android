@@ -24,11 +24,13 @@ import dev.monitorcidadao.domain.Post
 import dev.monitorcidadao.domain.PostId
 import dev.monitorcidadao.domain.repository.EnvioSeguir
 import dev.monitorcidadao.domain.repository.PessoaRepository
+import dev.monitorcidadao.domain.repository.PoliticaRede
 import dev.monitorcidadao.domain.repository.PostsRepository
 import dev.monitorcidadao.domain.repository.SeguindoRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
 /** Relógio injetável (epoch millis) para os carimbos `salvo_em`/`criado_em`. */
@@ -64,14 +66,18 @@ class DefaultPessoaRepository(
     private val relogio: Relogio = System::currentTimeMillis,
 ) : PessoaRepository {
 
-    override fun observar(id: PessoaId): Flow<Pessoa?> =
+    override suspend fun pessoaSalva(id: PessoaId): Pessoa? = observarPessoa(id).first()
+
+    override fun observarPessoa(id: PessoaId): Flow<Pessoa?> =
         dao.observar(id.valor).map { it?.paraDominioOuNull() }.distinctUntilChanged()
 
-    override suspend fun revalidar(id: PessoaId, forcarRede: Boolean) {
+    override suspend fun revalidarPessoa(id: PessoaId, politica: PoliticaRede): Pessoa {
+        val forcarRede = politica == PoliticaRede.IgnorarCache
         val pessoa = comErroDeApp { http.send(Endpoints.pessoa(id.valor, forcarRede)) }.paraDominio()
         // A tela observa o banco: sem gravar, a revalidação não chega a ela. Por isso não é
         // melhor esforço como no feed, e a falha vira erro de revalidação.
         comErroDeBanco { dao.salvar(pessoa.paraEntidade(relogio())) }
+        return pessoa
     }
 }
 
