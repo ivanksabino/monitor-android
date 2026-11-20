@@ -241,8 +241,11 @@ private fun PostBlocoView(bloco: PostBloco, format: MonitorFormat) {
                 )
             }
         }
+        // D-22: "12.900 reais, gasto" (valor por extenso, depois o rótulo), igual nas duas plataformas.
         is PostBloco.ValorDestaque -> Column(
-            modifier = Modifier.a11yElement(format.rotuloValor(bloco.rotulo, format.moedaDestaquePorExtenso(bloco.centavos))),
+            modifier = Modifier.a11yElement(
+                stringResource(R.string.ds_post_valor_a11y, format.moedaDestaquePorExtenso(bloco.centavos), bloco.rotulo),
+            ),
         ) {
             Text(format.moedaDestaque(bloco.centavos), style = MonitorType.stat, color = colors.signalGasto)
             Text(bloco.rotulo, style = MonitorType.caption, color = colors.muted)

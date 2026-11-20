@@ -55,6 +55,8 @@
     <string name="ds_post_titulo_generico_a11y">%1$s. %2$s</string>
     <string name="ds_post_ver_explicacao">Ver explicação</string>
     <string name="ds_post_ver_explicacao_a11y">Ver explicação: %1$s</string>
+    <!-- Valor de destaque do post (D-22): "<valor por extenso>, <rótulo>" -->
+    <string name="ds_post_valor_a11y">%1$s, %2$s</string>
     <string name="ds_post_fonte">Fonte: %1$s</string>
     <string name="ds_placar_visual_sim">Sim %1$d</string>
     <string name="ds_placar_visual_nao">Não %1$d</string>

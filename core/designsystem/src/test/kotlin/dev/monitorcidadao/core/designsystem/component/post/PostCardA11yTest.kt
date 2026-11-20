@@ -100,7 +100,7 @@ class PostCardA11yTest {
             ),
         )
         // Abaixo de R$ 100 mil o destaque vai inteiro, igual ao título do post (BUG-008).
-        rule.onNodeWithContentDescription("Cota parlamentar: 18.500 reais").assertExists()
+        rule.onNodeWithContentDescription("18.500 reais, Cota parlamentar").assertExists()
         rule.onNodeWithText("R$ 18.500").assertDoesNotExist() // visual fora da árvore: um elemento só
     }
 
@@ -110,11 +110,17 @@ class PostCardA11yTest {
             PostCardModel(
                 id = "post-9006", tipo = PostTipo.Gastou, publicadoEm = LocalDate.of(2027, 3, 11),
                 titulo = "Gastou R$ 12.900 com passagens", corpo = "",
-                blocos = listOf(PostBloco.ValorDestaque(1_290_000, "gasto"), PostBloco.ValorDestaque(11_234_018, "cota")),
+                blocos = listOf(
+                    PostBloco.ValorDestaque(1_290_000, "gasto"),
+                    PostBloco.ValorDestaque(11_234_018, "cota"),
+                    PostBloco.ValorDestaque(840_000_000, "em emendas indicadas"),
+                ),
             ),
         )
-        rule.onNodeWithContentDescription("gasto: 12.900 reais").assertExists()
-        rule.onNodeWithContentDescription("cota: 112 mil reais").assertExists()
+        rule.onNodeWithContentDescription("12.900 reais, gasto").assertExists()
+        rule.onNodeWithContentDescription("112 mil reais, cota").assertExists()
+        rule.onNodeWithContentDescription("8,4 milhões de reais, em emendas indicadas").assertExists()
+        rule.onNodeWithContentDescription("gasto: 12.900 reais").assertDoesNotExist()
     }
 
     @Test
