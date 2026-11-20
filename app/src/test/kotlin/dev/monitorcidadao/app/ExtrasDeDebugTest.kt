@@ -47,6 +47,17 @@ class ExtrasDeDebugTest {
         )
     }
 
+    /** D-31: `--es fixtures_dinheiro vazio|falha_1` e `--ez ff_mostraDinheiro false`, como no iOS. */
+    @Test
+    fun `le a variante da secao Dinheiro e a flag mostraDinheiro`() {
+        assertEquals(
+            ExtrasDeDebug(fixturesDinheiro = "vazio", flags = mapOf(FeatureFlag.MostraDinheiro to false)),
+            ExtrasDeDebug.de(mapOf("fixtures_dinheiro" to "vazio", "ff_mostraDinheiro" to false)),
+        )
+        assertEquals(ExtrasDeDebug(fixturesDinheiro = "falha_1"), ExtrasDeDebug.de(mapOf("fixtures_dinheiro" to " FALHA_1 ")))
+        assertTrue(ExtrasDeDebug.de(mapOf("fixtures_dinheiro" to "outra")).vazio)
+    }
+
     @Test
     fun `sem extras nada muda`() {
         assertTrue(ExtrasDeDebug.de(emptyMap()).vazio)

@@ -24,6 +24,23 @@ class FixtureSettings(
 
     /** Desligado: as chamadas seguem para a rede de verdade (extra `fixtures false`, como `-fixtures NO` no iOS). */
     @Volatile var enabled: Boolean = enabled
+
+    /** Variante da rota da seção Dinheiro (extra `fixtures_dinheiro`, D-31). */
+    @Volatile var dinheiro: VarianteDinheiro? = null
+
+    /**
+     * `falha_1`: a chamada (`okhttp3.Call`) que consumiu a falha. As novas tentativas do retry automático da
+     * mesma chamada também falham; senão o GET se recuperaria sozinho e a tela nunca veria o erro.
+     */
+    private var chamadaDaFalha: Any? = null
+
+    /** `true` se [chamada] é a que responde 503 na variante `falha_1` (a primeira da rota no processo). */
+    @Synchronized
+    internal fun falhaDinheiro(chamada: Any): Boolean {
+        if (dinheiro != VarianteDinheiro.Falha1) return false
+        if (chamadaDaFalha == null) chamadaDaFalha = chamada
+        return chamadaDaFalha === chamada
+    }
 }
 
 /**
@@ -46,11 +63,15 @@ class FixtureInterceptor(
         if (settings.failureMode || request.url.queryParameter("fail") == "1") {
             return request.error(503, "indisponivel", "Serviço indisponível (modo falha das fixtures).")
         }
-        return when (val route = FixtureRouter.route(request.method, request.url)) {
+        if (FixtureRouter.isDinheiro(request.method, request.url) && settings.falhaDinheiro(chain.call())) {
+            return request.error(503, "indisponivel", "Serviço indisponível (fixtures_dinheiro=falha_1).")
+        }
+        return when (val route = FixtureRouter.route(request.method, request.url, settings.dinheiro)) {
             FixtureResponse.NoContent -> request.respond(204, null)
             FixtureResponse.NotFound -> request.error(404, "nao_encontrado", "Rota sem fixture.")
-            is FixtureResponse.Json -> source.read(route.file)
-                ?.let { request.respond(200, it, route.file) }
+            is FixtureResponse.Json -> listOfNotNull(route.file, route.alternativa)
+                .firstNotNullOfOrNull { arquivo -> source.read(arquivo)?.let { arquivo to it } }
+                ?.let { (arquivo, json) -> request.respond(200, json, arquivo) }
                 ?: request.error(404, "nao_encontrado", "Fixture ${route.file} não encontrada.")
         }
     }

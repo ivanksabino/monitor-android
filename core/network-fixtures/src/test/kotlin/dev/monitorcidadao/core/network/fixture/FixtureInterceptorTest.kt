@@ -12,6 +12,8 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonObject
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
@@ -41,9 +43,35 @@ class FixtureInterceptorTest {
         }
 
         @Test
+        fun `rota da secao Dinheiro e suas variantes`() {
+            assertEquals(FixtureResponse.Json("dinheiro_cam-1001.json"), route("GET", "/v1/pessoas/cam-1001/dinheiro"))
+            assertEquals(
+                FixtureResponse.Json("dinheiro_cam-1001_vazio.json", alternativa = "dinheiro_cam-1001.json"),
+                FixtureRouter.route("GET", "$base/v1/pessoas/cam-1001/dinheiro".toHttpUrl(), VarianteDinheiro.Vazio),
+            )
+            assertEquals(
+                FixtureResponse.Json("dinheiro_sen-2001.json"),
+                FixtureRouter.route("GET", "$base/v1/pessoas/sen-2001/dinheiro".toHttpUrl(), VarianteDinheiro.Falha1),
+            )
+            assertEquals(FixtureResponse.NotFound, route("POST", "/v1/pessoas/cam-1001/dinheiro"))
+            assertEquals(FixtureResponse.NotFound, route("GET", "/v1/pessoas/cam-1001/dinheiro/2027"))
+            assertTrue(FixtureRouter.isDinheiro("GET", "$base/v1/pessoas/cam-1001/dinheiro".toHttpUrl()))
+            assertFalse(FixtureRouter.isDinheiro("GET", "$base/v1/pessoas/cam-1001".toHttpUrl()))
+        }
+
+        @Test
+        fun `chave fixtures_dinheiro com os valores do iOS`() {
+            assertEquals(VarianteDinheiro.Vazio, VarianteDinheiro.de("vazio"))
+            assertEquals(VarianteDinheiro.Falha1, VarianteDinheiro.de("falha_1"))
+            assertNull(VarianteDinheiro.de("outra"))
+            assertNull(VarianteDinheiro.de(null))
+        }
+
+        @Test
         fun `todo arquivo apontado pelas rotas existe nas fixtures`() {
+            assertTrue(Fixtures.readOrNull("dinheiro_cam-1001_vazio.json") != null)
             listOf("cam-1001", "cam-1002", "sen-2001").forEach { id ->
-                listOf("pessoa_$id.json", "posts_${id}_p1.json", "posts_${id}_p2.json", "posts_${id}_p3.json")
+                listOf("pessoa_$id.json", "dinheiro_$id.json", "posts_${id}_p1.json", "posts_${id}_p2.json", "posts_${id}_p3.json")
                     .forEach { assertTrue(Fixtures.readOrNull(it) != null, "fixture $it") }
             }
         }
@@ -82,6 +110,42 @@ class FixtureInterceptorTest {
         assertEquals(3, latencySleeper.sleeps.size)
         assertTrue(latencySleeper.sleeps.all { it in 400.milliseconds..900.milliseconds })
     }
+
+    @Serializable
+    data class DinheiroEco(val pessoa_id: String, val cota: JsonObject)
+
+    private fun dinheiroEndpoint(id: String) = HttpEndpoint("/v1/pessoas/$id/dinheiro", DinheiroEco.serializer())
+
+    @Test
+    fun `serve a secao Dinheiro`() = runBlocking {
+        val resposta = client().send(dinheiroEndpoint("sen-2001"))
+        assertEquals("sen-2001", resposta.pessoa_id)
+    }
+
+    @Test
+    fun `variante vazio serve o arquivo _vazio e cai no normal quando ele nao existe`() = runBlocking {
+        settings.dinheiro = VarianteDinheiro.Vazio
+        val vazio = client().send(dinheiroEndpoint("cam-1001"))
+        assertEquals("[]", vazio.cota["meses"].toString())
+        val semVariante = client().send(dinheiroEndpoint("cam-1002"))
+        assertTrue(semVariante.cota["meses"].toString().contains("2027-10"))
+    }
+
+    @Test
+    fun `falha_1 derruba so a primeira chamada da rota, com as novas tentativas dela`() = runBlocking {
+        settings.dinheiro = VarianteDinheiro.Falha1
+        val client = client()
+        // As outras rotas não são afetadas.
+        assertEquals("cam-1002", client.send(HttpEndpoint("/v1/pessoas/cam-1002", PessoaEco.serializer())).id)
+        val error = assertThrows<NetworkError.Http> { client.send(dinheiroEndpoint("cam-1002")) }
+        assertEquals(503, error.status)
+        assertEquals(2, retrySleeper.sleeps.size, "o retry automático tentou de novo e falhou junto")
+        assertEquals("cam-1002", client.send(dinheiroEndpoint("cam-1002")).pessoa_id)
+        assertEquals("cam-1001", client.send(dinheiroEndpoint("cam-1001")).pessoa_id)
+    }
+
+    @Serializable
+    data class PessoaEco(val id: String)
 
     @Test
     fun `seguir responde 204`() = runBlocking {

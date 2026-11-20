@@ -6,6 +6,7 @@ import dev.monitorcidadao.core.featureflags.FeatureFlags
 import dev.monitorcidadao.core.network.fixture.AssetFixtureSource
 import dev.monitorcidadao.core.network.fixture.FixtureInterceptor
 import dev.monitorcidadao.core.network.fixture.FixtureSettings
+import dev.monitorcidadao.core.network.fixture.VarianteDinheiro
 import dev.monitorcidadao.core.network.interceptor.HttpLogger
 import okhttp3.Interceptor
 import kotlin.time.Duration.Companion.milliseconds
@@ -25,5 +26,6 @@ internal class BuildNetwork(context: Context, flags: FeatureFlags) {
         extras.fixtures?.let { fixtureSettings.enabled = it }
         extras.fixturesFalha?.let { fixtureSettings.failureMode = it }
         extras.fixturesLatenciaMs?.let { ms -> fixtureSettings.latency = ms.milliseconds..ms.milliseconds }
+        extras.fixturesDinheiro?.let { fixtureSettings.dinheiro = VarianteDinheiro.de(it) }
     }
 }
