@@ -12,6 +12,7 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import dev.monitorcidadao.core.designsystem.MonitorTheme
 import dev.monitorcidadao.core.designsystem.a11y.A11yAnnouncer
@@ -45,6 +46,8 @@ class PostScreenA11yTest {
         rule.onNodeWithTag(PostTags.TITULO)
             .assertTextEquals("Votou sim no PL do transporte escolar rural")
             .assert(isHeading())
+        // D-24: corpo igual ao do iOS.
+        rule.onNodeWithText("A explicação deste post chega em breve.").assertExists()
         assertEquals(listOf("Votou sim no PL do transporte escolar rural"), titulos())
         rule.onNode(SemanticsMatcher.expectValue(SemanticsProperties.PaneTitle, "Post")).assertExists()
     }

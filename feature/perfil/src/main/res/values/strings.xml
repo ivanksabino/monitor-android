@@ -95,5 +95,5 @@
     <string name="sheet_perfil_fechar">Fechar</string>
     <!-- Placeholder do post -->
     <string name="post_titulo">Post</string>
-    <string name="post_em_construcao">Em construção</string>
+    <string name="post_em_breve">A explicação deste post chega em breve.</string>
 </resources>

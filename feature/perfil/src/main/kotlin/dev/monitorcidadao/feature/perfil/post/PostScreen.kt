@@ -43,7 +43,8 @@ fun PostRoute(viewModel: PostViewModel) {
 /**
  * Tela "Post" (placeholder), igual ao iOS (`PostView`): Voltar visível (primeiro foco, a11y §1) com
  * "Post" ao lado como título da barra (rótulo pequeno, não é cabeçalho); o h1 com `post_titulo` é o
- * TÍTULO DO POST ("Post" só enquanto carrega ou se o post não está salvo); depois, "Em construção".
+ * TÍTULO DO POST ("Post" só enquanto carrega ou se o post não está salvo); depois, o corpo do iOS
+ * "A explicação deste post chega em breve." (D-24).
  * O `paneTitle` fica fixo em "Post" para o TalkBack não anunciar a troca de novo quando o título chega.
  */
 @Composable
@@ -76,6 +77,6 @@ fun PostScreen(state: PostViewModel.State, send: (PostViewModel.Action) -> Unit)
             level = HeadingLevel.H1,
             modifier = Modifier.testTag(PostTags.TITULO),
         )
-        Text(text = stringResource(R.string.post_em_construcao), style = MonitorType.body, color = colors.body)
+        Text(text = stringResource(R.string.post_em_breve), style = MonitorType.body, color = colors.body)
     }
 }
