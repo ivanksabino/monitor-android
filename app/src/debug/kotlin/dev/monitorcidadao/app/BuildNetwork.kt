@@ -8,6 +8,7 @@ import dev.monitorcidadao.core.network.fixture.FixtureInterceptor
 import dev.monitorcidadao.core.network.fixture.FixtureSettings
 import dev.monitorcidadao.core.network.interceptor.HttpLogger
 import okhttp3.Interceptor
+import kotlin.time.Duration.Companion.milliseconds
 
 /** Debug: log de rede + servidor de fixtures (assets gerados de contracts/fixtures) dentro da pilha real. */
 internal class BuildNetwork(context: Context, flags: FeatureFlags) {
@@ -18,4 +19,11 @@ internal class BuildNetwork(context: Context, flags: FeatureFlags) {
     val interceptors: List<Interceptor> = listOf(
         FixtureInterceptor(AssetFixtureSource(context.assets), fixtureSettings),
     )
+
+    /** Controles de automação (D-21): valem para as próximas chamadas (os ajustes são lidos a cada uma). */
+    fun aplicar(extras: ExtrasDeDebug) {
+        extras.fixtures?.let { fixtureSettings.enabled = it }
+        extras.fixturesFalha?.let { fixtureSettings.failureMode = it }
+        extras.fixturesLatenciaMs?.let { ms -> fixtureSettings.latency = ms.milliseconds..ms.milliseconds }
+    }
 }

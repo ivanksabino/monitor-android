@@ -110,4 +110,12 @@ class FixtureInterceptorTest {
         assertEquals(404, error.status)
         assertEquals("nao_encontrado", error.apiError?.codigo)
     }
+
+    @Test
+    fun `fixtures desligadas seguem para a rede sem latencia artificial`() = runBlocking {
+        settings.enabled = false
+        val error = assertThrows<NetworkError> { client(retry = null).send(ecoEndpoint("/v1/seguindo")) }
+        assertTrue(error !is NetworkError.Http, "não respondeu fixture: foi à rede ($error)")
+        assertTrue(latencySleeper.sleeps.isEmpty())
+    }
 }

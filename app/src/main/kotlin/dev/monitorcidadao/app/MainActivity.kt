@@ -20,7 +20,10 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
-        val factory = AppFactory((application as MonitorApplication).container)
+        val container = (application as MonitorApplication).container
+        // Antes de montar as telas: as flags são lidas quando cada ViewModel nasce.
+        aplicarExtrasDeDebug(container, intent)
+        val factory = AppFactory(container)
         // Deep link de abertura (monitorcidadao://perfil/{id}); na recriação a pilha já está no ShellViewModel.
         if (savedInstanceState == null) shell.navigation.abrir(intent?.dataString)
         setContent {
@@ -33,6 +36,14 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
+        aplicarExtrasDeDebug((application as MonitorApplication).container, intent)
         shell.navigation.abrir(intent.dataString)
+    }
+
+    /** Controles de automação por intent extra (D-21), lidos só no build Debug. */
+    private fun aplicarExtrasDeDebug(container: AppContainer, intent: Intent?) {
+        if (!BuildConfig.DEBUG) return
+        val extras = ExtrasDeDebug.de(intent?.extras)
+        if (!extras.vazio) container.aplicarExtrasDeDebug(extras)
     }
 }

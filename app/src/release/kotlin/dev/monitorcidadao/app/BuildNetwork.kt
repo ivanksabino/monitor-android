@@ -10,4 +10,7 @@ import okhttp3.Interceptor
 internal class BuildNetwork(context: Context, flags: FeatureFlags) {
     val logger: HttpLogger? = null
     val interceptors: List<Interceptor> = emptyList()
+
+    /** Release não tem controles de automação. */
+    fun aplicar(extras: ExtrasDeDebug) = Unit
 }

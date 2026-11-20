@@ -11,15 +11,19 @@ import kotlin.random.Random
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 
-/** Ajustes do servidor de fixtures. Mutável em runtime (menu de debug / flag). */
+/** Ajustes do servidor de fixtures. Mutável em runtime (menu de debug / extras de automação). */
 class FixtureSettings(
     latency: ClosedRange<Duration> = 400.milliseconds..900.milliseconds,
     failureMode: Boolean = false,
+    enabled: Boolean = true,
 ) {
     @Volatile var latency: ClosedRange<Duration> = latency
 
     /** Ligado: toda chamada responde 503 (equivale a `?fail=1`). */
     @Volatile var failureMode: Boolean = failureMode
+
+    /** Desligado: as chamadas seguem para a rede de verdade (extra `fixtures false`, como `-fixtures NO` no iOS). */
+    @Volatile var enabled: Boolean = enabled
 }
 
 /**
@@ -36,6 +40,7 @@ class FixtureInterceptor(
 
     override fun intercept(chain: Interceptor.Chain): Response {
         val request = chain.request()
+        if (!settings.enabled) return chain.proceed(request)
         sleeper.sleep(randomLatency(), chain.call())
 
         if (settings.failureMode || request.url.queryParameter("fail") == "1") {

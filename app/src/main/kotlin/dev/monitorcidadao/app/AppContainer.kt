@@ -60,6 +60,12 @@ class AppContainer(context: Context) : AppDependencies {
     /** Um só para o app inteiro: os locks dele (local e por pessoa) valem para os toques em Seguir de qualquer tela. */
     override val seguirPessoa: SeguirPessoa by lazy { SeguirPessoa(seguindoRepository) }
 
+    /** Extras de automação da `MainActivity` (D-21). Só chamado no build Debug. */
+    internal fun aplicarExtrasDeDebug(extras: ExtrasDeDebug) {
+        extras.flags.forEach { (flag, valor) -> featureFlags.set(flag, valor) }
+        buildNetwork.aplicar(extras)
+    }
+
     init {
         // Imagens: cliente sem os interceptors da API (sem token, sem fixtures) e com Dispatcher próprio.
         RemoteImageLoader.install(appContext) { httpClient.imageCallFactory() }
