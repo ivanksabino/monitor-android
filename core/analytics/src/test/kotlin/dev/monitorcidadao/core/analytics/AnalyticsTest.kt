@@ -38,6 +38,8 @@ class AnalyticsTest {
             AnalyticsEvent.AbriuAlertas("x"),
             AnalyticsEvent.CarregouPagina(Tela.Perfil, 2),
             AnalyticsEvent.ErroDeRede(Tela.Perfil, "x"),
+            AnalyticsEvent.SelecionouMesCota("x", "2027-03"),
+            AnalyticsEvent.AbriuLinkExterno("x", "notas_cota"),
         )
         assertEquals(
             listOf(
@@ -53,9 +55,13 @@ class AnalyticsTest {
                 "abriu_alertas" to setOf("pessoa_id"),
                 "carregou_pagina" to setOf("tela", "pagina"),
                 "erro_de_rede" to setOf("tela", "codigo"),
+                "selecionou_mes_cota" to setOf("pessoa_id", "mes"),
+                "abriu_link_externo" to setOf("pessoa_id", "destino"),
             ),
             eventos.map { it.name to it.params.keys },
         )
         assertEquals("2", AnalyticsEvent.CarregouPagina(Tela.Perfil, 2).params["pagina"])
+        assertEquals("2027-03", AnalyticsEvent.SelecionouMesCota("x", "2027-03").params["mes"])
+        assertEquals("notas_cota", AnalyticsEvent.AbriuLinkExterno("x", "notas_cota").params["destino"])
     }
 }

@@ -80,4 +80,16 @@ sealed interface AnalyticsEvent {
         override val name = "erro_de_rede"
         override val params = mapOf("tela" to tela.key, "codigo" to codigo)
     }
+
+    /** Toque num mês do gráfico da cota (seção Dinheiro). [mes] em `AAAA-MM`. */
+    data class SelecionouMesCota(val pessoaId: String, val mes: String) : AnalyticsEvent {
+        override val name = "selecionou_mes_cota"
+        override val params = mapOf("pessoa_id" to pessoaId, "mes" to mes)
+    }
+
+    /** Link para fora do app. [destino] `notas_cota` = lista de notas da cota no site da casa. */
+    data class AbriuLinkExterno(val pessoaId: String, val destino: String) : AnalyticsEvent {
+        override val name = "abriu_link_externo"
+        override val params = mapOf("pessoa_id" to pessoaId, "destino" to destino)
+    }
 }

@@ -19,6 +19,12 @@ enum class FeatureFlag(val key: String, val default: Boolean) {
 
     /** Segmento "Em números" no Perfil. */
     PerfilEmNumeros("perfil_em_numeros", true),
+
+    /**
+     * Seção Dinheiro do Perfil (telas/02-dinheiro.md). Desligada = chip Dinheiro em "Em breve".
+     * Chave literal do contrato, igual à do iOS (D-31): extra `--ez ff_mostraDinheiro false`.
+     */
+    MostraDinheiro("mostraDinheiro", true),
     ;
 
     companion object {

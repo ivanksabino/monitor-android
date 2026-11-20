@@ -27,10 +27,12 @@ class LocalFeatureFlagsTest {
     @Test
     fun `catalogo igual ao do iOS`() {
         assertEquals(
-            listOf("explicacao_do_post" to true, "alertas" to true, "perfil_em_numeros" to true),
+            listOf("explicacao_do_post" to true, "alertas" to true, "perfil_em_numeros" to true, "mostraDinheiro" to true),
             FeatureFlag.entries.map { it.key to it.default },
         )
         assertEquals(FeatureFlag.Alertas, FeatureFlag.fromKey("alertas"))
         assertNull(FeatureFlag.fromKey("nao_existe"))
+        // D-31: chave literal do contrato (camelCase), como no iOS.
+        assertEquals(FeatureFlag.MostraDinheiro, FeatureFlag.fromKey("mostraDinheiro"))
     }
 }
