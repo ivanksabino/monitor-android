@@ -34,6 +34,9 @@ class FixtureInterceptorTest {
             assertEquals(FixtureResponse.NoContent, route("POST", "/v1/seguindo/cam-1001"))
             assertEquals(FixtureResponse.NoContent, route("DELETE", "/v1/seguindo/cam-1001"))
             assertEquals(FixtureResponse.NotFound, route("GET", "/v2/qualquer"))
+            // D-32: cursor fora do formato pN não cai na página 1.
+            assertEquals(FixtureResponse.NotFound, route("GET", "/v1/pessoas/cam-1001/posts?cursor=abc"))
+            assertEquals(FixtureResponse.NotFound, route("GET", "/v1/pessoas/cam-1001/posts?cursor=p2x"))
             assertEquals(FixtureResponse.NotFound, route("PUT", "/v1/seguindo/cam-1001"))
         }
 

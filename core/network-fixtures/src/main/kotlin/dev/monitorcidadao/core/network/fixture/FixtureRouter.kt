@@ -24,8 +24,10 @@ object FixtureRouter {
                 FixtureResponse.Json("pessoa_${pessoa.find(path)!!.groupValues[1]}.json")
             method == "GET" && posts.matches(path) -> {
                 val id = posts.find(path)!!.groupValues[1]
-                val page = url.queryParameter("cursor")?.let { cursor.find(it)?.groupValues?.get(1) } ?: "1"
-                FixtureResponse.Json("posts_${id}_p$page.json")
+                val cursorPedido = url.queryParameter("cursor")
+                // Cursor fora do formato pN responde 404, como no iOS (D-32); sem cursor = página 1.
+                val page = if (cursorPedido == null) "1" else cursor.find(cursorPedido)?.groupValues?.get(1)
+                if (page == null) FixtureResponse.NotFound else FixtureResponse.Json("posts_${id}_p$page.json")
             }
             (method == "POST" || method == "DELETE") && seguir.matches(path) -> FixtureResponse.NoContent
             else -> FixtureResponse.NotFound
