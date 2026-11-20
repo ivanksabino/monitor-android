@@ -31,8 +31,8 @@ sealed interface Sheet {
     data object Filtro : Sheet
 }
 
-/** Abas da barra inferior, cada uma com seu `Router`. */
-enum class Tab(val root: Route, val testTag: String) {
+/** Abas da barra inferior, cada uma com seu `Router`. [testID]: identificador estável (`tab_<nome>`), mesmo nome do iOS. */
+enum class Tab(val root: Route, val testID: String) {
     Inicio(Route.Inicio, "tab_inicio"),
     Explorar(Route.Explorar, "tab_explorar"),
     Entenda(Route.Entenda, "tab_entenda"),

@@ -77,8 +77,8 @@ class AppFactoryTest {
     @Test
     fun `deep link abre o Perfil na aba Inicio e voltar retorna a lista`() {
         val nav = AppNavigation()
-        nav.selecionar(Tab.Participe)
-        nav.abrir("monitorcidadao://perfil/cam-1001")
+        nav.select(Tab.Participe)
+        nav.open("monitorcidadao://perfil/cam-1001")
         setContent { MonitorApp(nav, factory) }
 
         rule.onNodeWithTag("tab_inicio").assertIsSelected()
@@ -125,7 +125,7 @@ class AppFactoryTest {
         rule.waitForIdle()
         assertEquals("o perfil continua na pilha do Início", 1, deps.seguindoRepository.ativos(ana))
 
-        rule.runOnIdle { nav.abrir("monitorcidadao://perfil/cam-2002") }
+        rule.runOnIdle { nav.open("monitorcidadao://perfil/cam-2002") }
         rule.waitForIdle()
 
         rule.onNodeWithTag("tab_inicio").assertIsSelected()
@@ -184,7 +184,7 @@ class AppFactoryTest {
     @Test
     fun `Alertas abre a sheet e Fechar devolve ao perfil`() {
         val nav = AppNavigation()
-        nav.abrir("monitorcidadao://perfil/cam-1001")
+        nav.open("monitorcidadao://perfil/cam-1001")
         setContent { MonitorApp(nav, factory) }
 
         rule.onNodeWithTag("perfil_alertas").performClick()
@@ -207,7 +207,7 @@ class AppFactoryTest {
 
     private fun abrirEFecharSheet(gatilho: String, leitorAtivo: Boolean): AppNavigation {
         val nav = AppNavigation()
-        nav.abrir("monitorcidadao://perfil/cam-1001")
+        nav.open("monitorcidadao://perfil/cam-1001")
         setContent(leitorAtivo = leitorAtivo) { MonitorApp(nav, factory) }
 
         rule.onNodeWithTag(gatilho).performClick()

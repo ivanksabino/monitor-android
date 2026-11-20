@@ -87,7 +87,7 @@ fun MonitorApp(navigation: AppNavigation, factory: AppFactory, modifier: Modifie
     Scaffold(
         modifier = modifier.fillMaxSize().semantics { testTagsAsResourceId = true },
         containerColor = colors.canvas,
-        bottomBar = { BarraDeAbas(navigation.selecionada, onSelecionar = navigation::selecionar) },
+        bottomBar = { BarraDeAbas(navigation.selecionada, onSelecionar = navigation::select) },
     ) { padding ->
         Box(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding)) {
             val tab = navigation.selecionada
@@ -105,7 +105,7 @@ fun MonitorApp(navigation: AppNavigation, factory: AppFactory, modifier: Modifie
     }
     // Na raiz de outra aba, voltar leva ao Início antes de sair do app.
     BackHandler(enabled = navigation.selecionada != Tab.Inicio && navigation.atual.backStack.size == 1) {
-        navigation.selecionar(Tab.Inicio)
+        navigation.select(Tab.Inicio)
     }
     navigation.atual.sheet?.let { SheetHost(it, navigation.atual, factory) }
 }
@@ -164,7 +164,7 @@ internal fun BarraDeAbas(selecionada: Tab, onSelecionar: (Tab) -> Unit, modifier
                     .weight(1f)
                     .fillMaxHeight()
                     .heightIn(min = AlturaMinimaDaBarra)
-                    .testTag(tab.testTag)
+                    .testTag(tab.testID)
                     .selectable(selected = selected, role = Role.Tab, onClick = { onSelecionar(tab) })
                     .padding(horizontal = 2.dp, vertical = MonitorSpacing.sm),
                 horizontalAlignment = Alignment.CenterHorizontally,

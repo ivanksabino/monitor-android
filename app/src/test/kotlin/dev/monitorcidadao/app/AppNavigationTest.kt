@@ -25,11 +25,11 @@ class AppNavigationTest {
     @Test
     fun `deep link de perfil abre na aba Inicio a partir de outra aba`() {
         val nav = AppNavigation()
-        nav.selecionar(Tab.Explorar)
+        nav.select(Tab.Explorar)
         nav.router(Tab.Inicio).push(Route.Post(PostId("antigo")))
         nav.router(Tab.Inicio).present(Sheet.Alertas(ana))
 
-        assertTrue(nav.abrir("monitorcidadao://perfil/cam-1001"))
+        assertTrue(nav.open("monitorcidadao://perfil/cam-1001"))
 
         assertEquals(Tab.Inicio, nav.selecionada)
         // A pilha só muda quando a aba de destino já está composta e aplica o link.
@@ -46,11 +46,11 @@ class AppNavigationTest {
     @Test
     fun `link invalido ou ausente nao muda nada`() {
         val nav = AppNavigation()
-        nav.selecionar(Tab.Voce)
+        nav.select(Tab.Voce)
 
-        assertFalse(nav.abrir("https://exemplo.invalid/perfil/1"))
-        assertFalse(nav.abrir("monitorcidadao://perfil"))
-        assertFalse(nav.abrir(null))
+        assertFalse(nav.open("https://exemplo.invalid/perfil/1"))
+        assertFalse(nav.open("monitorcidadao://perfil"))
+        assertFalse(nav.open(null))
 
         assertEquals(Tab.Voce, nav.selecionada)
         assertNull(nav.linkPendente)
@@ -62,7 +62,7 @@ class AppNavigationTest {
         nav.atual.push(Route.Perfil(ana))
         nav.atual.push(Route.Post(PostId("p1")))
 
-        nav.selecionar(Tab.Inicio)
+        nav.select(Tab.Inicio)
 
         assertEquals(listOf(Route.Inicio), nav.atual.backStack.toList())
     }

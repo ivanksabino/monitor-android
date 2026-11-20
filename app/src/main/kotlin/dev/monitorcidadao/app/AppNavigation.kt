@@ -25,12 +25,12 @@ class AppNavigation(inicial: Tab = Tab.Inicio) {
     fun router(tab: Tab): Router = routers.getValue(tab)
 
     /** Tocar na aba já selecionada volta à raiz dela (padrão das barras de abas). */
-    fun selecionar(tab: Tab) {
+    fun select(tab: Tab) {
         if (tab == selecionada) atual.popToRoot() else selecionada = tab
     }
 
     /**
-     * Deep link esperando a pilha da aba de destino entrar na composição (ver [abrir]).
+     * Deep link esperando a pilha da aba de destino entrar na composição (ver [open]).
      * Sobrevive à rotação junto com o resto do estado de navegação.
      */
     var linkPendente: DeepLink? by mutableStateOf(null)
@@ -42,7 +42,7 @@ class AppNavigation(inicial: Tab = Tab.Inicio) {
      * o Navigation 3 só limpa o ViewModel e o estado salvo de uma entrada que sai da pilha quando
      * vê a troca de pilha composto. Trocar aba e pilha no mesmo frame deixava a tela antiga viva.
      */
-    fun abrir(link: DeepLink) {
+    fun open(link: DeepLink) {
         router(link.tab).dismissSheet()
         selecionada = link.tab
         linkPendente = link
@@ -56,9 +56,9 @@ class AppNavigation(inicial: Tab = Tab.Inicio) {
     }
 
     /** `monitorcidadao://perfil/{id}` e afins. `false` (nada muda) para link inválido ou ausente. */
-    fun abrir(uri: String?): Boolean {
+    fun open(uri: String?): Boolean {
         val link = uri?.let(DeepLinkParser::parse) ?: return false
-        abrir(link)
+        open(link)
         return true
     }
 }

@@ -25,7 +25,7 @@ class MainActivity : ComponentActivity() {
         aplicarExtrasDeDebug(container, intent)
         val factory = AppFactory(container)
         // Deep link de abertura (monitorcidadao://perfil/{id}); na recriação a pilha já está no ShellViewModel.
-        if (savedInstanceState == null) shell.navigation.abrir(intent?.dataString)
+        if (savedInstanceState == null) shell.navigation.open(intent?.dataString)
         setContent {
             MonitorTheme {
                 MonitorApp(shell.navigation, factory)
@@ -37,7 +37,7 @@ class MainActivity : ComponentActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         aplicarExtrasDeDebug((application as MonitorApplication).container, intent)
-        shell.navigation.abrir(intent.dataString)
+        shell.navigation.open(intent.dataString)
     }
 
     /** Controles de automação por intent extra (D-21), lidos só no build Debug. */

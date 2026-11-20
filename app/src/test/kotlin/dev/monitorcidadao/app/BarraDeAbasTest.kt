@@ -79,8 +79,8 @@ class BarraDeAbasTest {
 
     private fun conferirRotulosSemCorte() {
         rotulos.forEach { (tab, rotulo) ->
-            val item = rule.onNodeWithTag(tab.testTag).assert(hasRole(Role.Tab)).fetchSemanticsNode()
-            val texto = rule.onNode(hasText(rotulo) and hasParent(hasTestTag(tab.testTag)), useUnmergedTree = true)
+            val item = rule.onNodeWithTag(tab.testID).assert(hasRole(Role.Tab)).fetchSemanticsNode()
+            val texto = rule.onNode(hasText(rotulo) and hasParent(hasTestTag(tab.testID)), useUnmergedTree = true)
             texto.assertIsDisplayed()
             val layouts = mutableListOf<TextLayoutResult>()
             texto.performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
@@ -102,7 +102,7 @@ class BarraDeAbasTest {
     fun `com fontScale 2 os 5 rotulos aparecem inteiros e a barra cresce`() {
         render(fontScale = 2f)
         conferirRotulosSemCorte()
-        val altura = rule.onNodeWithTag(Tab.Participe.testTag).fetchSemanticsNode().boundsInRoot.height
+        val altura = rule.onNodeWithTag(Tab.Participe.testID).fetchSemanticsNode().boundsInRoot.height
         val densidade = rule.density.density
         assertTrue("a barra cresce além dos 80 dp ($altura px)", altura > 80 * densidade)
     }
@@ -111,7 +111,7 @@ class BarraDeAbasTest {
     fun `com fonte padrao os rotulos cabem e a barra tem pelo menos 80 dp`() {
         render(fontScale = 1f)
         conferirRotulosSemCorte()
-        val altura = rule.onNodeWithTag(Tab.Inicio.testTag).fetchSemanticsNode().boundsInRoot.height
+        val altura = rule.onNodeWithTag(Tab.Inicio.testID).fetchSemanticsNode().boundsInRoot.height
         assertTrue(altura >= 80 * rule.density.density - 0.5f)
     }
 
@@ -119,12 +119,12 @@ class BarraDeAbasTest {
     fun `contrato de abas com selecionado e toque na aba atual`() {
         render(fontScale = 1f, inicial = Tab.Explorar)
 
-        rule.onNodeWithTag(Tab.Explorar.testTag).assertIsSelected()
-        Tab.entries.filter { it != Tab.Explorar }.forEach { rule.onNodeWithTag(it.testTag).assertIsNotSelected() }
+        rule.onNodeWithTag(Tab.Explorar.testID).assertIsSelected()
+        Tab.entries.filter { it != Tab.Explorar }.forEach { rule.onNodeWithTag(it.testID).assertIsNotSelected() }
 
-        rule.onNodeWithTag(Tab.Explorar.testTag).performClick() // a casca leva à raiz da aba
-        rule.onNodeWithTag(Tab.Participe.testTag).performClick()
-        rule.onNodeWithTag(Tab.Participe.testTag).assertIsSelected()
+        rule.onNodeWithTag(Tab.Explorar.testID).performClick() // a casca leva à raiz da aba
+        rule.onNodeWithTag(Tab.Participe.testID).performClick()
+        rule.onNodeWithTag(Tab.Participe.testID).assertIsSelected()
         assertEquals(listOf(Tab.Explorar, Tab.Participe), tocadas)
     }
 }
