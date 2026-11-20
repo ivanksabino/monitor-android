@@ -19,6 +19,15 @@ class MonitorFormatTest {
         assertEquals("8 de março de 2027", format.dataLonga(data))
     }
 
+    /** D-25 / B10: dia 1 é ordinal em pt-BR; os outros dias, cardinais. */
+    @Test
+    fun `data longa usa 1º no primeiro dia do mes`() {
+        assertEquals("1º de março de 2027", format.dataLonga(LocalDate.of(2027, 3, 1)))
+        assertEquals("2 de março de 2027", format.dataLonga(LocalDate.of(2027, 3, 2)))
+        assertEquals("31 de março de 2027", format.dataLonga(LocalDate.of(2027, 3, 31)))
+        assertEquals("1º de janeiro de 2028", format.dataLonga(LocalDate.of(2028, 1, 1)))
+    }
+
     @Test
     fun `pessoa no visual e na fala, com cargo e UF por extenso`() {
         assertEquals("Deputada federal · PEX · Paraíba", format.subtituloPessoa("Deputada federal", "PEX", "PB"))

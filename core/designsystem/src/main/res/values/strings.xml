@@ -7,6 +7,8 @@
     <!-- Datas (padrões de java.time) -->
     <string name="ds_data_curta_padrao">dd/MM</string>
     <string name="ds_data_longa_padrao">d \'de\' MMMM \'de\' yyyy</string>
+    <!-- Dia 1 é ordinal em pt-BR: "1º de março de 2027" (D-25) -->
+    <string name="ds_data_longa_primeiro_padrao">d\'º de\' MMMM \'de\' yyyy</string>
 
     <!-- Dinheiro: visual -->
     <string name="ds_moeda_completa">R$ %1$s</string>

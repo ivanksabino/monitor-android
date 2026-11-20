@@ -25,6 +25,7 @@ class MonitorFormat(private val resources: Resources) {
     private val symbols = DecimalFormatSymbols.getInstance(locale)
     private val curta = DateTimeFormatter.ofPattern(resources.getString(R.string.ds_data_curta_padrao), locale)
     private val longa = DateTimeFormatter.ofPattern(resources.getString(R.string.ds_data_longa_padrao), locale)
+    private val longaPrimeiro = DateTimeFormatter.ofPattern(resources.getString(R.string.ds_data_longa_primeiro_padrao), locale)
 
     // DecimalFormat não é thread-safe: a instância vive na composição (main thread), lembrada por configuração.
     private val moedaDecimal = decimal("#,##0.00")
@@ -34,8 +35,8 @@ class MonitorFormat(private val resources: Resources) {
     /** "08/03" (visual, ao lado do chip do post). */
     fun dataCurta(data: LocalDate): String = curta.format(data)
 
-    /** "8 de março de 2027" (leitor de tela). */
-    fun dataLonga(data: LocalDate): String = longa.format(data)
+    /** "8 de março de 2027" (leitor de tela); o dia 1 é ordinal: "1º de março de 2027" (D-25). */
+    fun dataLonga(data: LocalDate): String = (if (data.dayOfMonth == 1) longaPrimeiro else longa).format(data)
 
     /** "R$ 112.340,18" (linha de dados mono). */
     fun moedaCompleta(centavos: Long): String =
