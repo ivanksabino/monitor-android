@@ -8,11 +8,14 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
@@ -29,10 +32,12 @@ import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import dev.monitorcidadao.core.designsystem.Monitor
+import dev.monitorcidadao.core.designsystem.MonitorRadius
 import dev.monitorcidadao.core.designsystem.MonitorSize
 import dev.monitorcidadao.core.designsystem.MonitorSpacing
 import dev.monitorcidadao.core.designsystem.MonitorType
 import dev.monitorcidadao.core.designsystem.a11y.LocalScreenReaderEnabled
+import dev.monitorcidadao.core.designsystem.a11y.a11yElement
 import dev.monitorcidadao.core.designsystem.a11y.isAccessibilityFontScale
 import dev.monitorcidadao.core.designsystem.component.Avatar
 import dev.monitorcidadao.core.designsystem.component.ChipModel
@@ -155,6 +160,8 @@ internal fun PerfilCabecalho(pessoa: Pessoa, state: State, send: (Action) -> Uni
                 text = format.subtituloPessoa(pessoa.cargo.texto(), pessoa.partido, pessoa.uf),
                 style = MonitorType.body,
                 color = colors.body,
+                // Falado sem o ponto médio (D-17): "Deputada federal, PEX, Paraíba".
+                modifier = Modifier.a11yElement(format.subtituloPessoaFalado(pessoa.cargo.texto(), pessoa.partido, pessoa.uf)),
             )
             StatusChipsGroup(chips = chipsDeStatus(pessoa), modifier = Modifier.padding(top = 6.dp))
             if (state.mostrandoDadosSalvos) AvisoDadosSalvos(Modifier.padding(top = MonitorSpacing.sm))
@@ -218,19 +225,27 @@ private fun BotoesDeAcao(
     }
 }
 
-/** Offline com cache: aviso discreto, UM elemento (texto simples). */
+/**
+ * Offline com cache: aviso discreto, UM elemento ("Mostrando dados salvos"), com ícone decorativo e fundo
+ * `segment/track`, como no iOS (D-17).
+ */
 @Composable
 private fun AvisoDadosSalvos(modifier: Modifier = Modifier) {
-    Text(
-        text = stringResource(R.string.perfil_dados_salvos),
-        style = MonitorType.caption,
-        color = Monitor.colors.body,
+    val colors = Monitor.colors
+    val texto = stringResource(R.string.perfil_dados_salvos)
+    Row(
         modifier = modifier
             .testTag(PerfilTags.DADOS_SALVOS)
-            .clip(RoundedCornerShape(MonitorSpacing.sm))
-            .background(Monitor.colors.canvas)
-            .padding(horizontal = 10.dp, vertical = MonitorSpacing.xs),
-    )
+            .a11yElement(texto)
+            .clip(RoundedCornerShape(MonitorRadius.md))
+            .background(colors.segmentTrack)
+            .padding(horizontal = MonitorSpacing.md, vertical = MonitorSpacing.sm),
+        horizontalArrangement = Arrangement.spacedBy(MonitorSpacing.sm),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(MonitorIcons.SemNuvem, contentDescription = null, tint = colors.body, modifier = Modifier.size(MonitorSize.iconSmall))
+        Text(text = texto, style = MonitorType.caption, color = colors.body)
+    }
 }
 
 /** Capa decorativa: cor accent com listras diagonais sutis (sem semântica, fora da árvore). */

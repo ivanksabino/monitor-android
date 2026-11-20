@@ -195,6 +195,21 @@ class PerfilScreenA11yTest {
             .assert(hasState("não seguindo"))
     }
 
+    /** D-17: subtítulo falado sem ponto médio; aviso de cache é um elemento só (ícone fora da árvore). */
+    @Test
+    fun `subtitulo falado sem ponto medio e aviso de dados salvos como um elemento`() {
+        setContent(conteudo.copy(mostrandoDadosSalvos = true))
+
+        rule.onNodeWithContentDescription("Deputada federal, PEX, Paraíba").assertExists()
+        rule.onAllNodesWithText("Deputada federal · PEX · Paraíba").assertCountEquals(0)
+        val aviso = rule.onNodeWithTag(PerfilTags.DADOS_SALVOS).fetchSemanticsNode()
+        assertEquals("Mostrando dados salvos", aviso.falado())
+        // Na árvore real (TalkBack/Trail): um nó, com o texto, sem filhos (o ícone é decorativo).
+        val no = rule.noDeAcessibilidade(PerfilTags.DADOS_SALVOS)
+        assertEquals("Mostrando dados salvos", no.contentDescription?.toString())
+        assertEquals(0, no.childCount)
+    }
+
     @Test
     fun `chips de status sao um elemento so`() {
         setContent(conteudo)

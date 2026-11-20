@@ -22,6 +22,7 @@ class MonitorFormatTest {
     @Test
     fun `pessoa no visual e na fala, com cargo e UF por extenso`() {
         assertEquals("Deputada federal · PEX · Paraíba", format.subtituloPessoa("Deputada federal", "PEX", "PB"))
+        assertEquals("Deputada federal, PEX, Paraíba", format.subtituloPessoaFalado("Deputada federal", "PEX", "PB"))
         assertEquals("Ana Ribeiro, Deputada federal, PEX, Paraíba", format.pessoaFalada("Ana Ribeiro", "Deputada federal", "PEX", "PB"))
         assertEquals("São Paulo", format.uf("sp"))
         assertEquals("XX", format.uf("XX"))

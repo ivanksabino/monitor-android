@@ -29,6 +29,15 @@ object MonitorIcons {
     val Participe: ImageVector by lazy {
         stroke("participe", "M6 3h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z", "M8.5 12l2.5 2.5L16 9.5")
     }
+    /** Nuvem cortada (aviso "Mostrando dados salvos"), equivalente ao `icloud.slash` do iOS. */
+    val SemNuvem: ImageVector by lazy {
+        stroke(
+            "sem_nuvem",
+            "M2 2l20 20",
+            "M5.782 5.782A7 7 0 0 0 9 19h8.5a4.5 4.5 0 0 0 1.307-.193",
+            "M21.532 16.5A4.5 4.5 0 0 0 17.5 10h-1.79A7.008 7.008 0 0 0 10 5.07",
+        )
+    }
     val Voce: ImageVector by lazy { stroke("voce", "M8 8a4 4 0 1 0 8 0a4 4 0 1 0-8 0", "M4 21a8 8 0 0 1 16 0") }
 
     private fun stroke(name: String, vararg paths: String): ImageVector =

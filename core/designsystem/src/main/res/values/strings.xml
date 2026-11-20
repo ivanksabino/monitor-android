@@ -85,6 +85,8 @@
     <string name="ds_cargo_senadora">Senadora</string>
     <string name="ds_cargo_senador">Senador</string>
     <string name="ds_pessoa_subtitulo">%1$s · %2$s · %3$s</string>
+    <!-- Subtítulo falado sem o ponto médio (D-17): "Deputada federal, PEX, Paraíba" -->
+    <string name="ds_pessoa_subtitulo_falado">%1$s, %2$s, %3$s</string>
     <string name="ds_pessoa_falada">%1$s, %2$s, %3$s, %4$s</string>
     <string-array name="ds_uf_siglas" translatable="false">
         <item>AC</item><item>AL</item><item>AP</item><item>AM</item><item>BA</item><item>CE</item><item>DF</item>

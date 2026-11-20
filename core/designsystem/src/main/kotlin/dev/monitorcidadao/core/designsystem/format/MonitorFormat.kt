@@ -130,6 +130,10 @@ class MonitorFormat(private val resources: Resources) {
     fun subtituloPessoa(cargo: String, partido: String, uf: String): String =
         resources.getString(R.string.ds_pessoa_subtitulo, cargo, partido, uf(uf))
 
+    /** "Deputada federal, PEX, Paraíba": o subtítulo para o leitor, sem o ponto médio do visual (D-17). */
+    fun subtituloPessoaFalado(cargo: String, partido: String, uf: String): String =
+        resources.getString(R.string.ds_pessoa_subtitulo_falado, cargo, partido, uf(uf))
+
     /** "Ana Ribeiro, Deputada federal, PEX, Paraíba" (nome acessível da linha da pessoa). */
     fun pessoaFalada(nome: String, cargo: String, partido: String, uf: String): String =
         resources.getString(R.string.ds_pessoa_falada, nome, cargo, partido, uf(uf))
