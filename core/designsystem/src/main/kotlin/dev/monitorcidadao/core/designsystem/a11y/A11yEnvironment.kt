@@ -1,7 +1,9 @@
 package dev.monitorcidadao.core.designsystem.a11y
 
+import android.app.UiModeManager
 import android.content.Context
 import android.database.ContentObserver
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
@@ -57,6 +59,27 @@ fun rememberSystemScreenReaderEnabled(): Boolean {
     }
     return enabled
 }
+
+/**
+ * "Aumentar contraste" do sistema (Android 14+: nível de contraste da tela > 0), acompanhando mudanças.
+ * Antes do Android 14 não há a preferência: fica `false`.
+ */
+@Composable
+fun rememberSystemHighContrast(): Boolean {
+    val context = LocalContext.current
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) return false
+    val uiMode = remember(context) { context.getSystemService(UiModeManager::class.java) }
+    var alto by remember(uiMode) { mutableStateOf(isHighContrast(uiMode?.contrast)) }
+    DisposableEffect(uiMode) {
+        val listener = UiModeManager.ContrastChangeListener { alto = isHighContrast(it) }
+        uiMode?.addContrastChangeListener(context.mainExecutor, listener)
+        onDispose { uiMode?.removeContrastChangeListener(listener) }
+    }
+    return alto
+}
+
+/** Contraste "médio" (0,5) ou "alto" (1,0) contam como "Aumentar contraste". */
+internal fun isHighContrast(contrast: Float?): Boolean = contrast != null && contrast > 0f
 
 private fun isAnimationOff(context: Context): Boolean =
     Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f

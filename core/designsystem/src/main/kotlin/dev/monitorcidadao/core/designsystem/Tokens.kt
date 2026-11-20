@@ -29,11 +29,11 @@ data class MonitorColors(
     val dataOff: Color = Color(0xFF6E7681),
     /**
      * Tokens do protótipo ainda FORA de contracts/design/tokens.json (contraste não medido no contrato;
-     * pedido de inclusão pendente). Nomes alinhados com o iOS quando ele os adotar.
+     * pedido de inclusão pendente). Mesmos valores do iOS (`DSColor.avatarBg`/`avatarInk`, D-18).
      * Avatar de iniciais (decorativo) e botão redondo sobre a capa (fundo branco translúcido, ícone ink).
      */
-    val avatarBg: Color = if (isDark) Color(0xFF26314F) else Color(0xFFE3E8F6),
-    val avatarInk: Color = if (isDark) Color(0xFFC7D3FF) else Color(0xFF1A3A8F),
+    val avatarBg: Color = if (isDark) Color(0xFF22305A) else Color(0xFFE3E8F6),
+    val avatarInk: Color = if (isDark) Color(0xFFD6E0FF) else Color(0xFF1A3A8F),
     val avatarBorder: Color = Color(0xFFFFFFFF),
     val overlayButtonBg: Color = Color(0xFFFFFFFF).copy(alpha = 0.94f),
     val overlayButtonInk: Color = Color(0xFF15171A),
@@ -55,6 +55,16 @@ data class MonitorColors(
             segmentTrack = Color(0xFFE6E6E1),
             isDark = false,
         )
+
+        /**
+         * "Aumentar contraste" (a11y §14, D-18): as mesmas variantes do iOS (`lightHighContrast`/
+         * `darkHighContrast` de `line/border`, `text/muted` e `graph/neutral`). O resto não muda.
+         */
+        fun altoContraste(base: MonitorColors): MonitorColors = if (base.isDark) {
+            base.copy(border = Color(0xFF8A8F98), muted = Color(0xFFC9CCD1), graphNeutral = Color(0xFF9A9FA7))
+        } else {
+            base.copy(border = Color(0xFF767B84), muted = Color(0xFF3A3D42), graphNeutral = Color(0xFF5B5F66))
+        }
 
         val Dark = MonitorColors(
             canvas = Color(0xFF0F1012),

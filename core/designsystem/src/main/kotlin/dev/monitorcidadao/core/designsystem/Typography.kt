@@ -53,8 +53,8 @@ object MonitorType {
     val label = style(MonitorFonts.sans, 15, 700, 1.2)
     val caption = style(MonitorFonts.sans, 13, 400, 1.3)
     val overline = style(MonitorFonts.sans, 12, 700, 1.2, 0.08)
-    /** Chips (status e tipo do post), 12/600 no protótipo; o tipo do post sobe para 700 no componente. */
-    val chip = style(MonitorFonts.sans, 12, 600, 1.3)
+    /** Chips (status e tipo do post), 12/600 no protótipo; o tipo do post sobe para 700 no componente. Entrelinha 1,2 como no iOS (D-18). */
+    val chip = style(MonitorFonts.sans, 12, 600, 1.2)
     val data = style(MonitorFonts.mono, 13, 500, 1.3)
 }
 
