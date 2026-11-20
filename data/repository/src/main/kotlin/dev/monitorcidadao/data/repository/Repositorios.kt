@@ -136,6 +136,9 @@ class DefaultSeguindoRepository(
     override fun observarSeguindo(id: PessoaId): Flow<Boolean> =
         seguidoDao.observarSeguindo(id.valor).map { it ?: false }.distinctUntilChanged()
 
+    override suspend fun seguido(id: PessoaId): PessoaResumo? =
+        comErroDeBanco { seguidoDao.seguido(id.valor) }?.paraDominioOuNull()
+
     override suspend fun marcar(pessoa: PessoaResumo, seguir: Boolean) =
         seguidoDao.salvar(pessoa.paraEntidade(seguir, relogio()))
 

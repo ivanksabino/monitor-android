@@ -102,6 +102,8 @@ class FakeSeguindoRepository : SeguindoRepository {
     override fun observarSeguindo(id: PessoaId): Flow<Boolean> =
         seguidos.map { it[id]?.second ?: false }.distinctUntilChanged()
 
+    override suspend fun seguido(id: PessoaId): PessoaResumo? = seguidos.value[id]?.first
+
     override suspend fun marcar(pessoa: PessoaResumo, seguir: Boolean) {
         seguidos.update { it + (pessoa.id to (pessoa to seguir)) }
     }

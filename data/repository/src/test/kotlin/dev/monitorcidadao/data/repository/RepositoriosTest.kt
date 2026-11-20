@@ -232,6 +232,15 @@ class RepositoriosTest {
     }
 
     @Test
+    fun `seguido devolve a pessoa gravada mesmo depois de deixar de seguir`() = runTest {
+        val seguir = SeguirPessoa(seguindo)
+        assertNull(seguindo.seguido(ana))
+        seguir(dev.monitorcidadao.core.testing.Amostras.resumo(), seguir = true)
+        seguir(dev.monitorcidadao.core.testing.Amostras.resumo(), seguir = false)
+        assertEquals("Ana Ribeiro", seguindo.seguido(ana)?.nome)
+    }
+
+    @Test
     fun `importa a lista do servidor uma vez so`() = runTest {
         seguindo.importarSeNecessario()
         seguindo.observarSeguidos().test {

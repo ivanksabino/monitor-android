@@ -60,6 +60,9 @@ class AppContainer(context: Context) : AppDependencies {
     /** Um só para o app inteiro: os locks dele (local e por pessoa) valem para os toques em Seguir de qualquer tela. */
     override val seguirPessoa: SeguirPessoa by lazy { SeguirPessoa(seguindoRepository) }
 
+    /** Reenvio da fila de Seguir na abertura do app (D-01). */
+    val reenvioDeSeguir: ReenvioDeSeguir by lazy { ReenvioDeSeguir(seguirPessoa, seguindoRepository) }
+
     /** Extras de automação da `MainActivity` (D-21). Só chamado no build Debug. */
     internal fun aplicarExtrasDeDebug(extras: ExtrasDeDebug) {
         extras.flags.forEach { (flag, valor) -> featureFlags.set(flag, valor) }

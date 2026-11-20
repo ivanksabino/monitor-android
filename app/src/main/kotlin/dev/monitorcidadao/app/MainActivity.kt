@@ -6,16 +6,49 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.platform.LocalResources
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import dev.monitorcidadao.core.designsystem.a11y.LocalA11yAnnouncer
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.launch
 import dev.monitorcidadao.core.designsystem.MonitorTheme
 
-/** Guarda a navegação (routers das abas) entre recriações da Activity. */
-class ShellViewModel : ViewModel() {
+/**
+ * Guarda a navegação (routers das abas) entre recriações da Activity e faz o trabalho de abertura do
+ * app uma vez só: reenvia a fila de Seguir e entrega as reversões para anunciar (D-01).
+ */
+class ShellViewModel(reenviar: suspend () -> List<ReversaoSeguir>) : ViewModel() {
     val navigation = AppNavigation()
+
+    private val _reversoes = Channel<ReversaoSeguir>(Channel.UNLIMITED)
+    val reversoes: Flow<ReversaoSeguir> = _reversoes.receiveAsFlow()
+
+    init {
+        viewModelScope.launch { reenviar().forEach { _reversoes.send(it) } }
+    }
+}
+
+/** Anuncia cada reversão do reenvio da fila (ninguém estava na tela esperando a resposta). */
+@Composable
+internal fun AnunciarReversoesDaFila(reversoes: Flow<ReversaoSeguir>) {
+    val announcer = LocalA11yAnnouncer.current
+    val resources = LocalResources.current
+    LaunchedEffect(reversoes) { reversoes.collect { announcer.announce(it.mensagem(resources)) } }
 }
 
 class MainActivity : ComponentActivity() {
-    private val shell: ShellViewModel by viewModels()
+    private val shell: ShellViewModel by viewModels {
+        viewModelFactory {
+            initializer { ShellViewModel((application as MonitorApplication).container.reenvioDeSeguir::reenviar) }
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
@@ -28,6 +61,7 @@ class MainActivity : ComponentActivity() {
         if (savedInstanceState == null) shell.navigation.open(intent?.dataString)
         setContent {
             MonitorTheme {
+                AnunciarReversoesDaFila(shell.reversoes)
                 MonitorApp(shell.navigation, factory)
             }
         }

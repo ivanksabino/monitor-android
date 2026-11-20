@@ -110,6 +110,9 @@ abstract class SeguidoDao {
     @Query("SELECT seguindo FROM seguido WHERE pessoa_id = :pessoaId")
     abstract fun observarSeguindo(pessoaId: String): Flow<Boolean?>
 
+    @Query("SELECT * FROM seguido WHERE pessoa_id = :pessoaId")
+    abstract suspend fun seguido(pessoaId: String): SeguidoEntity?
+
     @Upsert
     abstract suspend fun salvar(seguido: SeguidoEntity)
 

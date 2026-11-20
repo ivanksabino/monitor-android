@@ -57,6 +57,12 @@ interface SeguindoRepository {
 
     fun observarSeguindo(id: PessoaId): Flow<Boolean>
 
+    /**
+     * A pessoa como está gravada no aparelho, seguida ou não (`null` = nunca gravada). Dá o nome para
+     * anunciar a reversão de um envio da fila feito na abertura do app (D-01).
+     */
+    suspend fun seguido(id: PessoaId): PessoaResumo?
+
     /** Grava a pessoa como seguida ou não (só local). */
     suspend fun marcar(pessoa: PessoaResumo, seguir: Boolean)
 
