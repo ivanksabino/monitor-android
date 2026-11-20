@@ -33,7 +33,10 @@ import dev.monitorcidadao.core.analytics.AnalyticsEvent
 import dev.monitorcidadao.core.analytics.Tela
 import dev.monitorcidadao.core.designsystem.MonitorTheme
 import dev.monitorcidadao.core.designsystem.a11y.A11yAnnouncer
+import dev.monitorcidadao.core.routing.DeepLinkParser
 import dev.monitorcidadao.core.routing.Route
+import dev.monitorcidadao.feature.perfil.PerfilSheetTags
+import dev.monitorcidadao.feature.perfil.linkDoPerfil
 import dev.monitorcidadao.core.routing.Router
 import dev.monitorcidadao.core.routing.Tab
 import dev.monitorcidadao.domain.PessoaId
@@ -190,17 +193,44 @@ class AppFactoryTest {
         rule.onNodeWithTag("perfil_alertas").performClick()
         rule.waitForIdle()
         // Mesmos identificadores e textos do iOS (BUG-004).
-        rule.onNodeWithTag(AppTags.ALERTAS_TITULO).assertTextEquals("Alertas — em breve").assert(isHeading())
+        rule.onNodeWithTag(PerfilSheetTags.ALERTAS_TITULO).assertTextEquals("Alertas — em breve").assert(isHeading())
         rule.onNodeWithText("Logo você vai poder receber um aviso quando houver novidade sobre esta pessoa.").assertIsDisplayed()
-        rule.onNodeWithTag(AppTags.ALERTAS_FECHAR).assertTextEquals("Fechar").assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button))
+        rule.onNodeWithTag(PerfilSheetTags.ALERTAS_FECHAR).assertTextEquals("Fechar").assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button))
         rule.onNodeWithTag(AppTags.SHEET_TITULO).assertDoesNotExist()
         // A sheet é outra janela: a raiz do conteúdo dela precisa ligar testTagsAsResourceId
         // (a raiz do app não alcança o dialog), senão o Trail não vê os ids (BUG-004, r2).
         val comResourceId = hasAnyAncestor(SemanticsMatcher.expectValue(SemanticsPropertiesAndroid.TestTagsAsResourceId, true))
-        rule.onNodeWithTag(AppTags.ALERTAS_TITULO).assert(comResourceId)
-        rule.onNodeWithTag(AppTags.ALERTAS_FECHAR).assert(comResourceId)
+        rule.onNodeWithTag(PerfilSheetTags.ALERTAS_TITULO).assert(comResourceId)
+        rule.onNodeWithTag(PerfilSheetTags.ALERTAS_FECHAR).assert(comResourceId)
 
-        rule.onNodeWithTag(AppTags.ALERTAS_FECHAR).performClick()
+        // D-23: "Fechar" no topo, como no iOS (acima do título).
+        val fechar = rule.onNodeWithTag(PerfilSheetTags.ALERTAS_FECHAR).fetchSemanticsNode().boundsInRoot
+        val titulo = rule.onNodeWithTag(PerfilSheetTags.ALERTAS_TITULO).fetchSemanticsNode().boundsInRoot
+        assertTrue("Fechar ($fechar) acima do título ($titulo)", fechar.bottom <= titulo.top)
+
+        rule.onNodeWithTag(PerfilSheetTags.ALERTAS_FECHAR).performClick()
+        rule.waitForIdle()
+        assertEquals(null, nav.atual.sheet)
+    }
+
+    @Test
+    fun `Compartilhar abre a sheet do Perfil com os ids do iOS`() {
+        val nav = AppNavigation()
+        nav.open("monitorcidadao://perfil/cam-1001")
+        setContent { MonitorApp(nav, factory) }
+
+        rule.onNodeWithTag("perfil_compartilhar").performClick()
+        rule.waitForIdle()
+        val comResourceId = hasAnyAncestor(SemanticsMatcher.expectValue(SemanticsPropertiesAndroid.TestTagsAsResourceId, true))
+        rule.onNodeWithTag(PerfilSheetTags.COMPARTILHAR_TITULO).assertTextEquals("Compartilhar perfil").assert(isHeading()).assert(comResourceId)
+        rule.onNodeWithText("Envie o link deste perfil para quem você quiser.").assertIsDisplayed()
+        rule.onNodeWithTag(PerfilSheetTags.COMPARTILHAR_ENVIAR).assertTextEquals("Enviar link").assert(comResourceId)
+        rule.onNodeWithTag(PerfilSheetTags.COMPARTILHAR_FECHAR).assertTextEquals("Fechar").assert(comResourceId)
+        rule.onNodeWithTag(AppTags.SHEET_TITULO).assertDoesNotExist()
+        assertEquals("monitorcidadao://perfil/cam-1001", linkDoPerfil(PessoaId("cam-1001")))
+        assertEquals(DeepLinkParser.parse(linkDoPerfil(PessoaId("cam-1001")))?.stack, listOf(Route.Perfil(PessoaId("cam-1001"))))
+
+        rule.onNodeWithTag(PerfilSheetTags.COMPARTILHAR_FECHAR).performClick()
         rule.waitForIdle()
         assertEquals(null, nav.atual.sheet)
     }
@@ -212,7 +242,7 @@ class AppFactoryTest {
 
         rule.onNodeWithTag(gatilho).performClick()
         rule.waitForIdle()
-        rule.onNodeWithTag(if (gatilho == "perfil_alertas") AppTags.ALERTAS_FECHAR else AppTags.SHEET_FECHAR).performClick()
+        rule.onNodeWithTag(if (gatilho == "perfil_alertas") PerfilSheetTags.ALERTAS_FECHAR else PerfilSheetTags.COMPARTILHAR_FECHAR).performClick()
         rule.waitForIdle()
         assertEquals(null, nav.atual.sheet)
         return nav

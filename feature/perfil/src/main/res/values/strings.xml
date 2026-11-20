@@ -87,6 +87,13 @@
     <string name="perfil_erro_servidor">O serviço está fora do ar agora. Tente de novo em instantes.</string>
     <string name="perfil_erro_generico">Não foi possível carregar o perfil.</string>
 
+    <!-- Sheets do Perfil (mesmos textos do iOS) -->
+    <string name="alertas_titulo">Alertas — em breve</string>
+    <string name="alertas_descricao">Logo você vai poder receber um aviso quando houver novidade sobre esta pessoa.</string>
+    <string name="compartilhar_titulo">Compartilhar perfil</string>
+    <string name="compartilhar_descricao">Envie o link deste perfil para quem você quiser.</string>
+    <string name="compartilhar_enviar">Enviar link</string>
+    <string name="sheet_perfil_fechar">Fechar</string>
     <!-- Placeholder do post -->
     <string name="post_titulo">Post</string>
     <string name="post_em_construcao">Em construção</string>

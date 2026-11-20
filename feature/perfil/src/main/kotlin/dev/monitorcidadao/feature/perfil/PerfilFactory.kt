@@ -16,4 +16,12 @@ interface PerfilFactory {
     /** Placeholder do detalhe do post (destino de "Ver explicação"). */
     @Composable
     fun makePost(id: PostId, router: Router)
+
+    /** Sheet "Alertas — em breve". [fechar] anima a saída da sheet e avisa o [router]. */
+    @Composable
+    fun makeAlertas(id: PessoaId, router: Router, fechar: () -> Unit)
+
+    /** Sheet "Compartilhar perfil". [fechar] anima a saída da sheet e avisa o [router]. */
+    @Composable
+    fun makeCompartilharPerfil(id: PessoaId, router: Router, fechar: () -> Unit)
 }

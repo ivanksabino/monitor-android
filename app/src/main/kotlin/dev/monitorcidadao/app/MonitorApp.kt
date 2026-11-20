@@ -233,7 +233,7 @@ private fun SheetHost(sheet: Sheet, router: Router, factory: AppFactory) {
         // para o uiautomator/Trail (BUG-004, reteste r2). Vale para toda sheet do app.
         modifier = Modifier.semantics { testTagsAsResourceId = true },
     ) {
-        factory.makeSheet(sheet) {
+        factory.makeSheet(sheet, router) {
             scope.launch { state.hide() }.invokeOnCompletion { router.dismissSheet() }
         }
     }

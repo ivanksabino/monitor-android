@@ -11,8 +11,6 @@
     <string name="tab_voce">Você</string>
 
     <!-- Sheets (placeholders) -->
-    <string name="sheet_alertas_titulo">Alertas — em breve</string>
-    <string name="sheet_alertas_texto">Logo você vai poder receber um aviso quando houver novidade sobre esta pessoa.</string>
     <string name="sheet_compartilhar_titulo">Compartilhar — em breve</string>
     <string name="sheet_compartilhar_texto">Em breve você vai poder compartilhar este conteúdo.</string>
     <string name="sheet_filtro_titulo">Filtros — em breve</string>

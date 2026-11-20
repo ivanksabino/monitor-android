@@ -41,6 +41,8 @@ import dev.monitorcidadao.feature.feed.FeedRoute
 import dev.monitorcidadao.feature.feed.FeedViewModel
 import dev.monitorcidadao.feature.participe.ParticipeFactory
 import dev.monitorcidadao.feature.participe.ParticipeScreen
+import dev.monitorcidadao.feature.perfil.AlertasSheet
+import dev.monitorcidadao.feature.perfil.CompartilharPerfilSheet
 import dev.monitorcidadao.feature.perfil.PerfilFactory
 import dev.monitorcidadao.feature.perfil.PerfilRoute
 import dev.monitorcidadao.feature.perfil.PerfilViewModel
@@ -52,9 +54,6 @@ object AppTags {
     const val SHEET_TITULO = "sheet_titulo"
     const val SHEET_FECHAR = "sheet_fechar"
 
-    /** Sheet de Alertas: mesmos identificadores do iOS (`AlertasView`). */
-    const val ALERTAS_TITULO = "alertas_titulo"
-    const val ALERTAS_FECHAR = "alertas_fechar"
     const val ROTA_EM_CONSTRUCAO = "rota_em_construcao"
 }
 
@@ -142,18 +141,31 @@ class AppFactory(private val deps: AppDependencies) :
     @Composable
     override fun makeAjustes(router: Router) = AjustesScreen()
 
-    /** Conteúdo das sheets (placeholders desta entrega). [fechar] anima a saída e avisa o Router. */
     @Composable
-    fun makeSheet(sheet: Sheet, fechar: () -> Unit) {
-        val (titulo, texto) = when (sheet) {
-            is Sheet.Alertas -> R.string.sheet_alertas_titulo to R.string.sheet_alertas_texto
-            is Sheet.CompartilharPerfil, is Sheet.Compartilhar -> R.string.sheet_compartilhar_titulo to R.string.sheet_compartilhar_texto
-            Sheet.Filtro -> R.string.sheet_filtro_titulo to R.string.sheet_filtro_texto
+    override fun makeAlertas(id: PessoaId, router: Router, fechar: () -> Unit) = AlertasSheet(id, fechar)
+
+    @Composable
+    override fun makeCompartilharPerfil(id: PessoaId, router: Router, fechar: () -> Unit) =
+        CompartilharPerfilSheet(id, fechar)
+
+    /**
+     * Conteúdo de uma [Sheet] da aba: o único `when` de Sheet → tela. As do Perfil vêm da [PerfilFactory];
+     * as demais são placeholders. [fechar] anima a saída e avisa o Router.
+     */
+    @Composable
+    fun makeSheet(sheet: Sheet, router: Router, fechar: () -> Unit) {
+        when (sheet) {
+            is Sheet.Alertas -> makeAlertas(sheet.pessoa, router, fechar)
+            is Sheet.CompartilharPerfil -> makeCompartilharPerfil(sheet.pessoa, router, fechar)
+            is Sheet.Compartilhar -> SheetEmBreve(R.string.sheet_compartilhar_titulo, R.string.sheet_compartilhar_texto, fechar)
+            Sheet.Filtro -> SheetEmBreve(R.string.sheet_filtro_titulo, R.string.sheet_filtro_texto, fechar)
         }
-        val (tagTitulo, tagFechar) = when (sheet) {
-            is Sheet.Alertas -> AppTags.ALERTAS_TITULO to AppTags.ALERTAS_FECHAR
-            else -> AppTags.SHEET_TITULO to AppTags.SHEET_FECHAR
-        }
+    }
+
+    @Composable
+    private fun SheetEmBreve(titulo: Int, texto: Int, fechar: () -> Unit) {
+        val tagTitulo = AppTags.SHEET_TITULO
+        val tagFechar = AppTags.SHEET_FECHAR
         Column(
             modifier = Modifier
                 .fillMaxWidth()
