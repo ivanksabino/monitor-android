@@ -1,6 +1,7 @@
 package dev.monitorcidadao.domain.repository
 
 import dev.monitorcidadao.domain.AppException
+import dev.monitorcidadao.domain.DinheiroDaPessoa
 import dev.monitorcidadao.domain.Paginator
 import dev.monitorcidadao.domain.Pessoa
 import dev.monitorcidadao.domain.PessoaId
@@ -35,6 +36,24 @@ interface PessoaRepository {
 
     /** Cache local do perfil; emite o valor atual e de novo a cada gravação. `null` = nunca baixado. */
     fun observarPessoa(id: PessoaId): Flow<Pessoa?>
+}
+
+/**
+ * Seção Dinheiro do Perfil (`GET /v1/pessoas/{id}/dinheiro`): cache local (tabela `dinheiro`) + rede, em
+ * stale-while-revalidate, com os mesmos nomes de método do [PessoaRepository] e do iOS (D-12). Sem paginação.
+ */
+interface DinheiroRepository {
+    /** O que está salvo no aparelho (`null` = nunca carregado). */
+    suspend fun dinheiroSalvo(id: PessoaId): DinheiroDaPessoa?
+
+    /**
+     * Busca na rede, grava no cache (quem observa recebe o novo valor) e devolve a versão nova.
+     * @throws AppException
+     */
+    suspend fun revalidarDinheiro(id: PessoaId, politica: PoliticaRede = PoliticaRede.Padrao): DinheiroDaPessoa
+
+    /** Cache local; emite o valor atual e de novo a cada gravação. `null` = nunca baixado. */
+    fun observarDinheiro(id: PessoaId): Flow<DinheiroDaPessoa?>
 }
 
 interface PostsRepository {
