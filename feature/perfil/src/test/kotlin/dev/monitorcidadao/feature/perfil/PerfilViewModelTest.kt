@@ -25,6 +25,8 @@ import dev.monitorcidadao.domain.repository.SeguindoRepository
 import dev.monitorcidadao.domain.usecase.ObterPerfil
 import dev.monitorcidadao.domain.usecase.SeguirPessoa
 import dev.monitorcidadao.feature.perfil.PerfilViewModel.Action
+import dev.monitorcidadao.feature.perfil.PerfilViewModel.Secao
+import dev.monitorcidadao.feature.perfil.PerfilViewModel.Segmento
 import dev.monitorcidadao.feature.perfil.PerfilViewModel.Efeito
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.delay

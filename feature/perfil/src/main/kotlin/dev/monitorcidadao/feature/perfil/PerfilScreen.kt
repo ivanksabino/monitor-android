@@ -54,6 +54,8 @@ import dev.monitorcidadao.core.routing.Sheet
 import dev.monitorcidadao.domain.AppError
 import dev.monitorcidadao.domain.StatusPagina
 import dev.monitorcidadao.feature.perfil.PerfilViewModel.Action
+import dev.monitorcidadao.feature.perfil.PerfilViewModel.Secao
+import dev.monitorcidadao.feature.perfil.PerfilViewModel.Segmento
 import dev.monitorcidadao.feature.perfil.PerfilViewModel.Efeito
 import dev.monitorcidadao.feature.perfil.PerfilViewModel.State
 

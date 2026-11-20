@@ -33,19 +33,6 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-/** Segmentado "Resumo | Em números". [chave]: nome estável (analytics), o mesmo do iOS. */
-enum class Segmento(val chave: String) { Resumo("resumo"), EmNumeros("numeros") }
-
-/** Seções do perfil (pílulas roláveis). Só [Posts] tem conteúdo nesta entrega. [chave]: testID e analytics. */
-enum class Secao(val chave: String) {
-    Posts("posts"),
-    Sobre("sobre"),
-    Atuacao("atuacao"),
-    Dinheiro("dinheiro"),
-    Votos("votos"),
-    Imprensa("imprensa"),
-}
-
 /**
  * Perfil de uma pessoa (tela 01). Fluxo em mão única: a View manda [Action] por [send] e desenha [state].
  * Mesmas ações e mesmo `State` do `PerfilViewModel` do iOS.
@@ -66,6 +53,19 @@ class PerfilViewModel(
     private val analytics: AnalyticsSink,
     featureFlags: FeatureFlags,
 ) : ViewModel() {
+
+    /** Segmentado "Resumo | Em números". [chave]: nome estável (analytics), o mesmo do iOS. */
+    enum class Segmento(val chave: String) { Resumo("resumo"), EmNumeros("numeros") }
+
+    /** Seções do perfil (pílulas roláveis). Só [Posts] tem conteúdo nesta entrega. [chave]: testID e analytics. */
+    enum class Secao(val chave: String) {
+        Posts("posts"),
+        Sobre("sobre"),
+        Atuacao("atuacao"),
+        Dinheiro("dinheiro"),
+        Votos("votos"),
+        Imprensa("imprensa"),
+    }
 
     data class State(
         val pessoa: Pessoa? = null,

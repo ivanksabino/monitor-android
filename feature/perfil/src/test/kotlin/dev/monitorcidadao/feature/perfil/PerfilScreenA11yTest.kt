@@ -36,6 +36,8 @@ import dev.monitorcidadao.feature.perfil.a11y.assertNoUnico
 import dev.monitorcidadao.feature.perfil.a11y.noDeAcessibilidade
 import dev.monitorcidadao.domain.StatusPagina
 import dev.monitorcidadao.feature.perfil.PerfilViewModel.Action
+import dev.monitorcidadao.feature.perfil.PerfilViewModel.Secao
+import dev.monitorcidadao.feature.perfil.PerfilViewModel.Segmento
 import dev.monitorcidadao.feature.perfil.PerfilViewModel.State
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
