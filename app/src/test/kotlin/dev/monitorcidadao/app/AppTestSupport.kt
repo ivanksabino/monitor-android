@@ -1,5 +1,6 @@
 package dev.monitorcidadao.app
 
+import dev.monitorcidadao.core.featureflags.LocalFeatureFlags
 import dev.monitorcidadao.core.testing.Amostras
 import dev.monitorcidadao.core.testing.FakePessoaRepository
 import dev.monitorcidadao.core.testing.FakePostsRepository
@@ -22,6 +23,7 @@ class FakeAppDependencies : AppDependencies {
     val analyticsSink = RecordingAnalyticsSink()
 
     override val analytics = analyticsSink
+    override val featureFlags = LocalFeatureFlags()
     override val obterPerfil = ObterPerfil(pessoas)
     override val seguirPessoa = SeguirPessoa(seguindo)
     /** Quem observa o "seguindo" de cada pessoa: um PerfilViewModel vivo = 1 observador. */

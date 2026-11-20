@@ -10,30 +10,52 @@ class AnalyticsTest {
         val recorder = RecordingAnalyticsSink()
         val analytics = Analytics(listOf(AnalyticsSink { error("sdk quebrado") }, recorder))
 
-        analytics.track(AnalyticsEvent.SeguiuPessoa("cam-1001"))
+        analytics.track(AnalyticsEvent.Seguiu("cam-1001"))
 
-        assertEquals(listOf(AnalyticsEvent.SeguiuPessoa("cam-1001")), recorder.events)
+        assertEquals(listOf(AnalyticsEvent.Seguiu("cam-1001")), recorder.events)
     }
 
     @Test
     fun `log sink formata nome e parametros ordenados`() {
         val lines = mutableListOf<String>()
-        LogAnalyticsSink(lines::add).track(AnalyticsEvent.PerfilAberto("cam-1001", Tela.Inicio))
-        assertEquals(listOf("[analytics] perfil_aberto {origem=inicio, pessoa_id=cam-1001}"), lines)
+        LogAnalyticsSink(lines::add).track(AnalyticsEvent.TrocouSegmento(Tela.Perfil, "numeros"))
+        assertEquals(listOf("[analytics] trocou_segmento {segmento=numeros, tela=perfil}"), lines)
     }
 
+    /** Mesmo catálogo do iOS (D-02): nomes e chaves de parâmetro. */
     @Test
-    fun `nomes de evento sao unicos no catalogo`() {
-        val names = listOf(
+    fun `catalogo igual ao do iOS`() {
+        val eventos = listOf(
             AnalyticsEvent.TelaVista(Tela.Perfil),
-            AnalyticsEvent.PerfilAberto("x", Tela.Inicio),
-            AnalyticsEvent.SeguiuPessoa("x"),
+            AnalyticsEvent.Seguiu("x"),
             AnalyticsEvent.DeixouDeSeguir("x"),
-            AnalyticsEvent.SegmentoTrocado(Tela.Perfil, "resumo"),
-            AnalyticsEvent.ExplicacaoAberta("x"),
-            AnalyticsEvent.PostCompartilhado("x"),
-            AnalyticsEvent.ErroExibido(Tela.Perfil, "x"),
-        ).map { it.name }
-        assertEquals(names.size, names.toSet().size)
+            AnalyticsEvent.FalhaAoSeguir("x"),
+            AnalyticsEvent.TrocouSegmento(Tela.Perfil, "resumo"),
+            AnalyticsEvent.TrocouSecao(Tela.Perfil, "posts"),
+            AnalyticsEvent.AbriuExplicacao("x"),
+            AnalyticsEvent.CompartilhouPerfil("x"),
+            AnalyticsEvent.CompartilhouPost("x"),
+            AnalyticsEvent.AbriuAlertas("x"),
+            AnalyticsEvent.CarregouPagina(Tela.Perfil, 2),
+            AnalyticsEvent.ErroDeRede(Tela.Perfil, "x"),
+        )
+        assertEquals(
+            listOf(
+                "tela_vista" to setOf("tela"),
+                "seguiu" to setOf("pessoa_id"),
+                "deixou_de_seguir" to setOf("pessoa_id"),
+                "falha_ao_seguir" to setOf("pessoa_id"),
+                "trocou_segmento" to setOf("tela", "segmento"),
+                "trocou_secao" to setOf("tela", "secao"),
+                "abriu_explicacao" to setOf("post_id"),
+                "compartilhou_perfil" to setOf("pessoa_id"),
+                "compartilhou_post" to setOf("post_id"),
+                "abriu_alertas" to setOf("pessoa_id"),
+                "carregou_pagina" to setOf("tela", "pagina"),
+                "erro_de_rede" to setOf("tela", "codigo"),
+            ),
+            eventos.map { it.name to it.params.keys },
+        )
+        assertEquals("2", AnalyticsEvent.CarregouPagina(Tela.Perfil, 2).params["pagina"])
     }
 }

@@ -7,8 +7,11 @@ import dev.monitorcidadao.domain.PostTipo
 import dev.monitorcidadao.core.designsystem.component.post.PostBloco as CardBloco
 import dev.monitorcidadao.core.designsystem.component.post.PostTipo as CardTipo
 
-/** Domain → modelo de apresentação do card (o DesignSystem não conhece o Domain). */
-internal fun Post.paraCardModel(): PostCardModel = PostCardModel(
+/**
+ * Domain → modelo de apresentação do card (o DesignSystem não conhece o Domain).
+ * [mostraExplicacao]: flag `explicacao_do_post`; desligada, o link "Ver explicação" some.
+ */
+internal fun Post.paraCardModel(mostraExplicacao: Boolean = true): PostCardModel = PostCardModel(
     id = id.valor,
     tipo = when (tipo) {
         PostTipo.Apresentou -> CardTipo.Apresentou
@@ -27,5 +30,5 @@ internal fun Post.paraCardModel(): PostCardModel = PostCardModel(
             is PostBloco.Fonte -> CardBloco.Fonte(bloco.texto, bloco.url)
         }
     },
-    temExplicacao = temExplicacao,
+    temExplicacao = temExplicacao && mostraExplicacao,
 )

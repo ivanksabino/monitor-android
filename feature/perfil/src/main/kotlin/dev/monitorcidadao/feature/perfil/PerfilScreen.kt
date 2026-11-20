@@ -80,16 +80,6 @@ object PerfilTags {
     fun secao(secao: Secao) = "perfil_secao_${secao.chave}"
 }
 
-internal val Secao.chave: String
-    get() = when (this) {
-        Secao.Posts -> "posts"
-        Secao.Sobre -> "sobre"
-        Secao.Atuacao -> "atuacao"
-        Secao.Dinheiro -> "dinheiro"
-        Secao.Votos -> "votos"
-        Secao.Imprensa -> "imprensa"
-    }
-
 /**
  * Liga o [PerfilViewModel] à tela: assina o estado, dispara `Apareceu` e anuncia os efeitos.
  * [sheetAberta] é a sheet do Router da aba: ao fechar, o foco volta ao botão que a abriu (a11y §4).
@@ -160,9 +150,10 @@ private fun PerfilConteudo(state: State, send: (Action) -> Unit, sheetAberta: Sh
             contentPadding = PaddingValues(bottom = MonitorSpacing.lg),
         ) {
             item(key = "cabecalho") { PerfilCabecalho(pessoa, state, send, focos) }
-            item(key = "segmentado") { Segmentado(state.segmento, send) }
+            // Flag `perfil_em_numeros` desligada: sem segmentado, só o Resumo (como no iOS).
+            if (state.mostraEmNumeros) item(key = "segmentado") { Segmentado(state.segmento, send) }
             item(key = "segmento") {
-                when (state.segmento) {
+                when (if (state.mostraEmNumeros) state.segmento else Segmento.Resumo) {
                     Segmento.Resumo -> ResumoGrade(pessoa)
                     Segmento.EmNumeros -> EmNumerosCard(pessoa)
                 }
@@ -173,7 +164,7 @@ private fun PerfilConteudo(state: State, send: (Action) -> Unit, sheetAberta: Sh
                 items(state.posts, key = { it.id.valor }) { post ->
                     // Paginação: cada card que entra pede a próxima página; o Paginator só busca perto do fim.
                     LaunchedEffect(post.id) { send(Action.ChegouPerto(post.id)) }
-                    val model = remember(post) { post.paraCardModel() }
+                    val model = remember(post, state.mostraExplicacao) { post.paraCardModel(state.mostraExplicacao) }
                     PostCard(
                         model = model,
                         onVerExplicacao = { send(Action.TocouPost(post.id)) },

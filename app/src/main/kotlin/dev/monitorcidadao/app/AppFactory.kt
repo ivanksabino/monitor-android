@@ -117,6 +117,8 @@ class AppFactory(private val deps: AppDependencies) :
                 seguindo = deps.seguindoRepository,
                 router = router,
                 paginator = deps.postsRepository.postsDaPessoa(id),
+                analytics = deps.analytics,
+                featureFlags = deps.featureFlags,
             )
         }
         PerfilRoute(viewModel, sheetAberta = router.sheet)

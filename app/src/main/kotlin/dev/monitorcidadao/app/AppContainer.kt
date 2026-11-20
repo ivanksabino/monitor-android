@@ -6,7 +6,6 @@ import dev.monitorcidadao.core.analytics.Analytics
 import dev.monitorcidadao.core.analytics.AnalyticsSink
 import dev.monitorcidadao.core.analytics.LogAnalyticsSink
 import dev.monitorcidadao.core.database.MonitorDatabase
-import dev.monitorcidadao.core.featureflags.FeatureFlags
 import dev.monitorcidadao.core.featureflags.LocalFeatureFlags
 import dev.monitorcidadao.core.imageloader.RemoteImageLoader
 import dev.monitorcidadao.core.network.HTTPClient
@@ -29,7 +28,7 @@ import dev.monitorcidadao.domain.usecase.SeguirPessoa
 class AppContainer(context: Context) : AppDependencies {
     private val appContext = context.applicationContext
 
-    val featureFlags: FeatureFlags = LocalFeatureFlags()
+    override val featureFlags: LocalFeatureFlags = LocalFeatureFlags()
 
     override val analytics: AnalyticsSink = Analytics(
         buildList {

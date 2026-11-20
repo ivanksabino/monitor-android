@@ -2,6 +2,11 @@ package dev.monitorcidadao.feature.perfil
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import dev.monitorcidadao.core.analytics.AnalyticsEvent
+import dev.monitorcidadao.core.analytics.AnalyticsSink
+import dev.monitorcidadao.core.analytics.Tela
+import dev.monitorcidadao.core.featureflags.FeatureFlag
+import dev.monitorcidadao.core.featureflags.FeatureFlags
 import dev.monitorcidadao.core.routing.Route
 import dev.monitorcidadao.core.routing.Router
 import dev.monitorcidadao.core.routing.Sheet
@@ -28,11 +33,18 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-/** Segmentado "Resumo | Em números". */
-enum class Segmento { Resumo, EmNumeros }
+/** Segmentado "Resumo | Em números". [chave]: nome estável (analytics), o mesmo do iOS. */
+enum class Segmento(val chave: String) { Resumo("resumo"), EmNumeros("numeros") }
 
-/** Seções do perfil (pílulas roláveis). Só [Posts] tem conteúdo nesta entrega. */
-enum class Secao { Posts, Sobre, Atuacao, Dinheiro, Votos, Imprensa }
+/** Seções do perfil (pílulas roláveis). Só [Posts] tem conteúdo nesta entrega. [chave]: testID e analytics. */
+enum class Secao(val chave: String) {
+    Posts("posts"),
+    Sobre("sobre"),
+    Atuacao("atuacao"),
+    Dinheiro("dinheiro"),
+    Votos("votos"),
+    Imprensa("imprensa"),
+}
 
 /**
  * Perfil de uma pessoa (tela 01). Fluxo em mão única: a View manda [Action] por [send] e desenha [state].
@@ -42,6 +54,7 @@ enum class Secao { Posts, Sobre, Atuacao, Dinheiro, Votos, Imprensa }
  *   com cache = aviso discreto "Mostrando dados salvos".
  * - Posts: [Paginator] (cache + rede, rodapé de carregando/erro/fim).
  * - Seguir: otimista pelo banco local ([SeguirPessoa]); reversão vira [Efeito.FalhaAoSeguir] (a View anuncia).
+ * - Analytics e flags chegam pela factory (D-02, catálogo do iOS); as flags são lidas na criação da tela.
  */
 class PerfilViewModel(
     private val id: PessoaId,
@@ -50,6 +63,8 @@ class PerfilViewModel(
     private val seguindo: SeguindoRepository,
     private val router: Router,
     private val paginator: Paginator<Post>,
+    private val analytics: AnalyticsSink,
+    featureFlags: FeatureFlags,
 ) : ViewModel() {
 
     data class State(
@@ -70,6 +85,10 @@ class PerfilViewModel(
         val paginacao: StatusPagina = StatusPagina.Ocioso,
         /** Puxar para atualizar em andamento. */
         val atualizando: Boolean = false,
+        // Feature flags lidas na criação da tela (mesmas do iOS).
+        val mostraEmNumeros: Boolean = true,
+        val mostraAlertas: Boolean = true,
+        val mostraExplicacao: Boolean = true,
     )
 
     sealed interface Action {
@@ -95,7 +114,14 @@ class PerfilViewModel(
         data class FalhaAoSeguir(val nome: String, val seguir: Boolean) : Efeito
     }
 
-    private val _state = MutableStateFlow(State(carregando = true))
+    private val _state = MutableStateFlow(
+        State(
+            carregando = true,
+            mostraEmNumeros = featureFlags.isEnabled(FeatureFlag.PerfilEmNumeros),
+            mostraAlertas = featureFlags.isEnabled(FeatureFlag.Alertas),
+            mostraExplicacao = featureFlags.isEnabled(FeatureFlag.ExplicacaoDoPost),
+        ),
+    )
     val state: StateFlow<State> = _state.asStateFlow()
 
     private val _efeitos = Channel<Efeito>(Channel.BUFFERED)
@@ -117,16 +143,38 @@ class PerfilViewModel(
             Action.Apareceu -> iniciar()
             is Action.ChegouPerto -> chegouPerto(action.id)
             Action.TocouSeguir -> tocouSeguir()
-            is Action.TocouPost -> router.push(Route.Post(action.id))
+            is Action.TocouPost -> {
+                analytics.track(AnalyticsEvent.AbriuExplicacao(action.id.valor))
+                router.push(Route.Post(action.id))
+            }
             Action.PuxouParaAtualizar -> atualizar()
-            is Action.TocouSegmento -> _state.update { if (it.segmento == action.segmento) it else it.copy(segmento = action.segmento) }
-            is Action.TocouSecao -> _state.update { if (it.secao == action.secao) it else it.copy(secao = action.secao) }
+            is Action.TocouSegmento -> trocarSegmento(action.segmento)
+            is Action.TocouSecao -> trocarSecao(action.secao)
             Action.TocouTentarDeNovo -> tentarDeNovo()
             Action.TocouTentarDeNovoPagina -> viewModelScope.launch { paginator.retry() }
             Action.TocouVoltar -> router.pop()
-            Action.TocouCompartilhar -> router.present(Sheet.CompartilharPerfil(id))
-            Action.TocouAlertas -> router.present(Sheet.Alertas(id))
+            Action.TocouCompartilhar -> {
+                analytics.track(AnalyticsEvent.CompartilhouPerfil(id.valor))
+                router.present(Sheet.CompartilharPerfil(id))
+            }
+            Action.TocouAlertas -> {
+                analytics.track(AnalyticsEvent.AbriuAlertas(id.valor))
+                router.present(Sheet.Alertas(id))
+            }
         }
+    }
+
+    /** Idempotente (a11y §5): tocar no segmento já selecionado não muda nada nem registra evento. */
+    private fun trocarSegmento(segmento: Segmento) {
+        if (_state.value.segmento == segmento) return
+        _state.update { it.copy(segmento = segmento) }
+        analytics.track(AnalyticsEvent.TrocouSegmento(Tela.Perfil, segmento.chave))
+    }
+
+    private fun trocarSecao(secao: Secao) {
+        if (_state.value.secao == secao) return
+        _state.update { it.copy(secao = secao) }
+        analytics.track(AnalyticsEvent.TrocouSecao(Tela.Perfil, secao.chave))
     }
 
     /** Idempotente: a tela pode reaparecer (voltar de um push) sem recarregar. */
@@ -182,7 +230,15 @@ class PerfilViewModel(
             } finally {
                 if (--enviosSeguir == 0) _state.update { it.copy(seguindo = seguindoNoBanco) }
             }
-            if (resultado is ResultadoSeguir.Revertido) _efeitos.send(Efeito.FalhaAoSeguir(pessoa.nome, alvo))
+            when (resultado) {
+                is ResultadoSeguir.Revertido -> {
+                    analytics.track(AnalyticsEvent.FalhaAoSeguir(id.valor))
+                    _efeitos.send(Efeito.FalhaAoSeguir(pessoa.nome, alvo))
+                }
+                is ResultadoSeguir.Confirmado, is ResultadoSeguir.Pendente -> analytics.track(
+                    if (resultado.seguindo) AnalyticsEvent.Seguiu(id.valor) else AnalyticsEvent.DeixouDeSeguir(id.valor),
+                )
+            }
         }
     }
 

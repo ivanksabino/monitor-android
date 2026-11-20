@@ -1,6 +1,10 @@
 package dev.monitorcidadao.feature.perfil
 
 import app.cash.turbine.test
+import dev.monitorcidadao.core.analytics.AnalyticsEvent
+import dev.monitorcidadao.core.analytics.Tela
+import dev.monitorcidadao.core.featureflags.FeatureFlag
+import dev.monitorcidadao.core.featureflags.LocalFeatureFlags
 import dev.monitorcidadao.core.routing.Route
 import dev.monitorcidadao.core.routing.Router
 import dev.monitorcidadao.core.routing.Sheet
@@ -10,6 +14,7 @@ import dev.monitorcidadao.core.testing.FakePaginator
 import dev.monitorcidadao.core.testing.FakePessoaRepository
 import dev.monitorcidadao.core.testing.FakeSeguindoRepository
 import dev.monitorcidadao.core.testing.MainDispatcherExtension
+import dev.monitorcidadao.core.testing.RecordingAnalyticsSink
 import dev.monitorcidadao.domain.AppError
 import dev.monitorcidadao.domain.AppException
 import dev.monitorcidadao.domain.PessoaId
@@ -45,14 +50,21 @@ class PerfilViewModelTest {
     private val seguindo = FakeSeguindoRepository()
     private val router = Router(Route.Inicio)
     private val paginator = FakePaginator(AmostrasPosts.paginas(quantas = 3, porPagina = 4))
+    private val analytics = RecordingAnalyticsSink()
+    private val flags = LocalFeatureFlags()
 
-    private fun viewModel(pessoaRepo: FakePessoaRepository = pessoas) = PerfilViewModel(
+    private fun viewModel(
+        pessoaRepo: FakePessoaRepository = pessoas,
+        seguindoRepo: SeguindoRepository = seguindo,
+    ) = PerfilViewModel(
         id = ana,
         obterPerfil = ObterPerfil(pessoaRepo),
         seguir = SeguirPessoa(seguindo),
-        seguindo = seguindo,
+        seguindo = seguindoRepo,
         router = router,
         paginator = paginator,
+        analytics = analytics,
+        featureFlags = flags,
     )
 
     private fun PerfilViewModel.carregado() = apply { send(Action.Apareceu) }
@@ -216,7 +228,7 @@ class PerfilViewModelTest {
         }
         val segurar = CompletableDeferred<Unit>()
         seguindo.segurarEnvio = segurar
-        val vm = PerfilViewModel(ana, ObterPerfil(pessoas), SeguirPessoa(seguindo), bancoLento, router, paginator).carregado()
+        val vm = viewModel(seguindoRepo = bancoLento).carregado()
         advanceUntilIdle()
 
         vm.send(Action.TocouSeguir)
@@ -300,5 +312,157 @@ class PerfilViewModelTest {
         assertEquals(listOf(ana to false, ana to true), pessoas.revalidacoes)
         assertEquals(listOf(0, 1, 0), paginator.pedidas)
         assertEquals(4, vm.state.value.posts.size)
+    }
+
+    // --- Casos que o iOS já cobria (D-20) ---
+
+    @Test
+    fun `cache e revalidando mostra o salvo na hora sem esqueleto e sem aviso`() = runTest(main.dispatcher) {
+        val rede = CompletableDeferred<Unit>()
+        val comCache = FakePessoaRepository(mapOf(ana to Amostras.pessoa())).apply {
+            revalidarCom = { rede.await(); Amostras.pessoa() }
+        }
+        val vm = viewModel(comCache).carregado()
+
+        vm.state.value.let { s ->
+            assertEquals("Ana Ribeiro", s.pessoa?.nome)
+            assertFalse(s.carregando)
+            assertTrue(s.revalidando)
+            assertFalse(s.mostrandoDadosSalvos)
+            assertNull(s.erro)
+        }
+
+        rede.complete(Unit)
+
+        assertFalse(vm.state.value.revalidando)
+        assertFalse(vm.state.value.mostrandoDadosSalvos)
+    }
+
+    @Test
+    fun `atualizar durante a revalidacao descarta a resposta velha`() = runTest(main.dispatcher) {
+        val primeira = CompletableDeferred<Unit>()
+        var chamadas = 0
+        val comCache = FakePessoaRepository(mapOf(ana to Amostras.pessoa())).apply {
+            revalidarCom = {
+                if (chamadas++ == 0) {
+                    primeira.await()
+                    throw AppException(AppError.SemConexao)
+                }
+                Amostras.pessoa()
+            }
+        }
+        val vm = viewModel(comCache).carregado()
+        assertTrue(vm.state.value.revalidando)
+
+        vm.send(Action.PuxouParaAtualizar)
+        primeira.complete(Unit) // a carga velha "responde" com erro depois do refresh
+        advanceUntilIdle()
+
+        val s = vm.state.value
+        assertEquals("Ana Ribeiro", s.pessoa?.nome)
+        assertNull(s.erro)
+        assertFalse(s.mostrandoDadosSalvos, "erro da carga velha não acende o aviso")
+        assertFalse(s.revalidando)
+        assertFalse(s.atualizando)
+    }
+
+    @Test
+    fun `secao e idempotente e registra so a troca`() = runTest(main.dispatcher) {
+        val vm = viewModel().carregado()
+
+        vm.state.test {
+            assertEquals(Secao.Posts, awaitItem().secao)
+            vm.send(Action.TocouSecao(Secao.Posts))
+            expectNoEvents()
+            vm.send(Action.TocouSecao(Secao.Sobre))
+            assertEquals(Secao.Sobre, awaitItem().secao)
+        }
+        assertEquals(listOf(AnalyticsEvent.TrocouSecao(Tela.Perfil, "sobre")), analytics.events)
+    }
+
+    @Test
+    fun `troca de segmento registra trocou_segmento uma vez`() = runTest(main.dispatcher) {
+        val vm = viewModel().carregado()
+
+        vm.send(Action.TocouSegmento(Segmento.Resumo))
+        vm.send(Action.TocouSegmento(Segmento.EmNumeros))
+        vm.send(Action.TocouSegmento(Segmento.EmNumeros))
+
+        assertEquals(listOf(AnalyticsEvent.TrocouSegmento(Tela.Perfil, "numeros")), analytics.events)
+    }
+
+    @Test
+    fun `seguir registra seguiu, deixou_de_seguir e falha_ao_seguir`() = runTest(main.dispatcher) {
+        val vm = viewModel().carregado()
+
+        vm.send(Action.TocouSeguir)
+        vm.send(Action.TocouSeguir)
+        seguindo.respostaDoServidor = AppError.ServidorIndisponivel
+        vm.send(Action.TocouSeguir)
+
+        assertEquals(
+            listOf(
+                AnalyticsEvent.Seguiu(ana.valor),
+                AnalyticsEvent.DeixouDeSeguir(ana.valor),
+                AnalyticsEvent.FalhaAoSeguir(ana.valor),
+            ),
+            analytics.events,
+        )
+    }
+
+    @Test
+    fun `explicacao, alertas e compartilhar registram o evento do catalogo`() = runTest(main.dispatcher) {
+        val vm = viewModel().carregado()
+        val post = vm.state.value.posts.first().id
+
+        vm.send(Action.TocouPost(post))
+        vm.send(Action.TocouAlertas)
+        vm.send(Action.TocouCompartilhar)
+
+        assertEquals(
+            listOf(
+                AnalyticsEvent.AbriuExplicacao(post.valor),
+                AnalyticsEvent.AbriuAlertas(ana.valor),
+                AnalyticsEvent.CompartilhouPerfil(ana.valor),
+            ),
+            analytics.events,
+        )
+    }
+
+    @Test
+    fun `flags ligadas por padrao e desligadas escondem em numeros, alertas e explicacao`() = runTest(main.dispatcher) {
+        viewModel().state.value.let { s ->
+            assertTrue(s.mostraEmNumeros)
+            assertTrue(s.mostraAlertas)
+            assertTrue(s.mostraExplicacao)
+        }
+
+        flags.set(FeatureFlag.PerfilEmNumeros, false)
+        flags.set(FeatureFlag.Alertas, false)
+        flags.set(FeatureFlag.ExplicacaoDoPost, false)
+
+        viewModel().state.value.let { s ->
+            assertFalse(s.mostraEmNumeros)
+            assertFalse(s.mostraAlertas)
+            assertFalse(s.mostraExplicacao)
+        }
+    }
+
+    @Test
+    fun `carregar sem cache passa por carregando e le o estado de seguir do banco`() = runTest(main.dispatcher) {
+        seguindo.marcar(Amostras.resumo(), true)
+        val rede = CompletableDeferred<Unit>()
+        pessoas.revalidarCom = { rede.await(); Amostras.pessoa() }
+        val vm = viewModel().carregado()
+
+        assertTrue(vm.state.value.carregando)
+        assertNull(vm.state.value.pessoa)
+
+        rede.complete(Unit)
+
+        assertFalse(vm.state.value.carregando)
+        assertEquals("Ana Ribeiro", vm.state.value.pessoa?.nome)
+        assertTrue(vm.state.value.seguindo)
+        assertEquals(listOf(0), paginator.pedidas)
     }
 }

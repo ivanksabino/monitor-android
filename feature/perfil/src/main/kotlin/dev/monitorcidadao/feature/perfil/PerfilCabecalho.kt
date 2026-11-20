@@ -158,7 +158,7 @@ internal fun PerfilCabecalho(pessoa: Pessoa, state: State, send: (Action) -> Uni
             )
             StatusChipsGroup(chips = chipsDeStatus(pessoa), modifier = Modifier.padding(top = 6.dp))
             if (state.mostrandoDadosSalvos) AvisoDadosSalvos(Modifier.padding(top = MonitorSpacing.sm))
-            BotoesDeAcao(pessoa, state.seguindo, send, focos, Modifier.padding(top = 10.dp))
+            BotoesDeAcao(pessoa, state.seguindo, state.mostraAlertas, send, focos, Modifier.padding(top = 10.dp))
         }
     }
 }
@@ -179,6 +179,7 @@ private fun chipsDeStatus(pessoa: Pessoa): List<ChipModel> = listOf(
 private fun BotoesDeAcao(
     pessoa: Pessoa,
     seguindo: Boolean,
+    mostraAlertas: Boolean,
     send: (Action) -> Unit,
     focos: FocosDeRetorno,
     modifier: Modifier,
@@ -206,12 +207,13 @@ private fun BotoesDeAcao(
     if (isAccessibilityFontScale()) {
         Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(MonitorSpacing.sm)) {
             seguir(Modifier.fillMaxWidth())
-            alertas(Modifier.fillMaxWidth())
+            if (mostraAlertas) alertas(Modifier.fillMaxWidth())
         }
     } else {
         Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(MonitorSpacing.sm)) {
             seguir(Modifier.weight(1f))
-            alertas(Modifier.weight(1f))
+            // Flag `alertas` desligada: o botão some (como no iOS).
+            if (mostraAlertas) alertas(Modifier.weight(1f))
         }
     }
 }

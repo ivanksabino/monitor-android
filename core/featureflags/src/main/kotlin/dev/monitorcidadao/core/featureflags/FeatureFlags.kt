@@ -6,13 +6,24 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 
-/** Flags conhecidas, com chave estável e valor padrão. */
+/**
+ * Flags conhecidas, com chave estável e valor padrão. Mesmas chaves do iOS (`FeatureFlag`, D-02);
+ * em Debug, a chave também vira o extra `ff_<chave>` da automação (D-21).
+ */
 enum class FeatureFlag(val key: String, val default: Boolean) {
-    CompartilharPost("compartilhar_post", false),
-    AbaExplorar("aba_explorar", false),
+    /** Link "Ver explicação" nos posts. */
+    ExplicacaoDoPost("explicacao_do_post", true),
 
-    /** Só Debug: fixtures respondem 503 em toda chamada. */
-    FixtureModoFalha("debug_fixture_modo_falha", false),
+    /** Botão Alertas no Perfil. */
+    Alertas("alertas", true),
+
+    /** Segmento "Em números" no Perfil. */
+    PerfilEmNumeros("perfil_em_numeros", true),
+    ;
+
+    companion object {
+        fun fromKey(key: String): FeatureFlag? = entries.firstOrNull { it.key == key }
+    }
 }
 
 interface FeatureFlags {
