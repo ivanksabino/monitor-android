@@ -28,9 +28,11 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.key
 import androidx.compose.runtime.rememberCoroutineScope
@@ -43,15 +45,21 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavKey
@@ -132,12 +140,19 @@ private fun PilhaDaAba(router: Router, factory: AppFactory) {
     )
 }
 
-/** Altura mínima da barra (a do Material 3); com fonte grande ela cresce em vez de cortar o rótulo. */
+/** Altura mínima da barra (a do Material 3). */
 private val AlturaMinimaDaBarra = 80.dp
 
 /**
+ * Escala máxima do rótulo da barra (B6). Como na barra de abas do sistema (iOS e Material), o rótulo
+ * não acompanha a fonte de acessibilidade inteira: em 200% "Participe" hifenizava e desalinhava a aba.
+ * Até aqui ele cresce; acima, fica nesta escala e, se ainda não couber, encolhe para caber numa linha.
+ */
+internal const val ESCALA_MAXIMA_ROTULO_DA_BARRA = 1.3f
+
+/**
  * Barra de abas própria: o `NavigationBar` do Material 3 tem altura fixa e cortava o rótulo em
- * fontScale 2.0 (a11y §13, WCAG 1.4.4). Contrato de abas (a11y §5): `selectableGroup()` no
+ * fontScale 2.0 (a11y §13, WCAG 1.4.4). O rótulo tem escala limitada, como a barra do sistema (B6). Contrato de abas (a11y §5): `selectableGroup()` no
  * contêiner e cada item `selectable(role = Role.Tab)`. Selecionado: cor, pílula atrás do ícone e
  * peso 700 (cor nunca sozinha, a11y §14). Tocar na aba já selecionada volta à raiz dela.
  */
@@ -158,6 +173,7 @@ internal fun BarraDeAbas(selecionada: Tab, onSelecionar: (Tab) -> Unit, modifier
     ) {
         Tab.entries.forEach { tab ->
             val selected = tab == selecionada
+            val rotulo = stringResource(tab.rotulo())
             val cor = if (selected) colors.accent else colors.muted
             Column(
                 modifier = Modifier
@@ -166,6 +182,9 @@ internal fun BarraDeAbas(selecionada: Tab, onSelecionar: (Tab) -> Unit, modifier
                     .heightIn(min = AlturaMinimaDaBarra)
                     .testTag(tab.testID)
                     .selectable(selected = selected, role = Role.Tab, onClick = { onSelecionar(tab) })
+                    // QA-A1 (mesma técnica do BUG-006): id, nome, papel e selecionado no MESMO nó; ícone e
+                    // texto saem da árvore. A posição ("1 de 5") vem do selectableGroup do contêiner.
+                    .clearAndSetSemantics { text = AnnotatedString(rotulo) }
                     .padding(horizontal = 2.dp, vertical = MonitorSpacing.sm),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(MonitorSpacing.xs, Alignment.CenterVertically),
@@ -184,16 +203,25 @@ internal fun BarraDeAbas(selecionada: Tab, onSelecionar: (Tab) -> Unit, modifier
                         modifier = Modifier.size(if (fonteGrande) MonitorSize.icon else 24.dp),
                     )
                 }
-                // Sem maxLines: o rótulo quebra (com hifenização) e a barra cresce, nunca corta.
-                Text(
-                    text = stringResource(tab.rotulo()),
-                    style = MonitorType.caption.copy(
+                // B6: uma linha, sem hifenizar; escala limitada e encolhe só se não couber (nunca corta).
+                val densidade = LocalDensity.current
+                CompositionLocalProvider(
+                    LocalDensity provides Density(densidade.density, densidade.fontScale.coerceAtMost(ESCALA_MAXIMA_ROTULO_DA_BARRA)),
+                ) {
+                    val estilo = MonitorType.caption.copy(
                         fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold,
-                        hyphens = Hyphens.Auto,
-                    ),
-                    color = cor,
-                    textAlign = TextAlign.Center,
-                )
+                        hyphens = Hyphens.None,
+                        color = cor,
+                        textAlign = TextAlign.Center,
+                    )
+                    BasicText(
+                        text = rotulo,
+                        style = estilo,
+                        maxLines = 1,
+                        softWrap = false,
+                        autoSize = TextAutoSize.StepBased(minFontSize = 8.sp, maxFontSize = estilo.fontSize, stepSize = 0.5.sp),
+                    )
+                }
             }
         }
     }

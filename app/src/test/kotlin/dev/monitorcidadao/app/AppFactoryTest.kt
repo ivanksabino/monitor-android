@@ -33,6 +33,8 @@ import dev.monitorcidadao.core.analytics.AnalyticsEvent
 import dev.monitorcidadao.core.analytics.Tela
 import dev.monitorcidadao.core.designsystem.MonitorTheme
 import dev.monitorcidadao.core.designsystem.a11y.A11yAnnouncer
+import dev.monitorcidadao.app.a11y.assertNoUnico
+import dev.monitorcidadao.app.a11y.noDeAcessibilidade
 import dev.monitorcidadao.core.routing.DeepLinkParser
 import dev.monitorcidadao.core.routing.Route
 import dev.monitorcidadao.feature.perfil.PerfilSheetTags
@@ -211,6 +213,18 @@ class AppFactoryTest {
         rule.onNodeWithTag(PerfilSheetTags.ALERTAS_FECHAR).performClick()
         rule.waitForIdle()
         assertEquals(null, nav.atual.sheet)
+    }
+
+    /** QA-A1: a linha do Início é UM nó na árvore real, com id, nome e papel (sem nós falsos). */
+    @Test
+    fun `linha inicio_pessoa tem id, nome e papel no mesmo no`() {
+        setContent { MonitorApp(AppNavigation(), factory) }
+        rule.waitForIdle()
+
+        val no = rule.noDeAcessibilidade("inicio_pessoa_cam-1001")
+        no.assertNoUnico(nome = "Ana Ribeiro, Deputada federal, PEX, Paraíba", classe = "android.widget.Button")
+        assertEquals("inicio_pessoa_cam-1001", no.viewIdResourceName)
+        assertTrue(no.isClickable && no.isFocusable)
     }
 
     @Test
