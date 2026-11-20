@@ -107,6 +107,12 @@
         <item>Sergipe</item><item>Tocantins</item>
     </string-array>
 
+    <!-- Seção Dinheiro: componentes -->
+    <!-- NoteCard: "Como ler. Cota não é salário. …" -->
+    <string name="ds_nota_a11y">%1$s. %2$s</string>
+    <!-- Ação do link para fora do app (TalkBack: "toque duas vezes para abrir no navegador") -->
+    <string name="ds_link_abrir_no_navegador">abrir no navegador</string>
+
     <!-- Estados genéricos -->
     <string name="ds_carregando">Carregando</string>
 </resources>

@@ -38,6 +38,11 @@ object MonitorIcons {
             "M21.532 16.5A4.5 4.5 0 0 0 17.5 10h-1.79A7.008 7.008 0 0 0 10 5.07",
         )
     }
+    /** Seta diagonal (link para fora do app, "Ver as notas"). */
+    val LinkExterno: ImageVector by lazy { stroke("link_externo", "M7 17L17 7", "M8 7h9v9") }
+
+    /** Marca de selecionado (lista de meses em fonte grande: a seleção não fica só na cor). */
+    val Check: ImageVector by lazy { stroke("check", "M5 12.5l4.5 4.5L19 7.5") }
     val Voce: ImageVector by lazy { stroke("voce", "M8 8a4 4 0 1 0 8 0a4 4 0 1 0-8 0", "M4 21a8 8 0 0 1 16 0") }
 
     private fun stroke(name: String, vararg paths: String): ImageVector =
