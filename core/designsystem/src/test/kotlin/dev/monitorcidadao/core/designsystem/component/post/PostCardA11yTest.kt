@@ -90,6 +90,19 @@ class PostCardA11yTest {
         rule.onNodeWithContentDescription("Placar da votação: 300 votos sim, 0 não e 0 abstenções").assertExists()
     }
 
+    /** B11: "1 abstenção" no singular e "0 abstenções" no plural. */
+    @Test
+    fun `placar com uma abstencao fala no singular`() {
+        render(
+            PostCardModel(
+                id = "post-9007", tipo = PostTipo.Votou, publicadoEm = LocalDate.of(2027, 3, 10),
+                titulo = "Votação apertada", corpo = "",
+                blocos = listOf(PostBloco.Placar(sim = 1, nao = 1, abstencao = 1)),
+            ),
+        )
+        rule.onNodeWithContentDescription("Placar da votação: 1 voto sim, 1 não e 1 abstenção").assertExists()
+    }
+
     @Test
     fun `valor em destaque fala por extenso`() {
         render(
