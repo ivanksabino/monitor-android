@@ -8,7 +8,7 @@ import org.gradle.api.artifacts.ProjectDependency
  * Regras de dependência da arquitetura (doc 06, seção 2), verificadas na configuração do build.
  *
  * ```
- * App ──▶ Feature* ──▶ Domain, DesignSystem, Routing
+ * App ──▶ Feature* ──▶ Domain, DesignSystem, Routing, Analytics, FeatureFlags
  * App ──▶ Data ──▶ Domain, APIClient, Database
  * APIClient ──▶ Network
  * NetworkFixtures (só Debug) ──▶ Network
@@ -26,8 +26,9 @@ internal object DependencyRules {
     /** `:app` pode depender de qualquer módulo; os demais só do que a arquitetura permite. */
     fun isAllowed(from: String, to: String): Boolean = when {
         from == ":app" -> true
+        // Analytics e FeatureFlags são folhas sem domínio: a feature recebe as fachadas pela factory (D-03).
         from.startsWith(":feature:") -> to in setOf(
-            ":domain", ":core:designsystem", ":core:routing",
+            ":domain", ":core:designsystem", ":core:routing", ":core:analytics", ":core:featureflags",
         )
         from == ":data:repository" -> to in setOf(":domain", ":data:api", ":core:database")
         from == ":data:api" -> to == ":core:network"

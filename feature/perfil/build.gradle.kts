@@ -8,6 +8,10 @@ android {
 }
 
 dependencies {
+    // Fachadas de analytics e flags recebidas pela factory (arquitetura §2, D-03).
+    implementation(project(":core:analytics"))
+    implementation(project(":core:featureflags"))
+
     // Compose UI Test + Robolectric na JVM. Robolectric só tem runner JUnit 4, que roda pelo motor
     // Vintage ao lado dos testes JUnit 5 dos ViewModels.
     testImplementation(platform(libs.androidx.compose.bom))
