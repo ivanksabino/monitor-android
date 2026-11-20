@@ -26,6 +26,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
@@ -36,6 +37,7 @@ import dev.monitorcidadao.core.designsystem.a11y.A11yAnnouncer
 import dev.monitorcidadao.app.a11y.assertNoUnico
 import dev.monitorcidadao.app.a11y.noDeAcessibilidade
 import dev.monitorcidadao.core.routing.DeepLinkParser
+import dev.monitorcidadao.core.routing.PerfilSecao
 import dev.monitorcidadao.core.routing.Route
 import dev.monitorcidadao.feature.perfil.PerfilSheetTags
 import dev.monitorcidadao.feature.perfil.linkDoPerfil
@@ -94,6 +96,38 @@ class AppFactoryTest {
 
         assertEquals(listOf(Route.Inicio), nav.atual.backStack.toList())
         rule.onNodeWithTag("inicio_pessoa_cam-1001").assertIsDisplayed()
+    }
+
+    /** 02-dinheiro.md: deep link `perfil/{id}/dinheiro` abre o Perfil já com o chip Dinheiro e a seção carregada. */
+    @Test
+    fun `deep link da secao Dinheiro abre o Perfil com o chip Dinheiro selecionado`() {
+        val nav = AppNavigation()
+        nav.select(Tab.Voce)
+        nav.open("monitorcidadao://perfil/sen-2001/dinheiro")
+        setContent { MonitorApp(nav, factory) }
+
+        rule.onNodeWithTag("tab_inicio").assertIsSelected()
+        rule.onNodeWithTag("perfil_lista").performScrollToNode(hasTestTag("perfil_secao_dinheiro"))
+        rule.onNodeWithTag("perfil_secao_dinheiro").assertIsSelected()
+        rule.onNodeWithTag("perfil_lista").performScrollToNode(hasTestTag("dinheiro_cota_titulo"))
+        assertEquals(listOf(Route.Inicio, Route.Perfil(PessoaId("sen-2001"), PerfilSecao.Dinheiro)), nav.atual.backStack.toList())
+        assertEquals(listOf(PessoaId("sen-2001") to false), deps.dinheiros.revalidacoes)
+        assertTrue(deps.analyticsSink.events.none { it is AnalyticsEvent.TrocouSecao })
+    }
+
+    @Test
+    fun `Perfil aberto em Posts nao pede a secao Dinheiro ate o chip abrir`() {
+        val router = Router(Route.Inicio)
+        setContent { factory.make(Route.Perfil(PessoaId("cam-1001")), router) }
+        rule.onNodeWithTag("perfil_nome").assertExists()
+        assertTrue(deps.dinheiros.revalidacoes.isEmpty())
+
+        rule.onNodeWithTag("perfil_lista").performScrollToNode(hasTestTag("perfil_secao_dinheiro"))
+        rule.onNodeWithTag("perfil_secao_dinheiro").performClick()
+        rule.waitForIdle()
+
+        rule.onNodeWithTag("perfil_lista").performScrollToNode(hasTestTag("dinheiro_cota_titulo"))
+        assertEquals(listOf(PessoaId("cam-1001") to false), deps.dinheiros.revalidacoes)
     }
 
     @Test
