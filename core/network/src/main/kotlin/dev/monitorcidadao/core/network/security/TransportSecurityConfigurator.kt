@@ -33,7 +33,7 @@ fun OkHttpClient.Builder.applyTransportSecurity(
     (security.pinning as? PinningPolicy.Spki)?.let { policy ->
         certificatePinner(
             CertificatePinner.Builder()
-                .apply { policy.hashes.forEach { add(policy.host, "sha256/$it") } }
+                .apply { policy.pinsPorHost.forEach { (host, hashes) -> hashes.forEach { add(host, "sha256/$it") } } }
                 .build(),
         )
     }

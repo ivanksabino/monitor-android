@@ -1,12 +1,19 @@
 package dev.monitorcidadao.core.network.security
 
-/** Pinning por hash SHA-256 (base64) da chave pública (SPKI). */
+/**
+ * Pinning por hash SHA-256 (base64) da chave pública (SPKI), **por host** (mesmo formato do iOS, D-11).
+ * Só os hosts do mapa são pinados; qualquer outro host segue a validação padrão do sistema.
+ */
 sealed interface PinningPolicy {
     data object None : PinningPolicy
-    data class Spki(val host: String, val hashes: Set<String>) : PinningPolicy {
+    data class Spki(val pinsPorHost: Map<String, Set<String>>) : PinningPolicy {
         init {
-            require(hashes.isNotEmpty()) { "Pinning SPKI exige ao menos um hash" }
+            require(pinsPorHost.isNotEmpty()) { "Pinning SPKI exige ao menos um host" }
+            require(pinsPorHost.values.all { it.isNotEmpty() }) { "Pinning SPKI exige ao menos um hash por host" }
         }
+
+        /** Hashes pinados para o host (sem diferenciar maiúsculas), ou `null` se o host não é pinado. */
+        fun pins(host: String): Set<String>? = pinsPorHost.entries.firstOrNull { it.key.equals(host, ignoreCase = true) }?.value
     }
 }
 

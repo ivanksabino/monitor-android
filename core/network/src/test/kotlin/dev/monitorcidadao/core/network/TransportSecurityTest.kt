@@ -78,23 +78,37 @@ class TransportSecurityTest {
         @Test
         fun `pino do certificado do servidor aceita`() = runBlocking {
             server.enqueue(ok("seguro"))
-            val pin = PinningPolicy.Spki(server.hostName, setOf(certs.server.certificate.spkiSha256()))
+            val pin = PinningPolicy.Spki(mapOf(server.hostName to setOf(certs.server.certificate.spkiSha256())))
             assertEquals(Eco("seguro"), client(TransportSecurity(pinning = pin)).send(ecoEndpoint()))
         }
 
         @Test
         fun `pino da CA intermediaria ou raiz tambem aceita`() = runBlocking {
             server.enqueue(ok())
-            val pin = PinningPolicy.Spki(server.hostName, setOf("AAAA" + "A".repeat(40) + "=", certs.root.certificate.spkiSha256()))
+            val pin = PinningPolicy.Spki(mapOf(server.hostName to setOf("AAAA" + "A".repeat(40) + "=", certs.root.certificate.spkiSha256())))
             client(TransportSecurity(pinning = pin)).send(ecoEndpoint())
             assertEquals(1, server.requestCount)
+        }
+
+        @Test
+        fun `host fora do mapa segue a validacao padrao`() = runBlocking {
+            server.enqueue(ok("livre"))
+            val pin = PinningPolicy.Spki(mapOf("outro.invalid" to setOf(TestCertificates().server.certificate.spkiSha256())))
+            assertEquals(Eco("livre"), client(TransportSecurity(pinning = pin)).send(ecoEndpoint()))
+        }
+
+        @Test
+        fun `pins por host sem diferenciar maiusculas`() {
+            val pin = PinningPolicy.Spki(mapOf("API.Exemplo.invalid" to setOf("a")))
+            assertEquals(setOf("a"), pin.pins("api.exemplo.invalid"))
+            assertEquals(null, pin.pins("outro.invalid"))
         }
 
         @Test
         fun `pino errado recusa com NetworkError Security`() = runBlocking {
             server.enqueue(ok())
             val outraChave = TestCertificates().server.certificate.spkiSha256()
-            val pin = PinningPolicy.Spki(server.hostName, setOf(outraChave))
+            val pin = PinningPolicy.Spki(mapOf(server.hostName to setOf(outraChave)))
             assertThrows<NetworkError.Security> { client(TransportSecurity(pinning = pin)).send(ecoEndpoint()) }
             Unit
         }
@@ -104,7 +118,7 @@ class TransportSecurityTest {
             server.enqueue(ok())
             val sleeper = RecordingSleeper()
             val attempts = AtomicInteger()
-            val pin = PinningPolicy.Spki(server.hostName, setOf(TestCertificates().server.certificate.spkiSha256()))
+            val pin = PinningPolicy.Spki(mapOf(server.hostName to setOf(TestCertificates().server.certificate.spkiSha256())))
             val client = HTTPClient.create(
                 server.config(sleeper) {
                     copy(
@@ -163,7 +177,7 @@ class TransportSecurityTest {
         fun `pinning e mTLS juntos`() = runBlocking {
             server.enqueue(ok())
             val security = TransportSecurity(
-                pinning = PinningPolicy.Spki(server.hostName, setOf(certs.server.certificate.spkiSha256())),
+                pinning = PinningPolicy.Spki(mapOf(server.hostName to setOf(certs.server.certificate.spkiSha256()))),
                 clientIdentity = ClientIdentity.Pkcs12("monitor-cliente"),
             )
             assertTrue(security.isEnabled)
