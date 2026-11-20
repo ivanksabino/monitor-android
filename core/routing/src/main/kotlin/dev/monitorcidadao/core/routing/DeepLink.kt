@@ -10,6 +10,8 @@ data class DeepLink(val tab: Tab, val stack: List<Route>)
 /**
  * Mesmos links do iOS:
  * - `monitorcidadao://perfil/{id}` → aba Início com `[Route.Perfil(id)]`;
+ * - `monitorcidadao://perfil/{id}/dinheiro` → aba Início com `[Route.Perfil(id, PerfilSecao.Dinheiro)]`;
+ *   seção desconhecida (`/perfil/{id}/xyz`) abre o Perfil em Posts;
  * - `monitorcidadao://post/{id}` → aba Início com `[Route.Post(id)]`.
  */
 object DeepLinkParser {
@@ -20,11 +22,14 @@ object DeepLinkParser {
         if (!parsed.scheme.equals(SCHEME, ignoreCase = true)) return null
         val segments = listOfNotNull(parsed.host) +
             parsed.path.orEmpty().split('/').filter { it.isNotBlank() }
-        if (segments.size != 2) return null
+        if (segments.size !in 2..3) return null
         val id = segments[1]
-        return when (segments[0]) {
-            "perfil" -> DeepLink(Tab.Inicio, listOf(Route.Perfil(PessoaId(id))))
-            "post" -> DeepLink(Tab.Inicio, listOf(Route.Post(PostId(id))))
+        return when {
+            segments[0] == "perfil" -> {
+                val secao = segments.getOrNull(2)?.let(PerfilSecao::de) ?: PerfilSecao.Posts
+                DeepLink(Tab.Inicio, listOf(Route.Perfil(PessoaId(id), secao)))
+            }
+            segments[0] == "post" && segments.size == 2 -> DeepLink(Tab.Inicio, listOf(Route.Post(PostId(id))))
             else -> null
         }
     }

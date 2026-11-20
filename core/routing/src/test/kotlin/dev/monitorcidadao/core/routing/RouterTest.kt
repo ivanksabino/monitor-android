@@ -72,10 +72,35 @@ class DeepLinkParserTest {
     }
 
     @Test
+    fun `perfil com secao abre o chip pedido e secao desconhecida cai em Posts`() {
+        assertEquals(
+            DeepLink(Tab.Inicio, listOf(Route.Perfil(PessoaId("sen-2001"), PerfilSecao.Dinheiro))),
+            DeepLinkParser.parse("monitorcidadao://perfil/sen-2001/dinheiro"),
+        )
+        assertEquals(
+            DeepLink(Tab.Inicio, listOf(Route.Perfil(PessoaId("cam-1001"), PerfilSecao.Posts))),
+            DeepLinkParser.parse("monitorcidadao://perfil/cam-1001/xyz"),
+        )
+        assertEquals(Route.Perfil(PessoaId("cam-1001")), Route.Perfil(PessoaId("cam-1001"), PerfilSecao.Posts))
+    }
+
+    @Test
+    fun `push compara a rota inteira, secao inclusive (D-10)`() {
+        val router = Router(Route.Inicio)
+        val posts = Route.Perfil(PessoaId("cam-1001"))
+        val dinheiro = Route.Perfil(PessoaId("cam-1001"), PerfilSecao.Dinheiro)
+        router.push(posts)
+        router.push(posts)
+        router.push(dinheiro)
+        assertEquals(listOf(Route.Inicio, posts, dinheiro), router.backStack.toList())
+    }
+
+    @Test
     fun `links invalidos sao ignorados`() {
         assertNull(DeepLinkParser.parse("https://perfil/cam-1001"))
         assertNull(DeepLinkParser.parse("monitorcidadao://perfil"))
-        assertNull(DeepLinkParser.parse("monitorcidadao://perfil/a/b"))
+        assertNull(DeepLinkParser.parse("monitorcidadao://perfil/a/b/c"))
+        assertNull(DeepLinkParser.parse("monitorcidadao://post/p1/dinheiro"))
         assertNull(DeepLinkParser.parse("monitorcidadao://desconhecido/1"))
         assertNull(DeepLinkParser.parse("::: nao e uri"))
     }

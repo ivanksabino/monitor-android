@@ -6,6 +6,26 @@ import dev.monitorcidadao.domain.PostId
 import dev.monitorcidadao.domain.TemaId
 import kotlinx.serialization.Serializable
 
+/**
+ * Seção (chip) do Perfil com que a tela abre. Fica no Routing porque a rota e o deep link a carregam e o
+ * Routing não importa a feature (mesmo tipo e mesmos casos do iOS). [chave]: segmento do deep link.
+ */
+@Serializable
+enum class PerfilSecao(val chave: String) {
+    Posts("posts"),
+    Sobre("sobre"),
+    Atuacao("atuacao"),
+    Dinheiro("dinheiro"),
+    Votos("votos"),
+    Imprensa("imprensa"),
+    ;
+
+    companion object {
+        /** Seção desconhecida abre o Perfil em Posts (02-dinheiro.md § Navegação). */
+        fun de(chave: String): PerfilSecao = entries.firstOrNull { it.chave == chave.lowercase() } ?: Posts
+    }
+}
+
 /** Destinos empilháveis. Navegação entre features é sempre por `Route` (feature não importa feature). */
 @Serializable
 sealed interface Route : NavKey {
@@ -17,7 +37,11 @@ sealed interface Route : NavKey {
     @Serializable data object Voce : Route
 
     // Destinos
-    @Serializable data class Perfil(val id: PessoaId) : Route
+    /**
+     * Perfil aberto na seção [secao] (deep link `monitorcidadao://perfil/{id}/dinheiro`). O dedupe do push
+     * (D-10) compara a rota inteira, seção inclusive.
+     */
+    @Serializable data class Perfil(val id: PessoaId, val secao: PerfilSecao = PerfilSecao.Posts) : Route
     @Serializable data class Post(val id: PostId) : Route
     @Serializable data class Tema(val id: TemaId) : Route
     @Serializable data object Veiculos : Route
