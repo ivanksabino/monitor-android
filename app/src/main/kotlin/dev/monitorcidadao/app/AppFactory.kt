@@ -25,6 +25,7 @@ import dev.monitorcidadao.core.designsystem.component.HeadingLevel
 import dev.monitorcidadao.core.designsystem.component.PlaceholderScreen
 import dev.monitorcidadao.core.designsystem.component.PrimaryButton
 import dev.monitorcidadao.core.designsystem.component.SectionHeader
+import dev.monitorcidadao.core.routing.PerfilSecao
 import dev.monitorcidadao.core.routing.Route
 import dev.monitorcidadao.core.routing.Router
 import dev.monitorcidadao.core.routing.Sheet
@@ -46,6 +47,7 @@ import dev.monitorcidadao.feature.perfil.CompartilharPerfilSheet
 import dev.monitorcidadao.feature.perfil.PerfilFactory
 import dev.monitorcidadao.feature.perfil.PerfilRoute
 import dev.monitorcidadao.feature.perfil.PerfilViewModel
+import dev.monitorcidadao.feature.perfil.dinheiro.DinheiroViewModel
 import dev.monitorcidadao.feature.perfil.post.PostRoute
 import dev.monitorcidadao.feature.perfil.post.PostViewModel
 
@@ -74,7 +76,7 @@ class AppFactory(private val deps: AppDependencies) :
             Route.Entenda -> makeEntenda(router)
             Route.Participe -> makeParticipe(router)
             Route.Voce -> makeVoce(router)
-            is Route.Perfil -> makePerfil(route.id, router)
+            is Route.Perfil -> makePerfil(route.id, router, route.secao)
             is Route.Post -> makePost(route.id, router)
             // Destinos que ainda não têm feature.
             is Route.Tema, Route.Veiculos -> PlaceholderScreen(
@@ -107,7 +109,7 @@ class AppFactory(private val deps: AppDependencies) :
     }
 
     @Composable
-    override fun makePerfil(id: PessoaId, router: Router) {
+    override fun makePerfil(id: PessoaId, router: Router, secao: PerfilSecao) {
         val viewModel = viewModel(key = "perfil:${id.valor}") {
             PerfilViewModel(
                 id = id,
@@ -118,10 +120,15 @@ class AppFactory(private val deps: AppDependencies) :
                 paginator = deps.postsRepository.postsDaPessoa(id),
                 analytics = deps.analytics,
                 featureFlags = deps.featureFlags,
+                secaoInicial = secao,
+                makeDinheiro = ::makeDinheiro,
             )
         }
         PerfilRoute(viewModel, sheetAberta = router.sheet)
     }
+
+    override fun makeDinheiro(id: PessoaId): DinheiroViewModel =
+        DinheiroViewModel(id, deps.dinheiroRepository, deps.analytics)
 
     @Composable
     override fun makePost(id: PostId, router: Router) {

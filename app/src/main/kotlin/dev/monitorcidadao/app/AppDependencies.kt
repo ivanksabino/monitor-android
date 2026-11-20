@@ -2,6 +2,7 @@ package dev.monitorcidadao.app
 
 import dev.monitorcidadao.core.analytics.AnalyticsSink
 import dev.monitorcidadao.core.featureflags.FeatureFlags
+import dev.monitorcidadao.domain.repository.DinheiroRepository
 import dev.monitorcidadao.domain.repository.PostsRepository
 import dev.monitorcidadao.domain.repository.SeguindoRepository
 import dev.monitorcidadao.domain.usecase.ObterPerfil
@@ -18,4 +19,5 @@ interface AppDependencies {
     val seguirPessoa: SeguirPessoa
     val seguindoRepository: SeguindoRepository
     val postsRepository: PostsRepository
+    val dinheiroRepository: DinheiroRepository
 }

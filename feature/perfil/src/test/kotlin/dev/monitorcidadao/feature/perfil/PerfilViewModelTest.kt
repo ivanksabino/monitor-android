@@ -5,16 +5,20 @@ import dev.monitorcidadao.core.analytics.AnalyticsEvent
 import dev.monitorcidadao.core.analytics.Tela
 import dev.monitorcidadao.core.featureflags.FeatureFlag
 import dev.monitorcidadao.core.featureflags.LocalFeatureFlags
+import dev.monitorcidadao.core.routing.PerfilSecao
 import dev.monitorcidadao.core.routing.Route
 import dev.monitorcidadao.core.routing.Router
 import dev.monitorcidadao.core.routing.Sheet
 import dev.monitorcidadao.core.testing.Amostras
+import dev.monitorcidadao.core.testing.AmostrasDinheiro
+import dev.monitorcidadao.core.testing.FakeDinheiroRepository
 import dev.monitorcidadao.core.testing.AmostrasPosts
 import dev.monitorcidadao.core.testing.FakePaginator
 import dev.monitorcidadao.core.testing.FakePessoaRepository
 import dev.monitorcidadao.core.testing.FakeSeguindoRepository
 import dev.monitorcidadao.core.testing.MainDispatcherExtension
 import dev.monitorcidadao.core.testing.RecordingAnalyticsSink
+import dev.monitorcidadao.domain.AnoMes
 import dev.monitorcidadao.domain.AppError
 import dev.monitorcidadao.domain.AppException
 import dev.monitorcidadao.domain.PessoaId
@@ -25,6 +29,7 @@ import dev.monitorcidadao.domain.repository.SeguindoRepository
 import dev.monitorcidadao.domain.usecase.ObterPerfil
 import dev.monitorcidadao.domain.usecase.SeguirPessoa
 import dev.monitorcidadao.feature.perfil.PerfilViewModel.Action
+import dev.monitorcidadao.feature.perfil.dinheiro.DinheiroViewModel
 import dev.monitorcidadao.feature.perfil.PerfilViewModel.Secao
 import dev.monitorcidadao.feature.perfil.PerfilViewModel.Segmento
 import dev.monitorcidadao.feature.perfil.PerfilViewModel.Efeito
@@ -38,6 +43,7 @@ import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertSame
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.RegisterExtension
@@ -55,9 +61,17 @@ class PerfilViewModelTest {
     private val analytics = RecordingAnalyticsSink()
     private val flags = LocalFeatureFlags()
 
+    private val dinheiroRepo = FakeDinheiroRepository().apply { revalidarCom = { AmostrasDinheiro.dinheiro() } }
+    private val dinheirosCriados = mutableListOf<PessoaId>()
+    private val makeDinheiro: (PessoaId) -> DinheiroViewModel = { id ->
+        dinheirosCriados += id
+        DinheiroViewModel(id, dinheiroRepo, analytics)
+    }
+
     private fun viewModel(
         pessoaRepo: FakePessoaRepository = pessoas,
         seguindoRepo: SeguindoRepository = seguindo,
+        secaoInicial: PerfilSecao = PerfilSecao.Posts,
     ) = PerfilViewModel(
         id = ana,
         obterPerfil = ObterPerfil(pessoaRepo),
@@ -67,6 +81,8 @@ class PerfilViewModelTest {
         paginator = paginator,
         analytics = analytics,
         featureFlags = flags,
+        secaoInicial = secaoInicial,
+        makeDinheiro = makeDinheiro,
     )
 
     private fun PerfilViewModel.carregado() = apply { send(Action.Apareceu) }
@@ -469,5 +485,68 @@ class PerfilViewModelTest {
         assertEquals("Ana Ribeiro", vm.state.value.pessoa?.nome)
         assertTrue(vm.state.value.seguindo)
         assertEquals(listOf(0), paginator.pedidas)
+    }
+
+    // --- Seção Dinheiro (02-dinheiro.md) ---
+
+    @Test
+    fun `secao Dinheiro e lazy - nada e criado nem pedido ate o chip abrir`() = runTest(main.dispatcher) {
+        val vm = viewModel().carregado()
+        vm.send(Action.TocouSecao(Secao.Votos))
+
+        assertNull(vm.dinheiro.value)
+        assertTrue(dinheirosCriados.isEmpty())
+        assertTrue(dinheiroRepo.revalidacoes.isEmpty())
+
+        vm.send(Action.TocouSecao(Secao.Dinheiro))
+        val filho = vm.dinheiro.value!!
+        assertEquals(listOf(ana), dinheirosCriados)
+        filho.send(DinheiroViewModel.Action.Apareceu) // a seção apareceu na tela
+        assertEquals(1, dinheiroRepo.revalidacoes.size)
+
+        // Trocar de seção e voltar não recria nem recarrega.
+        vm.send(Action.TocouSecao(Secao.Posts))
+        vm.send(Action.TocouSecao(Secao.Dinheiro))
+        filho.send(DinheiroViewModel.Action.Apareceu)
+        assertSame(filho, vm.dinheiro.value)
+        assertEquals(1, dinheirosCriados.size)
+        assertEquals(1, dinheiroRepo.revalidacoes.size)
+    }
+
+    @Test
+    fun `deep link abre ja em Dinheiro com o filho criado e sem trocou_secao`() = runTest(main.dispatcher) {
+        val vm = viewModel(secaoInicial = PerfilSecao.Dinheiro).carregado()
+
+        assertEquals(Secao.Dinheiro, vm.state.value.secao)
+        assertEquals(listOf(ana), dinheirosCriados)
+        assertTrue(analytics.events.none { it is AnalyticsEvent.TrocouSecao })
+    }
+
+    @Test
+    fun `flag mostraDinheiro desligada mantem o chip em Em breve sem filho`() = runTest(main.dispatcher) {
+        flags.set(FeatureFlag.MostraDinheiro, false)
+        val vm = viewModel(secaoInicial = PerfilSecao.Dinheiro).carregado()
+        vm.send(Action.TocouSecao(Secao.Posts))
+        vm.send(Action.TocouSecao(Secao.Dinheiro))
+
+        assertFalse(vm.state.value.mostraDinheiro)
+        assertNull(vm.dinheiro.value)
+        assertTrue(dinheirosCriados.isEmpty())
+    }
+
+    @Test
+    fun `puxar para atualizar em Dinheiro revalida pessoa e dinheiro, nao os posts`() = runTest(main.dispatcher) {
+        val vm = viewModel().carregado()
+        vm.send(Action.TocouSecao(Secao.Dinheiro))
+        val filho = vm.dinheiro.value!!.apply { send(DinheiroViewModel.Action.Apareceu) }
+        filho.send(DinheiroViewModel.Action.TocouMes(AnoMes(2027, 3)))
+
+        vm.send(Action.PuxouParaAtualizar)
+
+        assertFalse(vm.state.value.atualizando)
+        assertEquals(listOf(ana to false, ana to true), pessoas.revalidacoes)
+        assertEquals(listOf(ana to false, ana to true), dinheiroRepo.revalidacoes)
+        assertEquals(listOf(0), paginator.pedidas)
+        assertEquals(AnoMes(2027, 3), filho.state.value.mesSelecionado)
     }
 }

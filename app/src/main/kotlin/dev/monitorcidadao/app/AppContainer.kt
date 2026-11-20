@@ -12,9 +12,11 @@ import dev.monitorcidadao.core.network.HTTPClient
 import dev.monitorcidadao.core.storage.PreferencesStore
 import dev.monitorcidadao.core.storage.SecretStore
 import dev.monitorcidadao.core.storage.StorageFactory
+import dev.monitorcidadao.data.repository.DefaultDinheiroRepository
 import dev.monitorcidadao.data.repository.DefaultPessoaRepository
 import dev.monitorcidadao.data.repository.DefaultPostsRepository
 import dev.monitorcidadao.data.repository.DefaultSeguindoRepository
+import dev.monitorcidadao.domain.repository.DinheiroRepository
 import dev.monitorcidadao.domain.repository.PessoaRepository
 import dev.monitorcidadao.domain.repository.PostsRepository
 import dev.monitorcidadao.domain.repository.SeguindoRepository
@@ -50,6 +52,7 @@ class AppContainer(context: Context) : AppDependencies {
     // Data: as features só enxergam as interfaces do Domain.
     val pessoaRepository: PessoaRepository by lazy { DefaultPessoaRepository(httpClient, database.pessoaDao()) }
     override val postsRepository: PostsRepository by lazy { DefaultPostsRepository(httpClient, database.feedDao()) }
+    override val dinheiroRepository: DinheiroRepository by lazy { DefaultDinheiroRepository(httpClient, database.dinheiroDao()) }
     override val seguindoRepository: SeguindoRepository by lazy {
         DefaultSeguindoRepository(httpClient, database.seguidoDao(), database.filaEnvioDao())
     }

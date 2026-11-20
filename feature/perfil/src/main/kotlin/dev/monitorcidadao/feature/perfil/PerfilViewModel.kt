@@ -7,6 +7,7 @@ import dev.monitorcidadao.core.analytics.AnalyticsSink
 import dev.monitorcidadao.core.analytics.Tela
 import dev.monitorcidadao.core.featureflags.FeatureFlag
 import dev.monitorcidadao.core.featureflags.FeatureFlags
+import dev.monitorcidadao.core.routing.PerfilSecao
 import dev.monitorcidadao.core.routing.Route
 import dev.monitorcidadao.core.routing.Router
 import dev.monitorcidadao.core.routing.Sheet
@@ -22,8 +23,10 @@ import dev.monitorcidadao.domain.usecase.ObterPerfil
 import dev.monitorcidadao.domain.usecase.PerfilCarregado
 import dev.monitorcidadao.domain.usecase.ResultadoSeguir
 import dev.monitorcidadao.domain.usecase.SeguirPessoa
+import dev.monitorcidadao.feature.perfil.dinheiro.DinheiroViewModel
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -42,6 +45,8 @@ import kotlinx.coroutines.launch
  * - Posts: [Paginator] (cache + rede, rodapé de carregando/erro/fim).
  * - Seguir: otimista pelo banco local ([SeguirPessoa]); reversão vira [Efeito.FalhaAoSeguir] (a View anuncia).
  * - Analytics e flags chegam pela factory (D-02, catálogo do iOS); as flags são lidas na criação da tela.
+ * - Seção Dinheiro (02-dinheiro.md): [DinheiroViewModel] filho, criado por [makeDinheiro] na primeira seleção do
+ *   chip (ou já na criação, pelo deep link) e mantido enquanto este Perfil existir.
  */
 class PerfilViewModel(
     private val id: PessoaId,
@@ -52,12 +57,20 @@ class PerfilViewModel(
     private val paginator: Paginator<Post>,
     private val analytics: AnalyticsSink,
     featureFlags: FeatureFlags,
+    /** Seção com que a tela abre (`Route.Perfil.secao`; Dinheiro pelo deep link `…/dinheiro`). */
+    secaoInicial: PerfilSecao = PerfilSecao.Posts,
+    /** `PerfilFactory.makeDinheiro`; `null` = seção Dinheiro indisponível (chip em "Em breve"). */
+    private val makeDinheiro: ((PessoaId) -> DinheiroViewModel)? = null,
 ) : ViewModel() {
 
     /** Segmentado "Resumo | Em números". [chave]: nome estável (analytics), o mesmo do iOS. */
     enum class Segmento(val chave: String) { Resumo("resumo"), EmNumeros("numeros") }
 
-    /** Seções do perfil (pílulas roláveis). Só [Posts] tem conteúdo nesta entrega. [chave]: testID e analytics. */
+    /**
+     * Seções do perfil (pílulas roláveis). [Posts] e [Dinheiro] (atrás da flag `mostraDinheiro`) têm conteúdo; as
+     * outras mostram "Em breve". [chave]: testID e analytics. Mesmos casos do `PerfilSecao` do Routing (a rota e o
+     * deep link levam a seção inicial).
+     */
     enum class Secao(val chave: String) {
         Posts("posts"),
         Sobre("sobre"),
@@ -65,6 +78,11 @@ class PerfilViewModel(
         Dinheiro("dinheiro"),
         Votos("votos"),
         Imprensa("imprensa"),
+        ;
+
+        companion object {
+            fun de(secao: PerfilSecao): Secao = entries.first { it.chave == secao.chave }
+        }
     }
 
     data class State(
@@ -89,6 +107,8 @@ class PerfilViewModel(
         val mostraEmNumeros: Boolean = true,
         val mostraAlertas: Boolean = true,
         val mostraExplicacao: Boolean = true,
+        /** Seção Dinheiro (flag `mostraDinheiro`); desligada = chip Dinheiro em "Em breve". */
+        val mostraDinheiro: Boolean = true,
     )
 
     sealed interface Action {
@@ -120,9 +140,24 @@ class PerfilViewModel(
             mostraEmNumeros = featureFlags.isEnabled(FeatureFlag.PerfilEmNumeros),
             mostraAlertas = featureFlags.isEnabled(FeatureFlag.Alertas),
             mostraExplicacao = featureFlags.isEnabled(FeatureFlag.ExplicacaoDoPost),
+            mostraDinheiro = featureFlags.isEnabled(FeatureFlag.MostraDinheiro) && makeDinheiro != null,
+            // Deep link `…/perfil/{id}/dinheiro`: abre já na seção (sem anúncio, sem foco forçado, sem `trocou_secao`).
+            secao = Secao.de(secaoInicial),
         ),
     )
     val state: StateFlow<State> = _state.asStateFlow()
+
+    private val _dinheiro = MutableStateFlow<DinheiroViewModel?>(null)
+
+    /**
+     * ViewModel filho da seção Dinheiro: criado na primeira seleção do chip (ou já na criação, pelo deep link) e
+     * mantido enquanto este Perfil existir (trocar de seção e voltar não recarrega). `null` até lá.
+     */
+    val dinheiro: StateFlow<DinheiroViewModel?> = _dinheiro.asStateFlow()
+
+    init {
+        criarDinheiroSePreciso()
+    }
 
     private val _efeitos = Channel<Efeito>(Channel.BUFFERED)
     val efeitos: Flow<Efeito> = _efeitos.receiveAsFlow()
@@ -174,7 +209,18 @@ class PerfilViewModel(
     private fun trocarSecao(secao: Secao) {
         if (_state.value.secao == secao) return
         _state.update { it.copy(secao = secao) }
+        criarDinheiroSePreciso()
         analytics.track(AnalyticsEvent.TrocouSecao(Tela.Perfil, secao.chave))
+    }
+
+    /** Lazy: nada da seção Dinheiro é criado (nem pedido) antes de ela abrir. */
+    private fun criarDinheiroSePreciso() {
+        val s = _state.value
+        if (s.secao != Secao.Dinheiro || !s.mostraDinheiro || _dinheiro.value != null) return
+        val filho = makeDinheiro?.invoke(id) ?: return
+        // O filho não está num ViewModelStore: o escopo dele termina junto com o deste Perfil.
+        addCloseable { filho.viewModelScope.cancel() }
+        _dinheiro.value = filho
     }
 
     /** Idempotente: a tela pode reaparecer (voltar de um push) sem recarregar. */
@@ -240,10 +286,16 @@ class PerfilViewModel(
     private fun atualizar() {
         if (_state.value.atualizando || _state.value.pessoa == null) return
         _state.update { it.copy(atualizando = true) }
+        val dinheiro = _dinheiro.value.takeIf { _state.value.secao == Secao.Dinheiro && _state.value.mostraDinheiro }
         viewModelScope.launch {
             val perfilPronto = CompletableDeferred<Unit>()
             observarPerfil(forcarRede = true, pronto = perfilPronto)
-            paginator.refresh()
+            if (dinheiro != null) {
+                // Com Dinheiro selecionado: revalida pessoa e dinheiro, não os posts.
+                dinheiro.atualizar()
+            } else {
+                paginator.refresh()
+            }
             perfilPronto.await()
             _state.update { it.copy(atualizando = false) }
         }

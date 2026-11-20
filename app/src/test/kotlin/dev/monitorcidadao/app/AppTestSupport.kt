@@ -2,6 +2,8 @@ package dev.monitorcidadao.app
 
 import dev.monitorcidadao.core.featureflags.LocalFeatureFlags
 import dev.monitorcidadao.core.testing.Amostras
+import dev.monitorcidadao.core.testing.AmostrasDinheiro
+import dev.monitorcidadao.core.testing.FakeDinheiroRepository
 import dev.monitorcidadao.core.testing.FakePessoaRepository
 import dev.monitorcidadao.core.testing.FakePostsRepository
 import dev.monitorcidadao.core.testing.FakeSeguindoRepository
@@ -29,6 +31,8 @@ class FakeAppDependencies : AppDependencies {
     /** Quem observa o "seguindo" de cada pessoa: um PerfilViewModel vivo = 1 observador. */
     override val seguindoRepository = ObservadoresContados(seguindo)
     override val postsRepository = FakePostsRepository()
+    val dinheiros = FakeDinheiroRepository().apply { revalidarCom = { AmostrasDinheiro.dinheiro(it) } }
+    override val dinheiroRepository = dinheiros
 }
 
 /**
