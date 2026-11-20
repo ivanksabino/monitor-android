@@ -3,6 +3,7 @@ package dev.monitorcidadao.data.api
 import dev.monitorcidadao.core.network.NetworkJson
 import dev.monitorcidadao.core.testing.Fixtures
 import dev.monitorcidadao.data.api.dto.BlocoDto
+import dev.monitorcidadao.data.api.dto.DinheiroDto
 import dev.monitorcidadao.data.api.dto.PaginaPostsDto
 import dev.monitorcidadao.data.api.dto.PessoaDto
 import dev.monitorcidadao.data.api.dto.SeguindoDto
@@ -86,6 +87,49 @@ class DtoFixturesTest {
     @Test
     fun `seguindo decodifica a lista fixa`() {
         assertEquals(listOf("cam-1001", "cam-1002", "sen-2001"), decode<SeguindoDto>("seguindo.json").itens.map { it.id })
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = ["dinheiro_cam-1001.json", "dinheiro_cam-1002.json", "dinheiro_sen-2001.json", "dinheiro_cam-1001_vazio.json"])
+    fun `as quatro fixtures de dinheiro decodificam`(arquivo: String) {
+        val d = decode<DinheiroDto>(arquivo)
+
+        assertEquals(arquivo.removePrefix("dinheiro_").removeSuffix(".json").removeSuffix("_vazio"), d.pessoaId)
+        assertEquals(2027, d.ano)
+        assertEquals(3, d.fontes.size)
+        assertTrue(d.atualizadoEm.startsWith("2027-11-19"))
+        // Regra do contrato: pagas = soma dos municípios + outros.
+        assertEquals(d.emendas.pagasCentavos, d.emendas.porMunicipio.sumOf { it.pagasCentavos } + (d.emendas.outros?.pagasCentavos ?: 0))
+    }
+
+    @Test
+    fun `dinheiro com campo novo, categoria desconhecida e nulos decodifica`() {
+        val d = NetworkJson.decodeFromString<DinheiroDto>(
+            """
+            {"pessoa_id":"x","ano":2027,"casa":"assembleia","campo_novo":{"a":1},
+             "cota":{"total_centavos":100,"media_mensal_centavos":100,"meses":[{"mes":"2027-01","centavos":100,"maior_item":null,"nota":null,"extra":true}],
+                     "categorias":[{"id":"cripto","nome":"Ativos digitais","centavos":100}],"fornecedores":[],"notas_total":1,"notas_url":null},
+             "emendas":{"indicadas_centavos":0,"pagas_centavos":0,"pago_pct":0,"por_municipio":[],"outros":null},
+             "patrimonio":{"declaracoes":[],"variacao_pct":null},
+             "fontes":[],"atualizado_em":"2027-11-19T06:00:00-03:00"}
+            """.trimIndent(),
+        )
+        assertEquals("cripto", d.cota.categorias.single().id)
+        assertNull(d.cota.notasUrl)
+        assertNull(d.cota.meses.single().maiorItem)
+        assertNull(d.emendas.outros)
+        assertNull(d.patrimonio.variacaoPct)
+    }
+
+    @Test
+    fun `fixture vazia tem os tres blocos vazios e senadora tem uma declaracao`() {
+        val vazio = decode<DinheiroDto>("dinheiro_cam-1001_vazio.json")
+        assertTrue(vazio.cota.meses.isEmpty() && vazio.emendas.indicadasCentavos == 0L && vazio.patrimonio.declaracoes.isEmpty())
+        val senadora = decode<DinheiroDto>("dinheiro_sen-2001.json")
+        assertEquals("senado", senadora.casa)
+        assertEquals(listOf(2026), senadora.patrimonio.declaracoes.map { it.eleicao })
+        assertNull(senadora.patrimonio.variacaoPct)
+        assertEquals(-4, decode<DinheiroDto>("dinheiro_cam-1002.json").patrimonio.variacaoPct)
     }
 
     private inline fun <reified T> decode(nome: String): T = NetworkJson.decodeFromString(Fixtures.read(nome))

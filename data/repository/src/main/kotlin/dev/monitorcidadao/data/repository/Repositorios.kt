@@ -1,5 +1,6 @@
 package dev.monitorcidadao.data.repository
 
+import dev.monitorcidadao.core.database.dao.DinheiroDao
 import dev.monitorcidadao.core.database.dao.FeedDao
 import dev.monitorcidadao.core.database.dao.FilaEnvioDao
 import dev.monitorcidadao.core.database.dao.PessoaDao
@@ -15,6 +16,7 @@ import dev.monitorcidadao.data.repository.paging.CursorPaginator
 import dev.monitorcidadao.data.repository.paging.PageSource
 import dev.monitorcidadao.domain.AppError
 import dev.monitorcidadao.domain.AppException
+import dev.monitorcidadao.domain.DinheiroDaPessoa
 import dev.monitorcidadao.domain.PaginaPosts
 import dev.monitorcidadao.domain.Paginator
 import dev.monitorcidadao.domain.Pessoa
@@ -22,6 +24,7 @@ import dev.monitorcidadao.domain.PessoaId
 import dev.monitorcidadao.domain.PessoaResumo
 import dev.monitorcidadao.domain.Post
 import dev.monitorcidadao.domain.PostId
+import dev.monitorcidadao.domain.repository.DinheiroRepository
 import dev.monitorcidadao.domain.repository.EnvioSeguir
 import dev.monitorcidadao.domain.repository.PessoaRepository
 import dev.monitorcidadao.domain.repository.PoliticaRede
@@ -78,6 +81,30 @@ class DefaultPessoaRepository(
         // melhor esforço como no feed, e a falha vira erro de revalidação.
         comErroDeBanco { dao.salvar(pessoa.paraEntidade(relogio())) }
         return pessoa
+    }
+}
+
+/**
+ * Seção Dinheiro: como o perfil, o banco (tabela `dinheiro`) é a fonte que a tela observa e a rede só o
+ * atualiza. Sem gravar, a revalidação não chega à tela: falha do banco vira erro de revalidação.
+ */
+class DefaultDinheiroRepository(
+    private val http: HTTPClient,
+    private val dao: DinheiroDao,
+) : DinheiroRepository {
+
+    override suspend fun dinheiroSalvo(id: PessoaId): DinheiroDaPessoa? = observarDinheiro(id).first()
+
+    override fun observarDinheiro(id: PessoaId): Flow<DinheiroDaPessoa?> =
+        dao.observar(id.valor).map { it?.paraDominioOuNull() }.distinctUntilChanged()
+
+    override suspend fun revalidarDinheiro(id: PessoaId, politica: PoliticaRede): DinheiroDaPessoa {
+        val forcarRede = politica == PoliticaRede.IgnorarCache
+        val dto = comErroDeApp { http.send(Endpoints.dinheiro(id.valor, forcarRede)) }
+        val dinheiro = dto.paraDominio()
+        // O id do cache é o pedido (o documento pode vir com `pessoa_id` diferente numa versão futura do servidor).
+        comErroDeBanco { dao.salvar(dto.copy(pessoaId = id.valor).paraEntidade()) }
+        return dinheiro.copy(pessoaId = id)
     }
 }
 

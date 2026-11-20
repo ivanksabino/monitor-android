@@ -84,6 +84,17 @@ class EndpointsTest {
     }
 
     @Test
+    fun `dinheiro decodifica pela pilha de rede no caminho do contrato`() = runTest {
+        server.enqueue(MockResponse.Builder().body(Fixtures.read("dinheiro_sen-2001.json")).build())
+
+        val dinheiro = http.send(Endpoints.dinheiro("sen-2001"))
+
+        assertEquals("/v1/pessoas/sen-2001/dinheiro", server.takeRequest().target)
+        assertEquals("senado", dinheiro.casa)
+        assertEquals(2, dinheiro.cota.fornecedores.size)
+    }
+
+    @Test
     fun `id com barra, interrogacao ou acento vai codificado num segmento so`() = runTest {
         server.enqueue(MockResponse.Builder().code(204).build())
         server.enqueue(MockResponse.Builder().code(204).build())

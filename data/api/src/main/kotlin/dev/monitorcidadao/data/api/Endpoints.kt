@@ -4,6 +4,7 @@ import dev.monitorcidadao.core.network.CachePolicy
 import dev.monitorcidadao.core.network.HttpEndpoint
 import dev.monitorcidadao.core.network.HttpMethod
 import dev.monitorcidadao.core.network.Priority
+import dev.monitorcidadao.data.api.dto.DinheiroDto
 import dev.monitorcidadao.data.api.dto.PaginaPostsDto
 import dev.monitorcidadao.data.api.dto.PessoaDto
 import dev.monitorcidadao.data.api.dto.SeguindoDto
@@ -31,6 +32,13 @@ object Endpoints {
     fun pessoa(id: String, forcarRede: Boolean = false) = HttpEndpoint(
         path = "/v1/pessoas/${segmento(id)}",
         responseSerializer = PessoaDto.serializer(),
+        cachePolicy = cache(forcarRede),
+    )
+
+    /** Seção Dinheiro do Perfil (sem paginação nem query nesta versão). */
+    fun dinheiro(id: String, forcarRede: Boolean = false) = HttpEndpoint(
+        path = "/v1/pessoas/${segmento(id)}/dinheiro",
+        responseSerializer = DinheiroDto.serializer(),
         cachePolicy = cache(forcarRede),
     )
 
