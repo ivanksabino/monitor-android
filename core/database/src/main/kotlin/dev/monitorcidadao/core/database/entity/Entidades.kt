@@ -111,3 +111,16 @@ data class ControleEntity(
     @PrimaryKey val chave: String,
     val valor: String,
 )
+
+/**
+ * Seção Dinheiro de uma pessoa (02-dinheiro.md): o documento inteiro numa coluna JSON ([json], no formato do
+ * contrato), como os `blocos` do post. [atualizadoEm] é o `atualizado_em` do servidor (ISO 8601), a data do
+ * aviso "Mostrando dados salvos de…".
+ */
+@Entity(tableName = "dinheiro")
+data class DinheiroEntity(
+    @PrimaryKey @ColumnInfo(name = "pessoa_id") val pessoaId: String,
+    val ano: Int,
+    val json: String,
+    @ColumnInfo(name = "atualizado_em") val atualizadoEm: String,
+)

@@ -7,6 +7,7 @@ import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Upsert
 import dev.monitorcidadao.core.database.entity.ControleEntity
+import dev.monitorcidadao.core.database.entity.DinheiroEntity
 import dev.monitorcidadao.core.database.entity.FeedPaginaEntity
 import dev.monitorcidadao.core.database.entity.FilaEnvioEntity
 import dev.monitorcidadao.core.database.entity.PessoaEntity
@@ -22,6 +23,16 @@ interface PessoaDao {
 
     @Upsert
     suspend fun salvar(pessoa: PessoaEntity)
+}
+
+@Dao
+interface DinheiroDao {
+    /** Emite de novo a cada gravação na tabela (observação reativa). */
+    @Query("SELECT * FROM dinheiro WHERE pessoa_id = :pessoaId")
+    fun observar(pessoaId: String): Flow<DinheiroEntity?>
+
+    @Upsert
+    suspend fun salvar(dinheiro: DinheiroEntity)
 }
 
 /** Um feed salvo, já remontado na ordem das páginas. */
