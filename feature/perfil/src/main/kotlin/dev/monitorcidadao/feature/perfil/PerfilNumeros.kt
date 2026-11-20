@@ -24,9 +24,7 @@ import dev.monitorcidadao.core.designsystem.MonitorType
 import dev.monitorcidadao.core.designsystem.a11y.a11yElement
 import dev.monitorcidadao.core.designsystem.a11y.decorative
 import dev.monitorcidadao.core.designsystem.component.DataRow
-import dev.monitorcidadao.core.designsystem.component.HeadingLevel
 import dev.monitorcidadao.core.designsystem.component.PresenceGrid
-import dev.monitorcidadao.core.designsystem.component.SectionHeader
 import dev.monitorcidadao.core.designsystem.component.StatCard
 import dev.monitorcidadao.core.designsystem.component.VisuallyHiddenHeading
 import dev.monitorcidadao.core.designsystem.format.quantidadePlural
@@ -87,9 +85,10 @@ internal fun ResumoGrade(pessoa: Pessoa) {
 }
 
 /**
- * Em números: card escuro, fonte mono. h2 só para o leitor ("Em números do mandato em 2027", no mesmo
- * nível do h2 do Resumo); o overline é o título da presença ("Presença nas últimas 20 sessões"); a grade
- * é UMA imagem com resumo; cada linha chave/valor é UM elemento com o nome humano da chave técnica.
+ * Em números: card escuro, fonte mono. h2 só para o leitor ("Números do mandato", no mesmo nível do h2
+ * do Resumo, D-15); o overline da presença é visual (não é cabeçalho: a grade já fala "Presente em 18 das
+ * últimas 20 sessões…", como no iOS); a grade é UMA imagem com resumo; cada linha chave/valor é UM
+ * elemento com o nome humano da chave técnica.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -101,7 +100,7 @@ internal fun EmNumerosCard(pessoa: Pessoa) {
     val sessoes = n.presencaUltimas.size
     Column(Modifier.fillMaxWidth()) {
         VisuallyHiddenHeading(
-            stringResource(R.string.perfil_numeros_titulo, ano),
+            stringResource(R.string.perfil_numeros_titulo),
             Modifier.padding(horizontal = MonitorSpacing.md),
         )
         Column(
@@ -118,14 +117,13 @@ internal fun EmNumerosCard(pessoa: Pessoa) {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalArrangement = Arrangement.spacedBy(MonitorSpacing.xs),
             ) {
-                SectionHeader(
-                    text = stringResource(R.string.perfil_numeros_presenca_overline, sessoes),
-                    level = HeadingLevel.Overline,
+                // Overline e placar "18/20" são visuais: o resumo falado da grade já diz os dois (D-15).
+                Text(
+                    text = stringResource(R.string.perfil_numeros_presenca_overline, sessoes).uppercase(format.locale),
+                    style = MonitorType.overline,
                     color = colors.dataMuted,
-                    accessibilityLabel = stringResource(R.string.perfil_numeros_presenca_titulo, sessoes),
-                    modifier = Modifier.padding(end = MonitorSpacing.md),
+                    modifier = Modifier.padding(end = MonitorSpacing.md).decorative(),
                 )
-                // O placar visual "18/20" já está no resumo falado da grade.
                 Text(format.placarPresenca(n.presencaUltimas), style = MonitorType.data, color = colors.dataInk, modifier = Modifier.decorative())
             }
             PresenceGrid(n.presencaUltimas, Modifier.padding(top = 10.dp).testTag(PerfilTags.PRESENCA))

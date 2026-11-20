@@ -43,9 +43,8 @@
     <string name="perfil_stat_emendas_a11y">%1$s em emendas indicadas</string>
 
     <!-- Em números (chaves técnicas no visual, texto humano para o leitor) -->
-    <string name="perfil_numeros_titulo">Em números do mandato em %1$d</string>
+    <string name="perfil_numeros_titulo">Números do mandato</string>
     <string name="perfil_numeros_presenca_overline">Presença · últimas %1$d sessões</string>
-    <string name="perfil_numeros_presenca_titulo">Presença nas últimas %1$d sessões</string>
     <string name="perfil_numeros_cota_chave" translatable="false">cota_%1$d</string>
     <string name="perfil_numeros_cota_a11y">Cota parlamentar em %1$d: %2$s</string>
     <string name="perfil_numeros_emendas_chave" translatable="false">emendas_pagas</string>

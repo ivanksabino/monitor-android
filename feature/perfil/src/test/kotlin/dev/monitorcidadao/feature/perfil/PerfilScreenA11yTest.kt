@@ -10,6 +10,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.assertIsNotSelected
@@ -103,14 +104,14 @@ class PerfilScreenA11yTest {
     }
 
     @Test
-    fun `Em numeros tem h2 proprio antes do titulo da presenca`() {
+    fun `Em numeros tem h2 oculto e o overline da presenca nao e cabecalho`() {
         setContent(conteudo.copy(segmento = Segmento.EmNumeros))
 
         val t = titulos()
-        val numeros = t.indexOf("Em números do mandato em 2027")
-        val presenca = t.indexOf("Presença nas últimas 20 sessões")
-        assertTrue("h2 de Em números presente: $t", numeros > 0)
-        assertTrue("h2 vem antes do título da presença: $t", numeros < presenca)
+        // D-15: h2 "Números do mandato" como o protótipo; o overline da presença não é cabeçalho.
+        assertEquals(listOf("Ana Ribeiro", "Números do mandato", "Posts"), t.take(3))
+        assertTrue("overline não é cabeçalho: $t", t.none { it.orEmpty().contains("Presença", ignoreCase = true) })
+        rule.onAllNodesWithText("PRESENÇA · ÚLTIMAS 20 SESSÕES").assertCountEquals(0)
         assertTrue("o h2 do Resumo some no outro segmento", "Resumo do mandato em 2027" !in t)
         rule.onNodeWithTag(PerfilTags.PRESENCA).assertExists()
         rule.onNodeWithTag(PerfilTags.stat("presenca")).assertDoesNotExist()
