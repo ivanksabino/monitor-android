@@ -24,6 +24,7 @@ import java.time.OffsetDateTime
 class FakePaginator<Item>(
     private val paginas: List<List<Item>>,
     private val limiar: Int = 3,
+    private val idOf: (Item) -> Any = { it as Any },
 ) : Paginator<Item> {
     private val _state = MutableStateFlow(PageState<Item>())
     override val state: StateFlow<PageState<Item>> = _state.asStateFlow()
@@ -42,11 +43,11 @@ class FakePaginator<Item>(
         buscar(0)
     }
 
-    override suspend fun loadNextIfNeeded(atual: Item) {
+    override suspend fun loadNextIfNeeded(id: Any) {
         val s = _state.value
         if (s.status != StatusPagina.Ocioso || carregadas >= paginas.size) return
-        val posicao = s.itens.indexOf(atual)
-        if (posicao < 0 || posicao < s.itens.size - limiar) return
+        val posicao = s.itens.indexOfFirst { idOf(it) == id }
+        if (posicao < 0 || posicao < s.itens.size - 1 - limiar) return
         _state.update { it.copy(status = StatusPagina.CarregandoMais) }
         buscar(carregadas)
     }
@@ -115,7 +116,7 @@ class FakePostsRepository(
         private set
 
     override fun postsDaPessoa(id: PessoaId): FakePaginator<Post> =
-        FakePaginator(paginas(id)).also { ultimo = it }
+        FakePaginator(paginas(id), idOf = Post::id).also { ultimo = it }
 
     override suspend fun post(id: PostId): Post? =
         salvos[id] ?: ultimo?.state?.value?.itens?.firstOrNull { it.id == id }

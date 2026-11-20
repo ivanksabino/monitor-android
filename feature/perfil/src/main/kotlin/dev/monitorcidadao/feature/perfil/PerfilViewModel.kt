@@ -141,7 +141,7 @@ class PerfilViewModel(
     fun send(action: Action) {
         when (action) {
             Action.Apareceu -> iniciar()
-            is Action.ChegouPerto -> chegouPerto(action.id)
+            is Action.ChegouPerto -> viewModelScope.launch { paginator.loadNextIfNeeded(action.id) }
             Action.TocouSeguir -> tocouSeguir()
             is Action.TocouPost -> {
                 analytics.track(AnalyticsEvent.AbriuExplicacao(action.id.valor))
@@ -212,11 +212,6 @@ class PerfilViewModel(
         revalidando = c.pessoa != null && c.revalidando,
         mostrandoDadosSalvos = c.mostrandoDadosSalvos,
     )
-
-    private fun chegouPerto(postId: PostId) {
-        val post = _state.value.posts.firstOrNull { it.id == postId } ?: return
-        viewModelScope.launch { paginator.loadNextIfNeeded(post) }
-    }
 
     private fun tocouSeguir() {
         val atual = _state.value

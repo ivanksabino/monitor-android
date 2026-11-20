@@ -127,7 +127,7 @@ class RepositoriosTest {
         val p = posts.postsDaPessoa(ana)
 
         p.loadFirst()
-        while (!p.state.value.fim) p.loadNextIfNeeded(p.state.value.itens.last())
+        while (!p.state.value.fim) p.loadNextIfNeeded(p.state.value.itens.last().id)
 
         val itens = p.state.value.itens
         assertEquals(12, itens.size)
@@ -145,7 +145,7 @@ class RepositoriosTest {
     fun `segunda abertura mostra o cache na hora e revalida a primeira pagina`() = runTest {
         posts.postsDaPessoa(ana).run {
             loadFirst()
-            loadNextIfNeeded(state.value.itens.last())
+            loadNextIfNeeded(state.value.itens.last().id)
         }
         val segurar = CountDownLatch(1)
         rotas.segurar = segurar
@@ -178,7 +178,7 @@ class RepositoriosTest {
         assertEquals(AppError.ServidorIndisponivel, p.state.value.erroRevalidacao)
 
         rotas.falharCom = null
-        p.loadNextIfNeeded(p.state.value.itens.last())
+        p.loadNextIfNeeded(p.state.value.itens.last().id)
         assertEquals(8, p.state.value.itens.size)
         assertEquals(2, db.feedDao().ler("pessoa:cam-1001")!!.paginas)
     }

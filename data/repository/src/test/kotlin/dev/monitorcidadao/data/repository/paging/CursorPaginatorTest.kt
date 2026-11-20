@@ -75,6 +75,33 @@ class CursorPaginatorTest {
         assertEquals(listOf(null, "p2", "p3", "p3"), source.pedidos.map { it.first })
     }
 
+    /** D-07: pede quando faltam [limiar] itens ou menos depois dele (`posicao >= size - 1 - limiar`). */
+    @Test
+    fun `limiar conta os itens que faltam depois do atual`() = runTest {
+        val source = FakeSource()
+        val p = paginator(source) // limiar 2
+
+        p.loadFirst() // 1..4
+        p.loadNextIfNeeded("1") // faltam 3
+        assertEquals(listOf<String?>(null), source.pedidos.map { it.first })
+        p.loadNextIfNeeded("2") // faltam 2: pede
+        assertEquals(listOf(null, "p2"), source.pedidos.map { it.first })
+
+        p.loadNextIfNeeded("5") // 1..8, faltam 3
+        assertEquals(listOf(null, "p2"), source.pedidos.map { it.first })
+        p.loadNextIfNeeded("6") // faltam 2: pede
+        assertEquals(listOf(null, "p2", "p3"), source.pedidos.map { it.first })
+    }
+
+    @Test
+    fun `id desconhecido nao pede pagina`() = runTest {
+        val source = FakeSource()
+        val p = paginator(source)
+        p.loadFirst()
+        p.loadNextIfNeeded("nao-existe")
+        assertEquals(listOf<String?>(null), source.pedidos.map { it.first })
+    }
+
     @Test
     fun `erro na primeira pagina sem cache e retry`() = runTest {
         val source = FakeSource().apply { falharUmaVez(null, AppError.ServidorIndisponivel) }

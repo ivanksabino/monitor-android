@@ -49,7 +49,7 @@ class PerfilViewModelTest {
     private val pessoas = FakePessoaRepository().apply { revalidarCom = { Amostras.pessoa() } }
     private val seguindo = FakeSeguindoRepository()
     private val router = Router(Route.Inicio)
-    private val paginator = FakePaginator(AmostrasPosts.paginas(quantas = 3, porPagina = 4))
+    private val paginator = FakePaginator(AmostrasPosts.paginas(quantas = 3, porPagina = 4), idOf = Post::id)
     private val analytics = RecordingAnalyticsSink()
     private val flags = LocalFeatureFlags()
 
@@ -144,12 +144,15 @@ class PerfilViewModelTest {
     }
 
     @Test
-    fun `chegar perto de um post do meio nao pede pagina`() = runTest(main.dispatcher) {
+    fun `chegar perto de um post longe do fim nao pede pagina`() = runTest(main.dispatcher) {
         val vm = viewModel().carregado()
+        vm.send(Action.ChegouPerto(vm.state.value.posts.last().id)) // 8 posts
 
-        vm.send(Action.ChegouPerto(vm.state.value.posts.first().id))
-
-        assertEquals(listOf(0), paginator.pedidas)
+        // Limiar 3 (D-07): o 4º de 8 tem 4 depois dele; o 5º tem 3 e pede.
+        vm.send(Action.ChegouPerto(vm.state.value.posts[3].id))
+        assertEquals(listOf(0, 1), paginator.pedidas)
+        vm.send(Action.ChegouPerto(vm.state.value.posts[4].id))
+        assertEquals(listOf(0, 1, 2), paginator.pedidas)
     }
 
     @Test

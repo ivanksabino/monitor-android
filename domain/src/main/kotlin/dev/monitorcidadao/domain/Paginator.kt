@@ -14,8 +14,11 @@ interface Paginator<Item> {
     /** Mostra o cache (se houver) e revalida a primeira página na rede. */
     suspend fun loadFirst()
 
-    /** Carrega a próxima página se [atual] estiver a menos do limiar do fim da lista. */
-    suspend fun loadNextIfNeeded(atual: Item)
+    /**
+     * Carrega a próxima página se o item de id [id] estiver a `limiar` itens (ou menos) do fim:
+     * `posicao >= itens.size - 1 - limiar` (D-07). Recebe o id, não o item (D-04, igual ao iOS).
+     */
+    suspend fun loadNextIfNeeded(id: Any)
 
     /** Puxar para atualizar: busca a primeira página na rede e descarta o resto. */
     suspend fun refresh()
