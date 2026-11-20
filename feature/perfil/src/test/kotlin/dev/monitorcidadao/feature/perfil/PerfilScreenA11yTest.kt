@@ -21,6 +21,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performSemanticsAction
@@ -134,6 +135,31 @@ class PerfilScreenA11yTest {
         rule.onNode(hasPaneTitle("Perfil")).assertExists()
         rule.onNodeWithTag(PerfilTags.ERRO_TENTAR).performClick()
         assertEquals(listOf<Action>(Action.TocouTentarDeNovo), acoes)
+    }
+
+    /** D-13: mensagens de erro com o texto do iOS. */
+    @Test
+    fun `erro de tela cheia usa o texto do iOS para cada caso`() {
+        var state by mutableStateOf(State(erro = AppError.ServidorIndisponivel))
+        rule.setContent {
+            MonitorTheme(darkTheme = false, reduceMotion = true, screenReaderEnabled = false, announcer = A11yAnnouncer.None) {
+                PerfilScreen(state = state, send = { todas += it })
+            }
+        }
+        rule.onNodeWithText("O serviço está fora do ar agora. Tente de novo em instantes.").assertExists()
+        state = State(erro = AppError.SemConexao)
+        rule.onNodeWithText("Sem conexão com a internet. Confira a rede e tente de novo.").assertExists()
+        state = State(erro = AppError.NaoEncontrado)
+        rule.onNodeWithText("Não encontramos este perfil.").assertExists()
+        state = State(erro = AppError.MuitasRequisicoes(null))
+        rule.onNodeWithText("Muitas tentativas seguidas. Espere um pouco e tente de novo.").assertExists()
+    }
+
+    @Test
+    fun `erro de pagina no rodape usa o texto do iOS`() {
+        setContent(conteudo.copy(paginacao = StatusPagina.Erro(AppError.SemConexao, primeiraPagina = false)))
+        rule.onNodeWithTag(PerfilTags.LISTA).performScrollToNode(hasTestTag(ListFooterTags.TENTAR))
+        rule.onNodeWithText("Não foi possível carregar mais posts.").assertExists()
     }
 
     // --- Cabeçalho ---

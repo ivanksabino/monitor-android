@@ -188,7 +188,7 @@ class ComponentA11yTest {
         var tentativas = 0
         var estado by mutableStateOf(ListFooterState.Erro)
         setContent { ListFooter(estado, onRetry = { tentativas++ }) }
-        rule.onNodeWithText("Não foi possível carregar mais.").assertExists()
+        rule.onNodeWithText("Não foi possível carregar mais posts.").assertExists()
         rule.onNodeWithTag(ListFooterTags.TENTAR).assert(hasRole(Role.Button)).assertHeightIsAtLeast(48.dp).performClick()
         assertEquals(1, tentativas)
 

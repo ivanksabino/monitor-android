@@ -3,7 +3,8 @@
 <resources>
     <string name="feed_titulo">Quem você segue</string>
     <string name="feed_carregando">Carregando quem você segue</string>
-    <string name="feed_vazio">Você ainda não segue ninguém.</string>
+    <string name="feed_vazio">Você ainda não segue ninguém. Quando seguir um parlamentar, ele aparece aqui.</string>
     <string name="feed_erro">Não foi possível carregar quem você segue.</string>
+    <string name="feed_erro_sem_conexao">Sem conexão com a internet. Não foi possível carregar quem você segue.</string>
     <string name="feed_tentar_de_novo">Tentar de novo</string>
 </resources>

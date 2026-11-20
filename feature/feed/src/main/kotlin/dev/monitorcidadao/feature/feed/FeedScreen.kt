@@ -51,6 +51,7 @@ import dev.monitorcidadao.core.designsystem.component.SkeletonBlock
 import dev.monitorcidadao.core.designsystem.component.SkeletonView
 import dev.monitorcidadao.core.designsystem.format.rememberMonitorFormat
 import dev.monitorcidadao.core.designsystem.icon.MonitorIcons
+import dev.monitorcidadao.domain.AppError
 import dev.monitorcidadao.domain.PessoaResumo
 import dev.monitorcidadao.feature.feed.FeedViewModel.Action
 import dev.monitorcidadao.feature.feed.FeedViewModel.State
@@ -97,7 +98,7 @@ fun FeedScreen(state: State, send: (Action) -> Unit, modifier: Modifier = Modifi
             erro != null -> item(key = "erro") {
                 Column(verticalArrangement = Arrangement.spacedBy(MonitorSpacing.md)) {
                     Text(
-                        text = stringResource(R.string.feed_erro),
+                        text = stringResource(if (erro == AppError.SemConexao) R.string.feed_erro_sem_conexao else R.string.feed_erro),
                         style = MonitorType.body,
                         color = colors.body,
                         modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },

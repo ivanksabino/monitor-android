@@ -184,7 +184,14 @@ private fun PerfilConteudo(state: State, send: (Action) -> Unit, sheetAberta: Sh
                                 R.string.perfil_posts_carregando
                             },
                         ),
-                        errorText = stringResource(R.string.perfil_posts_erro),
+                        // Texto do iOS no rodapé (D-13); erro da primeira página sem posts fala "os posts".
+                        errorText = stringResource(
+                            if ((state.paginacao as? StatusPagina.Erro)?.primeiraPagina == true) {
+                                R.string.perfil_posts_erro_primeira
+                            } else {
+                                R.string.perfil_posts_erro
+                            },
+                        ),
                         retryText = stringResource(R.string.perfil_tentar_de_novo),
                         endText = stringResource(R.string.perfil_posts_fim),
                     )
@@ -319,5 +326,6 @@ private fun AppError.mensagem(): Int = when (this) {
     AppError.SemConexao -> R.string.perfil_erro_sem_conexao
     AppError.NaoEncontrado -> R.string.perfil_erro_nao_encontrado
     is AppError.MuitasRequisicoes -> R.string.perfil_erro_muitas_requisicoes
-    else -> R.string.perfil_erro_generico
+    AppError.ServidorIndisponivel -> R.string.perfil_erro_servidor
+    AppError.NaoAutorizado, AppError.DadosInvalidos, AppError.Desconhecido -> R.string.perfil_erro_generico
 }

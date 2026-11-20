@@ -36,7 +36,7 @@
         <item quantity="one">Presente em %1$d de %2$d sessão</item>
         <item quantity="other">Presente em %1$d das últimas %2$d sessões</item>
     </plurals>
-    <string name="ds_presenca_sem_dados">Sem sessões registradas</string>
+    <string name="ds_presenca_sem_dados">Nenhuma sessão registrada</string>
     <string name="ds_presenca_faltas">%1$s; faltou %2$s</string>
     <string name="ds_presenca_ordinal">na %1$dª</string>
     <string name="ds_presenca_placar_visual">%1$d/%2$d</string>
@@ -59,14 +59,14 @@
     <string name="ds_placar_visual_sim">Sim %1$d</string>
     <string name="ds_placar_visual_nao">Não %1$d</string>
     <string name="ds_placar_visual_abstencao">Abst. %1$d</string>
-    <string name="ds_placar_a11y">Placar: %1$s</string>
+    <string name="ds_placar_a11y">Placar da votação: %1$s</string>
     <plurals name="ds_placar_sim">
         <item quantity="one">%1$d voto sim</item>
         <item quantity="other">%1$d votos sim</item>
     </plurals>
     <plurals name="ds_placar_nao">
-        <item quantity="one">%1$d voto não</item>
-        <item quantity="other">%1$d votos não</item>
+        <item quantity="one">%1$d não</item>
+        <item quantity="other">%1$d não</item>
     </plurals>
     <plurals name="ds_placar_abstencao">
         <item quantity="one">%1$d abstenção</item>
@@ -74,10 +74,10 @@
     </plurals>
 
     <!-- Rodapé de lista paginada -->
-    <string name="ds_lista_carregando">Carregando mais</string>
-    <string name="ds_lista_erro">Não foi possível carregar mais.</string>
+    <string name="ds_lista_carregando">Carregando mais posts</string>
+    <string name="ds_lista_erro">Não foi possível carregar mais posts.</string>
     <string name="ds_lista_tentar_de_novo">Tentar de novo</string>
-    <string name="ds_lista_fim">Você chegou ao fim da lista</string>
+    <string name="ds_lista_fim">Você viu todos os posts</string>
 
     <!-- Pessoa -->
     <string name="ds_cargo_deputada_federal">Deputada federal</string>

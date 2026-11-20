@@ -50,7 +50,7 @@ class MonitorFormatTest {
 
     @Test
     fun `resumo de presenca sem sessoes tem frase propria`() {
-        assertEquals("Sem sessões registradas", format.resumoPresenca(emptyList()))
+        assertEquals("Nenhuma sessão registrada", format.resumoPresenca(emptyList()))
     }
 
     @Test

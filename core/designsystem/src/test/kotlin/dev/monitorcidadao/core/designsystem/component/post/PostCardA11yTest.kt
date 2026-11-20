@@ -66,7 +66,7 @@ class PostCardA11yTest {
             ),
             onVerExplicacao = { aberto = it },
         )
-        rule.onNodeWithContentDescription("Placar: 312 votos sim, 140 votos não e 8 abstenções").assertExists()
+        rule.onNodeWithContentDescription("Placar da votação: 312 votos sim, 140 não e 8 abstenções").assertExists()
         rule.onNodeWithTag("post_explicacao_post-9002")
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.ContentDescription, listOf("Ver explicação: Votou sim no PL do transporte escolar rural")))
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button))
@@ -87,7 +87,7 @@ class PostCardA11yTest {
                 blocos = listOf(PostBloco.Placar(sim = 300, nao = 0, abstencao = 0)),
             ),
         )
-        rule.onNodeWithContentDescription("Placar: 300 votos sim, 0 votos não e 0 abstenções").assertExists()
+        rule.onNodeWithContentDescription("Placar da votação: 300 votos sim, 0 não e 0 abstenções").assertExists()
     }
 
     @Test

@@ -71,7 +71,8 @@
     <!-- Lista de posts -->
     <string name="perfil_posts_carregando_primeira">Carregando posts</string>
     <string name="perfil_posts_carregando">Carregando mais posts</string>
-    <string name="perfil_posts_erro">Não foi possível carregar os posts.</string>
+    <string name="perfil_posts_erro_primeira">Não foi possível carregar os posts.</string>
+    <string name="perfil_posts_erro">Não foi possível carregar mais posts.</string>
     <string name="perfil_posts_fim">Você viu todos os posts</string>
     <string name="perfil_tentar_de_novo">Tentar de novo</string>
 
@@ -80,9 +81,10 @@
     <string name="perfil_carregando">Carregando perfil</string>
     <string name="perfil_dados_salvos">Mostrando dados salvos</string>
     <string name="perfil_atualizar">Atualizar perfil</string>
-    <string name="perfil_erro_sem_conexao">Sem conexão. Confira a internet e tente de novo.</string>
-    <string name="perfil_erro_nao_encontrado">Perfil não encontrado.</string>
-    <string name="perfil_erro_muitas_requisicoes">Muitas tentativas seguidas. Aguarde um pouco e tente de novo.</string>
+    <string name="perfil_erro_sem_conexao">Sem conexão com a internet. Confira a rede e tente de novo.</string>
+    <string name="perfil_erro_nao_encontrado">Não encontramos este perfil.</string>
+    <string name="perfil_erro_muitas_requisicoes">Muitas tentativas seguidas. Espere um pouco e tente de novo.</string>
+    <string name="perfil_erro_servidor">O serviço está fora do ar agora. Tente de novo em instantes.</string>
     <string name="perfil_erro_generico">Não foi possível carregar o perfil.</string>
 
     <!-- Placeholder do post -->
