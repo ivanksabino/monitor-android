@@ -61,6 +61,9 @@ import dev.monitorcidadao.feature.perfil.PerfilViewModel.Secao
 import dev.monitorcidadao.feature.perfil.PerfilViewModel.Segmento
 import dev.monitorcidadao.feature.perfil.PerfilViewModel.Efeito
 import dev.monitorcidadao.feature.perfil.PerfilViewModel.State
+import dev.monitorcidadao.feature.perfil.dinheiro.DinheiroViewModel
+import dev.monitorcidadao.feature.perfil.dinheiro.rememberEfeitosDoDinheiro
+import dev.monitorcidadao.feature.perfil.dinheiro.secaoDinheiro
 
 /** Identificadores de teste da tela 01 (separados do label, a11y §17). */
 object PerfilTags {
@@ -96,6 +99,10 @@ fun PerfilRoute(viewModel: PerfilViewModel, sheetAberta: Sheet?) {
     val announcer = LocalA11yAnnouncer.current
     val resources = LocalResources.current
     LaunchedEffect(viewModel) { viewModel.send(Action.Apareceu) }
+    // Seção Dinheiro: o filho existe a partir da primeira abertura do chip (ou do deep link).
+    val dinheiroVm by viewModel.dinheiro.collectAsStateWithLifecycle()
+    val dinheiro = dinheiroVm?.let { vm -> vm.state.collectAsStateWithLifecycle().value }
+    val focarTituloDinheiro = dinheiroVm?.let { vm -> rememberEfeitosDoDinheiro(vm) } ?: 0
     LaunchedEffect(viewModel) {
         viewModel.efeitos.collect { efeito ->
             when (efeito) {
@@ -109,7 +116,14 @@ fun PerfilRoute(viewModel: PerfilViewModel, sheetAberta: Sheet?) {
             }
         }
     }
-    PerfilScreen(state = state, send = viewModel::send, sheetAberta = sheetAberta)
+    PerfilScreen(
+        state = state,
+        send = viewModel::send,
+        sheetAberta = sheetAberta,
+        dinheiro = dinheiro,
+        sendDinheiro = { action -> dinheiroVm?.send(action) },
+        focarTituloDinheiro = focarTituloDinheiro,
+    )
 }
 
 /** Tela burra: desenha [state] e manda ações por [send]. */
@@ -119,6 +133,11 @@ fun PerfilScreen(
     send: (Action) -> Unit,
     modifier: Modifier = Modifier,
     sheetAberta: Sheet? = null,
+    /** Estado da seção Dinheiro (`null` até o chip abrir pela primeira vez). */
+    dinheiro: DinheiroViewModel.State? = null,
+    sendDinheiro: (DinheiroViewModel.Action) -> Unit = {},
+    /** Muda quando o erro da seção se resolve: foco no h2 oculto "Dinheiro" com leitor ativo. */
+    focarTituloDinheiro: Int = 0,
 ) {
     // paneTitle: com Navigation 3 tudo roda na mesma janela; o painel novo avisa o TalkBack da troca
     // de tela (TYPE_WINDOW_STATE_CHANGED), que recomeça a leitura pelo primeiro controle (Voltar, a11y §1).
@@ -132,16 +151,23 @@ fun PerfilScreen(
     ) {
         val erro = state.erro
         when {
-            state.pessoa != null -> PerfilConteudo(state, send, sheetAberta)
+            state.pessoa != null -> PerfilConteudo(state, send, sheetAberta, SecaoDinheiro(dinheiro, sendDinheiro, focarTituloDinheiro))
             erro != null -> PerfilErro(erro, send)
             else -> PerfilCarregando(send)
         }
     }
 }
 
+/** O que a lista do Perfil precisa para desenhar a seção Dinheiro. */
+private class SecaoDinheiro(
+    val state: DinheiroViewModel.State?,
+    val send: (DinheiroViewModel.Action) -> Unit,
+    val focarTitulo: Int,
+)
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun PerfilConteudo(state: State, send: (Action) -> Unit, sheetAberta: Sheet?) {
+private fun PerfilConteudo(state: State, send: (Action) -> Unit, sheetAberta: Sheet?, dinheiro: SecaoDinheiro) {
     val pessoa = state.pessoa ?: return
     val focos = rememberFocosDeRetorno(sheetAberta)
     val lista = rememberLazyListState()
@@ -205,6 +231,14 @@ private fun PerfilConteudo(state: State, send: (Action) -> Unit, sheetAberta: Sh
                         endText = stringResource(R.string.perfil_posts_fim),
                     )
                 }
+            } else if (state.secao == Secao.Dinheiro && state.mostraDinheiro) {
+                secaoDinheiro(
+                    state = dinheiro.state,
+                    cargo = pessoa.cargo,
+                    avisoDoPerfilVisivel = state.mostrandoDadosSalvos,
+                    focarTitulo = dinheiro.focarTitulo,
+                    send = dinheiro.send,
+                )
             } else {
                 item(key = "em_breve_${state.secao.chave}") { SecaoEmBreve(state.secao) }
             }

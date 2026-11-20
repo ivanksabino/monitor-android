@@ -86,6 +86,84 @@
     <string name="perfil_erro_servidor">O serviço está fora do ar agora. Tente de novo em instantes.</string>
     <string name="perfil_erro_generico">Não foi possível carregar o perfil.</string>
 
+    <!-- Seção Dinheiro (telas/02-dinheiro.md; mesmos textos do iOS) -->
+    <string name="dinheiro_carregando">Carregando dinheiro</string>
+    <string name="dinheiro_erro">Não foi possível carregar os dados de dinheiro.</string>
+    <string name="dinheiro_vazio">Ainda não há dados de dinheiro desta pessoa em %1$d.</string>
+    <!-- D-25: data por extenso -->
+    <string name="dinheiro_aviso_cache">Mostrando dados salvos de %1$s</string>
+    <string name="dinheiro_cota_titulo">Cota parlamentar em %1$d</string>
+    <string name="dinheiro_cota_vazio">Nenhum gasto da cota registrado em %1$d até agora.</string>
+    <string name="dinheiro_cota_media">média de %1$s por mês, de %2$s a %3$s</string>
+    <string name="dinheiro_cota_um_mes">em %1$s</string>
+    <string name="dinheiro_cota_total_a11y">%1$s; média de %2$s por mês, de %3$s a %4$s</string>
+    <string name="dinheiro_cota_total_um_mes_a11y">%1$s; em %2$s</string>
+    <string name="dinheiro_cota_grafico_resumo">Gasto da cota por mês em %1$d, de %2$s a %3$s. Maior em %4$s, %5$s; menor em %6$s, %7$s.</string>
+    <string name="dinheiro_cota_grafico_resumo_um_mes">Gasto da cota em %1$d: só %2$s, %3$s.</string>
+    <string name="dinheiro_cota_meses_grupo">Escolha um mês</string>
+    <string name="dinheiro_cota_mes_a11y">%1$s, %2$s</string>
+    <string name="dinheiro_cota_detalhe_titulo">%1$s: %2$s</string>
+    <string name="dinheiro_cota_detalhe_maior_item">Maior item: %1$s.</string>
+    <string name="dinheiro_cota_detalhe_a11y">%1$s. %2$s</string>
+    <string name="dinheiro_categorias_titulo">Para onde foi</string>
+    <string name="dinheiro_categoria_a11y">%1$s, %2$s, %3$d%% da cota</string>
+    <string name="dinheiro_fornecedores_titulo">Quem mais recebeu</string>
+    <plurals name="dinheiro_notas">
+        <item quantity="one">%1$d nota</item>
+        <item quantity="other">%1$d notas</item>
+    </plurals>
+    <string name="dinheiro_fornecedor_detalhe">%1$s · %2$s</string>
+    <string name="dinheiro_fornecedor_a11y">%1$s, %2$s, %3$s, %4$s</string>
+    <plurals name="dinheiro_ver_notas_camara">
+        <item quantity="one">Ver a %1$d nota na Câmara</item>
+        <item quantity="other">Ver as %1$d notas na Câmara</item>
+    </plurals>
+    <plurals name="dinheiro_ver_notas_senado">
+        <item quantity="one">Ver a %1$d nota no Senado</item>
+        <item quantity="other">Ver as %1$d notas no Senado</item>
+    </plurals>
+    <string name="dinheiro_emendas_titulo">Emendas</string>
+    <string name="dinheiro_emendas_indicou">Indicou</string>
+    <string name="dinheiro_emendas_pago">Já pago</string>
+    <string name="dinheiro_emendas_vazio">Nenhuma emenda indicada em %1$d.</string>
+    <!-- D-22: valor primeiro -->
+    <string name="dinheiro_emendas_indicadas_a11y">%1$s, indicados em emendas</string>
+    <string name="dinheiro_emendas_pagas_a11y">%1$s, já pagos</string>
+    <string name="dinheiro_emendas_progresso_a11y">%1$d%% das emendas indicadas já foram pagas</string>
+    <string name="dinheiro_emendas_legenda">%1$d%% pago. O resto depende do governo federal liberar.</string>
+    <string name="dinheiro_emendas_legenda_nada">Nada pago ainda. O pagamento depende do governo federal liberar.</string>
+    <string name="dinheiro_emendas_legenda_tudo">Tudo pago.</string>
+    <string name="dinheiro_emenda_titulo">%1$s · %2$s</string>
+    <!-- D-28: os municípios somam o valor pago -->
+    <string name="dinheiro_emenda_a11y">%1$s, %2$s, %3$s pagos</string>
+    <plurals name="dinheiro_emendas_outros">
+        <item quantity="one">Outro %1$d município</item>
+        <item quantity="other">Outros %1$d municípios</item>
+    </plurals>
+    <string name="dinheiro_emendas_outros_a11y">%1$s, %2$s pagos</string>
+    <string name="dinheiro_patrimonio_titulo">Patrimônio declarado</string>
+    <string name="dinheiro_patrimonio_vazio">Nenhuma declaração de bens encontrada no TSE.</string>
+    <string name="dinheiro_patrimonio_eleicao">Eleição %1$d</string>
+    <string name="dinheiro_patrimonio_bloco_a11y">%1$s, declarado ao TSE na eleição de %2$d</string>
+    <string name="dinheiro_patrimonio_alta">Alta de %1$d%%.</string>
+    <string name="dinheiro_patrimonio_baixa">Baixa de %1$d%%.</string>
+    <string name="dinheiro_patrimonio_sem_variacao">Sem variação.</string>
+    <string name="dinheiro_patrimonio_quem_declara_feminino">Quem declara é a própria candidata; o TSE publica, mas não confere os valores.</string>
+    <string name="dinheiro_patrimonio_quem_declara_masculino">Quem declara é o próprio candidato; o TSE publica, mas não confere os valores.</string>
+    <string name="dinheiro_frase_e_resto">%1$s %2$s</string>
+    <string name="dinheiro_como_ler_titulo">Como ler</string>
+    <string name="dinheiro_como_ler_camara">Cota não é salário. É reembolso de despesa do mandato, sempre com nota fiscal. O salário é igual para todos os deputados e não entra nesta conta.</string>
+    <string name="dinheiro_como_ler_senado">Cota não é salário. É reembolso de despesa do mandato, sempre com nota fiscal. O salário é igual para todos os senadores e não entra nesta conta.</string>
+    <string name="dinheiro_fonte">%1$s (%2$s)</string>
+    <string name="dinheiro_fonte_detalhe">%1$s, %2$s</string>
+    <string name="dinheiro_fonte_cobre_cota">cota</string>
+    <string name="dinheiro_fonte_cobre_emendas">emendas</string>
+    <string name="dinheiro_fonte_cobre_patrimonio">patrimônio</string>
+    <string name="dinheiro_fonte_diaria">atualizada em %1$s</string>
+    <string name="dinheiro_fonte_semanal">semanal</string>
+    <string name="dinheiro_fonte_por_eleicao">a cada eleição</string>
+    <string name="dinheiro_fontes">Fontes: %1$s</string>
+
     <!-- Sheets do Perfil (mesmos textos do iOS) -->
     <string name="alertas_titulo">Alertas — em breve</string>
     <string name="alertas_descricao">Logo você vai poder receber um aviso quando houver novidade sobre esta pessoa.</string>
