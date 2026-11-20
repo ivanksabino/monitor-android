@@ -11,6 +11,8 @@ import java.math.RoundingMode
 import java.text.DecimalFormat
 import java.text.DecimalFormatSymbols
 import java.time.LocalDate
+import java.time.Month
+import java.time.format.TextStyle
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlin.math.abs
@@ -30,6 +32,7 @@ class MonitorFormat(private val resources: Resources) {
     // DecimalFormat não é thread-safe: a instância vive na composição (main thread), lembrada por configuração.
     private val moedaDecimal = decimal("#,##0.00")
     private val numeroDecimal = decimal("#,##0.#")
+    private val numeroDetalhe = decimal("#,##0.##")
     private val moedaInteira = decimal("#,##0")
 
     /** "08/03" (visual, ao lado do chip do post). */
@@ -37,6 +40,16 @@ class MonitorFormat(private val resources: Resources) {
 
     /** "8 de março de 2027" (leitor de tela); o dia 1 é ordinal: "1º de março de 2027" (D-25). */
     fun dataLonga(data: LocalDate): String = (if (data.dayOfMonth == 1) longaPrimeiro else longa).format(data)
+
+    /** "Outubro" ([mes] 1 = janeiro), com inicial maiúscula (começo de frase e nome de barra do gráfico). */
+    fun nomeMes(mes: Int): String =
+        Month.of(mes).getDisplayName(TextStyle.FULL_STANDALONE, locale).replaceFirstChar { it.titlecase(locale) }
+
+    /** "outubro", para o meio da frase ("de janeiro a outubro"). */
+    fun nomeMesMinusculo(mes: Int): String = Month.of(mes).getDisplayName(TextStyle.FULL_STANDALONE, locale).lowercase(locale)
+
+    /** "O" (sigla do mês abaixo da barra; visual). */
+    fun siglaMes(mes: Int): String = nomeMes(mes).take(1)
 
     /** "R$ 112.340,18" (linha de dados mono). */
     fun moedaCompleta(centavos: Long): String =
@@ -57,7 +70,10 @@ class MonitorFormat(private val resources: Resources) {
     /** "112 mil reais", "8,4 milhões de reais", "1 milhão de reais" (leitor de tela). */
     fun moedaPorExtenso(centavos: Long): String {
         val (valor, unidade) = MoneyScale.of(centavos)
-        val numero = numero(valor)
+        return porExtenso(numero(valor), valor, unidade)
+    }
+
+    private fun porExtenso(numero: String, valor: BigDecimal, unidade: MoneyScale.Unidade): String {
         // Plural pela parte inteira, sem sinal: "1,2 milhão", "-1 real", e "0 reais" (não "0 real").
         val quantidade = quantidadePlural(valor.abs().toInt())
         return when (unidade) {
@@ -68,6 +84,29 @@ class MonitorFormat(private val resources: Resources) {
             MoneyScale.Unidade.Bilhao ->
                 resources.getQuantityString(R.plurals.ds_extenso_bilhoes_reais, quantidade, numero)
         }
+    }
+
+    /**
+     * Variante "com detalhe" da seção Dinheiro (02-dinheiro.md, mesma regra do iOS `FormatoDinheiro.compactoDetalhe`):
+     * abaixo de mil em reais inteiros ("R$ 950"); mil com 1 casa sem ",0" ("R$ 112,3 mil", "R$ 154 mil");
+     * milhão/bilhão com até 2 casas sem zeros finais ("R$ 8,4 mi", "R$ 1,24 mi"). Arredonda meio para cima e
+     * troca de escala ao chegar a mil da unidade ("999,96 mil" → "R$ 1 mi").
+     */
+    fun moedaCompactaDetalhe(centavos: Long): String {
+        val (valor, unidade) = MoneyScale.ofDetalhe(centavos)
+        val numero = numeroDetalhe.format(valor)
+        return when (unidade) {
+            MoneyScale.Unidade.Reais -> resources.getString(R.string.ds_moeda_compacta_reais, numero)
+            MoneyScale.Unidade.Mil -> resources.getString(R.string.ds_moeda_compacta_mil, numero)
+            MoneyScale.Unidade.Milhao -> resources.getString(R.string.ds_moeda_compacta_milhao, numero)
+            MoneyScale.Unidade.Bilhao -> resources.getString(R.string.ds_moeda_compacta_bilhao, numero)
+        }
+    }
+
+    /** Leitor de tela no critério de [moedaCompactaDetalhe]: "112,3 mil reais", "1,24 milhão de reais", "950 reais". */
+    fun moedaPorExtensoDetalhe(centavos: Long): String {
+        val (valor, unidade) = MoneyScale.ofDetalhe(centavos)
+        return porExtenso(numeroDetalhe.format(valor), valor, unidade)
     }
 
     /**
@@ -189,11 +228,23 @@ internal object MoneyScale {
 
     private val MIL = BigDecimal("1000")
 
-    fun of(centavos: Long): Escalado {
+    fun of(centavos: Long): Escalado = escalar(centavos, ::casas)
+
+    /** Seção Dinheiro: mil sempre com 1 casa; milhão/bilhão com 2 (zeros finais somem na formatação). */
+    fun ofDetalhe(centavos: Long): Escalado = escalar(centavos) { _, unidade ->
+        when (unidade) {
+            Unidade.Reais -> 0
+            Unidade.Mil -> 1
+            Unidade.Milhao, Unidade.Bilhao -> 2
+        }
+    }
+
+    private fun escalar(centavos: Long, casas: (BigDecimal, Unidade) -> Int): Escalado {
         val reais = BigDecimal.valueOf(centavos).movePointLeft(2).abs()
         var unidade = Unidade.entries.last { reais >= it.divisor || it == Unidade.Reais }
         while (true) {
-            val arredondado = round(reais.divide(unidade.divisor), unidade)
+            val semEscala = reais.divide(unidade.divisor)
+            val arredondado = semEscala.setScale(casas(semEscala, unidade), RoundingMode.HALF_UP)
             val proxima = Unidade.entries.getOrNull(unidade.ordinal + 1)
             if (arredondado >= MIL && proxima != null) {
                 unidade = proxima
@@ -204,12 +255,9 @@ internal object MoneyScale {
         }
     }
 
-    private fun round(valor: BigDecimal, unidade: Unidade): BigDecimal {
-        val casas = when (unidade) {
-            Unidade.Reais -> 0
-            Unidade.Mil -> if (valor < BigDecimal.TEN) 1 else 0
-            Unidade.Milhao, Unidade.Bilhao -> if (valor < BigDecimal("100")) 1 else 0
-        }
-        return valor.setScale(casas, RoundingMode.HALF_UP)
+    private fun casas(valor: BigDecimal, unidade: Unidade): Int = when (unidade) {
+        Unidade.Reais -> 0
+        Unidade.Mil -> if (valor < BigDecimal.TEN) 1 else 0
+        Unidade.Milhao, Unidade.Bilhao -> if (valor < BigDecimal("100")) 1 else 0
     }
 }
