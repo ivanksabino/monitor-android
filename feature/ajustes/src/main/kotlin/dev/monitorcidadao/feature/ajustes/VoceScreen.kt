@@ -6,15 +6,16 @@ import androidx.compose.ui.res.stringResource
 import dev.monitorcidadao.core.designsystem.component.PlaceholderScreen
 import dev.monitorcidadao.core.routing.Router
 
-/** O que a feature Ajustes precisa que o app monte (arquitetura §4). */
-interface AjustesFactory {
+/** O que a feature Ajustes precisa que o app monte (arquitetura §4). Mesmos nomes do iOS (D-14). */
+interface VoceFactory {
+    /** Raiz da aba Você. */
     @Composable
-    fun makeAjustes(router: Router)
+    fun makeVoce(router: Router)
 }
 
 /** Aba Você (ajustes e preferências). Placeholder desta entrega: título (h1) + "Em construção". */
 @Composable
-fun AjustesScreen(modifier: Modifier = Modifier) {
+fun VoceScreen(modifier: Modifier = Modifier) {
     PlaceholderScreen(
         title = stringResource(R.string.ajustes_titulo),
         message = stringResource(R.string.ajustes_em_construcao),

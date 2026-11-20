@@ -30,8 +30,8 @@ import dev.monitorcidadao.core.routing.Router
 import dev.monitorcidadao.core.routing.Sheet
 import dev.monitorcidadao.domain.PessoaId
 import dev.monitorcidadao.domain.PostId
-import dev.monitorcidadao.feature.ajustes.AjustesFactory
-import dev.monitorcidadao.feature.ajustes.AjustesScreen
+import dev.monitorcidadao.feature.ajustes.VoceFactory
+import dev.monitorcidadao.feature.ajustes.VoceScreen
 import dev.monitorcidadao.feature.entenda.EntendaFactory
 import dev.monitorcidadao.feature.entenda.EntendaScreen
 import dev.monitorcidadao.feature.explorar.ExplorarFactory
@@ -63,7 +63,7 @@ object AppTags {
  * Cada ViewModel nasce no `ViewModelStore` da entrada da pilha (decorator do Navigation 3).
  */
 class AppFactory(private val deps: AppDependencies) :
-    FeedFactory, PerfilFactory, ExplorarFactory, EntendaFactory, ParticipeFactory, AjustesFactory {
+    FeedFactory, PerfilFactory, ExplorarFactory, EntendaFactory, ParticipeFactory, VoceFactory {
 
     @Composable
     fun make(route: Route, router: Router) {
@@ -73,7 +73,7 @@ class AppFactory(private val deps: AppDependencies) :
             Route.Explorar -> makeExplorar(router)
             Route.Entenda -> makeEntenda(router)
             Route.Participe -> makeParticipe(router)
-            Route.Voce -> makeAjustes(router)
+            Route.Voce -> makeVoce(router)
             is Route.Perfil -> makePerfil(route.id, router)
             is Route.Post -> makePost(route.id, router)
             // Destinos que ainda não têm feature.
@@ -139,7 +139,7 @@ class AppFactory(private val deps: AppDependencies) :
     override fun makeParticipe(router: Router) = ParticipeScreen()
 
     @Composable
-    override fun makeAjustes(router: Router) = AjustesScreen()
+    override fun makeVoce(router: Router) = VoceScreen()
 
     @Composable
     override fun makeAlertas(id: PessoaId, router: Router, fechar: () -> Unit) = AlertasSheet(id, fechar)
