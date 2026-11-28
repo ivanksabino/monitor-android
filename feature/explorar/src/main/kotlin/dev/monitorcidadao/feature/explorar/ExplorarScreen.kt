@@ -85,7 +85,7 @@ import dev.monitorcidadao.domain.UF
 import dev.monitorcidadao.feature.explorar.ExplorarViewModel.Action
 import dev.monitorcidadao.feature.explorar.ExplorarViewModel.Busca
 import dev.monitorcidadao.feature.explorar.ExplorarViewModel.Efeito
-import dev.monitorcidadao.feature.explorar.ExplorarViewModel.Origem
+import dev.monitorcidadao.core.analytics.OrigemPerfilExplorar
 import dev.monitorcidadao.feature.explorar.ExplorarViewModel.State
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -251,7 +251,7 @@ private fun CampoDeBusca(termo: String, send: (Action) -> Unit, foco: FocusReque
             }
             BasicTextField(
                 value = termo,
-                onValueChange = { send(Action.MudouTermo(it)) },
+                onValueChange = { send(Action.Digitou(it)) },
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(vertical = MonitorSpacing.md)
@@ -273,7 +273,7 @@ private fun CampoDeBusca(termo: String, send: (Action) -> Unit, foco: FocusReque
                     .size(MonitorTouch.minTarget)
                     .clip(RoundedCornerShape(MonitorRadius.md))
                     .clickable(role = Role.Button) {
-                        send(Action.TocouLimparBusca)
+                        send(Action.LimpouBusca)
                         runCatching { foco.requestFocus() }
                     }
                     .semantics { contentDescription = limpar },
@@ -311,7 +311,7 @@ private fun LinhaDoEstado(uf: UF?, send: (Action) -> Unit, foco: FocusRequester,
     val botao: @Composable () -> Unit = {
         BotaoTexto(
             texto = stringResource(R.string.explorar_mudar_estado),
-            onClick = { send(Action.TocouMudarEstado) },
+            onClick = { send(Action.TocouMudarUf) },
             tag = ExplorarTags.MUDAR_UF,
             focoDeRetorno = foco,
         )
@@ -451,7 +451,7 @@ private fun CartaoDaBancada(bancada: Bancada, send: (Action) -> Unit) {
                     pessoa = p,
                     comUf = false,
                     tag = ExplorarTags.pessoa(p.id.valor),
-                    onClick = { send(Action.TocouPessoa(p.id, Origem.Bancada)) },
+                    onClick = { send(Action.TocouPessoa(p.id, OrigemPerfilExplorar.Bancada)) },
                 )
             }
         }
@@ -675,7 +675,7 @@ private fun LazyListScope.resultados(busca: Busca, send: (Action) -> Unit) {
                             pessoa = p,
                             comUf = true,
                             tag = ExplorarTags.resultado(p.id.valor),
-                            onClick = { send(Action.TocouPessoa(p.id, Origem.Busca)) },
+                            onClick = { send(Action.TocouPessoa(p.id, OrigemPerfilExplorar.Busca)) },
                         )
                     }
                 }

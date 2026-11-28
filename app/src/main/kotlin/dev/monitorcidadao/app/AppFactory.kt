@@ -156,7 +156,7 @@ class AppFactory(private val deps: AppDependencies, private val abas: SeletorDeA
             ExplorarViewModel(
                 bancadas = deps.bancadaRepository,
                 busca = deps.buscaRepository,
-                ufPreferida = deps.ufPreferidaRepository,
+                preferenciaDeUf = deps.preferenciaDeUf,
                 router = router,
                 abas = abas,
                 analytics = deps.analytics,

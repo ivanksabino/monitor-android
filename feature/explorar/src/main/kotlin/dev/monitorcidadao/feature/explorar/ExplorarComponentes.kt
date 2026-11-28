@@ -48,7 +48,7 @@ import dev.monitorcidadao.core.designsystem.component.Avatar
 import dev.monitorcidadao.core.designsystem.format.rememberMonitorFormat
 import dev.monitorcidadao.core.designsystem.icon.MonitorIcons
 import dev.monitorcidadao.domain.Cargo
-import dev.monitorcidadao.domain.PessoaListada
+import dev.monitorcidadao.domain.PessoaComPresenca
 
 /**
  * Cargo tipado → texto localizado (os textos são do DesignSystem, o mapeamento é da feature). Mesmo mapeamento das
@@ -82,7 +82,7 @@ internal object ExplorarType {
  */
 @Composable
 internal fun PessoaLinha(
-    pessoa: PessoaListada,
+    pessoa: PessoaComPresenca,
     comUf: Boolean,
     tag: String,
     onClick: () -> Unit,

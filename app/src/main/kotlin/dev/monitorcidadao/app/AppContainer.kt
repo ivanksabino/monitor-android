@@ -24,7 +24,7 @@ import dev.monitorcidadao.domain.repository.DinheiroRepository
 import dev.monitorcidadao.domain.repository.PessoaRepository
 import dev.monitorcidadao.domain.repository.PostsRepository
 import dev.monitorcidadao.domain.repository.SeguindoRepository
-import dev.monitorcidadao.domain.repository.UfPreferidaRepository
+import dev.monitorcidadao.domain.repository.PreferenciaDeUF
 import dev.monitorcidadao.domain.usecase.ObterPerfil
 import dev.monitorcidadao.domain.usecase.SeguirPessoa
 
@@ -60,7 +60,7 @@ class AppContainer(context: Context) : AppDependencies {
     override val dinheiroRepository: DinheiroRepository by lazy { DefaultDinheiroRepository(httpClient, database.dinheiroDao()) }
     override val bancadaRepository: BancadaRepository by lazy { DefaultBancadaRepository(httpClient, database.bancadaDao()) }
     override val buscaRepository: BuscaRepository by lazy { DefaultBuscaRepository(httpClient) }
-    override val ufPreferidaRepository: UfPreferidaRepository by lazy { UfPreferidaNasPreferencias(preferences) }
+    override val preferenciaDeUf: PreferenciaDeUF by lazy { PreferenciaDeUfNasPreferencias(preferences) }
     override val seguindoRepository: SeguindoRepository by lazy {
         DefaultSeguindoRepository(httpClient, database.seguidoDao(), database.filaEnvioDao())
     }

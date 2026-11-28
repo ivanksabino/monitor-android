@@ -25,7 +25,7 @@ import dev.monitorcidadao.domain.Paginator
 import dev.monitorcidadao.domain.Pessoa
 import dev.monitorcidadao.domain.Pagina
 import dev.monitorcidadao.domain.PessoaId
-import dev.monitorcidadao.domain.PessoaListada
+import dev.monitorcidadao.domain.PessoaComPresenca
 import dev.monitorcidadao.domain.PessoaResumo
 import dev.monitorcidadao.domain.Post
 import dev.monitorcidadao.domain.PostId
@@ -244,8 +244,8 @@ class DefaultBancadaRepository(
     override suspend fun revalidarBancada(uf: UF, casa: Casa, politica: PoliticaRede): Bancada =
         buscarPagina(uf, casa, cursor = null, forcarRede = politica == PoliticaRede.IgnorarCache)
 
-    override fun bancadaCompleta(uf: UF, casa: Casa): Paginator<PessoaListada> =
-        CursorPaginator(FonteDaBancada(uf, casa), idOf = PessoaListada::id, limiar = limiar)
+    override fun bancadaCompleta(uf: UF, casa: Casa): Paginator<PessoaComPresenca> =
+        CursorPaginator(FonteDaBancada(uf, casa), idOf = PessoaComPresenca::id, limiar = limiar)
 
     /** Página da rede; a primeira vai para o cache. */
     private suspend fun buscarPagina(uf: UF, casa: Casa, cursor: String?, forcarRede: Boolean): Bancada {
@@ -262,17 +262,17 @@ class DefaultBancadaRepository(
         return dto.paraDominio(uf, casa)
     }
 
-    private inner class FonteDaBancada(private val uf: UF, private val casa: Casa) : PageSource<PessoaListada> {
-        override suspend fun cached(): Pagina<PessoaListada>? =
+    private inner class FonteDaBancada(private val uf: UF, private val casa: Casa) : PageSource<PessoaComPresenca> {
+        override suspend fun cached(): Pagina<PessoaComPresenca>? =
             bancadaSalva(uf, casa)?.let { Pagina(it.pessoas, it.proximoCursor) }
 
-        override suspend fun fetch(cursor: String?, forcarRede: Boolean): Pagina<PessoaListada> =
+        override suspend fun fetch(cursor: String?, forcarRede: Boolean): Pagina<PessoaComPresenca> =
             buscarPagina(uf, casa, cursor, forcarRede).let { Pagina(it.pessoas, it.proximoCursor) }
     }
 }
 
 /** Busca do Explorar: sem cache (o termo não fica no aparelho) e sem paginação. */
 class DefaultBuscaRepository(private val http: HTTPClient) : BuscaRepository {
-    override suspend fun buscar(termo: String): List<PessoaListada> =
+    override suspend fun buscar(termo: String): List<PessoaComPresenca> =
         comErroDeApp { http.send(Endpoints.busca(termo.trim())) }.itens.mapNotNull { it.paraDominioOuNull() }
 }

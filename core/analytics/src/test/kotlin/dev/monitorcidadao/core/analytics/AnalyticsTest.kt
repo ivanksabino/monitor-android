@@ -74,7 +74,7 @@ class AnalyticsTest {
             AnalyticsEvent.ExplorarBusca(tamanhoTermo = 3, resultados = 1),
             AnalyticsEvent.ExplorarMudouUf("PE"),
             AnalyticsEvent.ExplorarCasa("senado"),
-            AnalyticsEvent.ExplorarAbriuPerfil("lista_completa"),
+            AnalyticsEvent.ExplorarAbriuPerfil(OrigemPerfilExplorar.ListaCompleta),
         )
         assertEquals(
             listOf(

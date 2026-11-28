@@ -10,7 +10,7 @@ import dev.monitorcidadao.core.routing.Route
 import dev.monitorcidadao.core.routing.Router
 import dev.monitorcidadao.core.testing.FakeBancadaRepository
 import dev.monitorcidadao.core.testing.FakeBuscaRepository
-import dev.monitorcidadao.core.testing.FakeUfPreferidaRepository
+import dev.monitorcidadao.core.testing.FakePreferenciaDeUf
 import dev.monitorcidadao.core.testing.RecordingAnalyticsSink
 import dev.monitorcidadao.domain.UF
 import org.junit.Assert.assertEquals
@@ -39,7 +39,7 @@ class ExplorarAnunciosTest {
 
     private fun setContent() {
         val vm = ExplorarViewModel(
-            FakeBancadaRepository(), busca, FakeUfPreferidaRepository(), Router(Route.Explorar), { }, RecordingAnalyticsSink(),
+            FakeBancadaRepository(), busca, FakePreferenciaDeUf(), Router(Route.Explorar), { }, RecordingAnalyticsSink(),
         )
         rule.setContent {
             MonitorTheme(darkTheme = false, reduceMotion = true, screenReaderEnabled = true, announcer = A11yAnnouncer { falas += it }) {

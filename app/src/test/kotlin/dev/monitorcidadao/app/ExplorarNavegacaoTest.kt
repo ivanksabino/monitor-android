@@ -9,6 +9,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import dev.monitorcidadao.core.analytics.AnalyticsEvent
+import dev.monitorcidadao.core.analytics.OrigemPerfilExplorar
 import dev.monitorcidadao.core.analytics.Tela
 import dev.monitorcidadao.core.designsystem.MonitorTheme
 import dev.monitorcidadao.core.designsystem.a11y.A11yAnnouncer
@@ -100,7 +101,7 @@ class ExplorarNavegacaoTest {
             nav.atual.backStack.toList(),
         )
         rule.onNodeWithTag("perfil_nome").assertTextEquals("Ana Ribeiro")
-        assertTrue(deps.analyticsSink.events.contains(AnalyticsEvent.ExplorarAbriuPerfil("lista_completa")))
+        assertTrue(deps.analyticsSink.events.contains(AnalyticsEvent.ExplorarAbriuPerfil(OrigemPerfilExplorar.ListaCompleta)))
     }
 
     @Test

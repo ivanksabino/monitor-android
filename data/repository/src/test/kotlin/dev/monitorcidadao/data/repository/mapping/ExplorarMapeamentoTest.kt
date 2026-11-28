@@ -1,7 +1,7 @@
 package dev.monitorcidadao.data.repository.mapping
 
 import dev.monitorcidadao.data.api.dto.BancadaDto
-import dev.monitorcidadao.data.api.dto.PessoaListadaDto
+import dev.monitorcidadao.data.api.dto.PessoaComPresencaDto
 import dev.monitorcidadao.domain.Cargo
 import dev.monitorcidadao.domain.Casa
 import dev.monitorcidadao.domain.UF
@@ -12,7 +12,7 @@ import java.time.OffsetDateTime
 
 class ExplorarMapeamentoTest {
     private fun item(id: String = "cam-1001", cargo: String = "deputada_federal", presenca: Int? = 92) =
-        PessoaListadaDto(id, "Ana Ribeiro", cargo, "PEX", "PB", "AR", presenca)
+        PessoaComPresencaDto(id, "Ana Ribeiro", cargo, "PEX", "PB", "AR", presenca)
 
     @Test
     fun `item com presenca, sem presenca e fora de 0 a 100`() {

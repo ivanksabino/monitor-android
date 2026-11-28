@@ -1,6 +1,7 @@
 package dev.monitorcidadao.feature.explorar.bancada
 
 import dev.monitorcidadao.core.analytics.AnalyticsEvent
+import dev.monitorcidadao.core.analytics.OrigemPerfilExplorar
 import dev.monitorcidadao.core.routing.Route
 import dev.monitorcidadao.core.routing.Router
 import dev.monitorcidadao.core.testing.AmostrasExplorar
@@ -9,7 +10,7 @@ import dev.monitorcidadao.core.testing.MainDispatcherExtension
 import dev.monitorcidadao.core.testing.RecordingAnalyticsSink
 import dev.monitorcidadao.domain.AppError
 import dev.monitorcidadao.domain.Casa
-import dev.monitorcidadao.domain.PessoaListada
+import dev.monitorcidadao.domain.PessoaComPresenca
 import dev.monitorcidadao.domain.StatusPagina
 import dev.monitorcidadao.domain.UF
 import dev.monitorcidadao.feature.explorar.bancada.BancadaViewModel.Action
@@ -25,7 +26,7 @@ class BancadaViewModelTest {
 
     private val analytics = RecordingAnalyticsSink()
     private val router = Router(Route.Explorar).apply { push(Route.Bancada("PB", Casa.Camara)) }
-    private val paginator = FakePaginator(AmostrasExplorar.deputadosPb().chunked(8), limiar = 3, idOf = PessoaListada::id)
+    private val paginator = FakePaginator(AmostrasExplorar.deputadosPb().chunked(8), limiar = 3, idOf = PessoaComPresenca::id)
 
     private fun viewModel() = BancadaViewModel(UF.PB, Casa.Camara, paginator, router, analytics)
 
@@ -91,7 +92,7 @@ class BancadaViewModelTest {
         vm.send(Action.Apareceu)
         vm.send(Action.TocouPessoa(AmostrasExplorar.ana.id))
         assertEquals(Route.Perfil(AmostrasExplorar.ana.id), router.current)
-        assertEquals(listOf(AnalyticsEvent.ExplorarAbriuPerfil("lista_completa")), analytics.events)
+        assertEquals(listOf(AnalyticsEvent.ExplorarAbriuPerfil(OrigemPerfilExplorar.ListaCompleta)), analytics.events)
 
         router.pop()
         vm.send(Action.TocouVoltar)

@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.monitorcidadao.core.analytics.AnalyticsEvent
 import dev.monitorcidadao.core.analytics.AnalyticsSink
+import dev.monitorcidadao.core.analytics.OrigemPerfilExplorar
 import dev.monitorcidadao.core.routing.Route
 import dev.monitorcidadao.core.routing.Router
 import dev.monitorcidadao.core.routing.SeletorDeAba
@@ -13,11 +14,11 @@ import dev.monitorcidadao.domain.AppException
 import dev.monitorcidadao.domain.Bancada
 import dev.monitorcidadao.domain.Casa
 import dev.monitorcidadao.domain.PessoaId
-import dev.monitorcidadao.domain.PessoaListada
+import dev.monitorcidadao.domain.PessoaComPresenca
 import dev.monitorcidadao.domain.UF
 import dev.monitorcidadao.domain.repository.BancadaRepository
 import dev.monitorcidadao.domain.repository.BuscaRepository
-import dev.monitorcidadao.domain.repository.UfPreferidaRepository
+import dev.monitorcidadao.domain.repository.PreferenciaDeUF
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
@@ -45,15 +46,12 @@ import kotlinx.coroutines.launch
 class ExplorarViewModel(
     private val bancadas: BancadaRepository,
     private val busca: BuscaRepository,
-    private val ufPreferida: UfPreferidaRepository,
+    private val preferenciaDeUf: PreferenciaDeUF,
     private val router: Router,
     private val abas: SeletorDeAba,
     private val analytics: AnalyticsSink,
     private val debounceMs: Long = DEBOUNCE_MS,
 ) : ViewModel() {
-
-    /** De onde o Perfil foi aberto (`explorar_abriu_perfil`). [chave]: valor do evento, o mesmo do iOS. */
-    enum class Origem(val chave: String) { Bancada("bancada"), Busca("busca") }
 
     /** Estado da busca. [Inativa] = campo vazio ou com menos de [MINIMO_TERMO] caracteres: a tela normal. */
     sealed interface Busca {
@@ -61,7 +59,7 @@ class ExplorarViewModel(
         data object Buscando : Busca
 
         /** [termo]: o que foi buscado (para "Ninguém encontrado para “fulano”"). */
-        data class Resultados(val termo: String, val itens: List<PessoaListada>) : Busca
+        data class Resultados(val termo: String, val itens: List<PessoaComPresenca>) : Busca
         data class Erro(val erro: AppError) : Busca
     }
 
@@ -85,18 +83,19 @@ class ExplorarViewModel(
         val escolhendoUf: Boolean = false,
     ) {
         /** As até 3 primeiras pessoas do card (ordem do servidor: alfabética). */
-        val pessoasDoCard: List<PessoaListada> get() = bancada?.pessoas?.take(PESSOAS_NO_CARD).orEmpty()
+        val pessoasDoCard: List<PessoaComPresenca> get() = bancada?.pessoas?.take(PESSOAS_NO_CARD).orEmpty()
     }
 
     sealed interface Action {
         data object Apareceu : Action
         data class TocouCasa(val casa: Casa) : Action
-        data object TocouMudarEstado : Action
+        data object TocouMudarUf : Action
         data class EscolheuUf(val uf: UF) : Action
 
         /** Fechar, gesto ou toque fora da sheet sem escolher. */
-        data object FechouSheetUf : Action
-        data class TocouPessoa(val id: PessoaId, val origem: Origem) : Action
+        data object FechouSeletorUf : Action
+        /** [origem]: `Bancada` (card) ou `Busca` (resultado). */
+        data class TocouPessoa(val id: PessoaId, val origem: OrigemPerfilExplorar) : Action
         data object TocouVerTodos : Action
         data object TocouEntenda : Action
 
@@ -106,11 +105,11 @@ class ExplorarViewModel(
 
         /** "Tentar de novo" do erro da bancada. */
         data object TocouTentarDeNovo : Action
-        data class MudouTermo(val texto: String) : Action
+        data class Digitou(val texto: String) : Action
 
         /** "Buscar" do teclado: busca já, sem esperar o debounce. */
         data object EnviouBusca : Action
-        data object TocouLimparBusca : Action
+        data object LimpouBusca : Action
         data object TocouTentarDeNovoBusca : Action
     }
 
@@ -136,11 +135,11 @@ class ExplorarViewModel(
         when (action) {
             Action.Apareceu -> iniciar()
             is Action.TocouCasa -> trocarCasa(action.casa)
-            Action.TocouMudarEstado -> _state.update { it.copy(escolhendoUf = true) }
+            Action.TocouMudarUf -> _state.update { it.copy(escolhendoUf = true) }
             is Action.EscolheuUf -> escolherUf(action.uf)
-            Action.FechouSheetUf -> _state.update { it.copy(escolhendoUf = false) }
+            Action.FechouSeletorUf -> _state.update { it.copy(escolhendoUf = false) }
             is Action.TocouPessoa -> {
-                analytics.track(AnalyticsEvent.ExplorarAbriuPerfil(action.origem.chave))
+                analytics.track(AnalyticsEvent.ExplorarAbriuPerfil(action.origem))
                 router.push(Route.Perfil(action.id))
             }
             Action.TocouVerTodos -> _state.value.uf?.let { router.push(Route.Bancada(it.sigla, _state.value.casa)) }
@@ -148,9 +147,9 @@ class ExplorarViewModel(
             is Action.TocouTema -> router.push(Route.EmBreve(action.titulo))
             is Action.TocouLista -> router.push(Route.EmBreve(action.titulo))
             Action.TocouTentarDeNovo -> if (_state.value.erro != null) carregarBancada()
-            is Action.MudouTermo -> mudarTermo(action.texto)
+            is Action.Digitou -> mudarTermo(action.texto)
             Action.EnviouBusca -> buscarJa()
-            Action.TocouLimparBusca -> limparBusca()
+            Action.LimpouBusca -> limparBusca()
             Action.TocouTentarDeNovoBusca -> if (_state.value.busca is Busca.Erro) buscarJa()
         }
     }
@@ -160,14 +159,14 @@ class ExplorarViewModel(
         if (iniciado) return
         iniciado = true
         viewModelScope.launch {
-            val uf = lerUfPreferida()
+            val uf = lerUfSalva()
             _state.update { it.copy(uf = uf) }
             carregarBancada()
         }
     }
 
-    private suspend fun lerUfPreferida(): UF = try {
-        ufPreferida.ufPreferida() ?: UF.PADRAO
+    private suspend fun lerUfSalva(): UF = try {
+        preferenciaDeUf.ufSalva() ?: UF.PADRAO
     } catch (e: CancellationException) {
         throw e
     } catch (_: Exception) {
@@ -190,7 +189,7 @@ class ExplorarViewModel(
         analytics.track(AnalyticsEvent.ExplorarMudouUf(uf.sigla))
         viewModelScope.launch {
             try {
-                ufPreferida.salvarUfPreferida(uf)
+                preferenciaDeUf.salvar(uf)
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {

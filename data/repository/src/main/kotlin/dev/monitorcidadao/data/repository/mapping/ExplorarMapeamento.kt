@@ -3,12 +3,12 @@ package dev.monitorcidadao.data.repository.mapping
 import dev.monitorcidadao.core.database.entity.BancadaEntity
 import dev.monitorcidadao.core.network.NetworkJson
 import dev.monitorcidadao.data.api.dto.BancadaDto
-import dev.monitorcidadao.data.api.dto.PessoaListadaDto
+import dev.monitorcidadao.data.api.dto.PessoaComPresencaDto
 import dev.monitorcidadao.domain.Bancada
 import dev.monitorcidadao.domain.Cargo
 import dev.monitorcidadao.domain.Casa
 import dev.monitorcidadao.domain.PessoaId
-import dev.monitorcidadao.domain.PessoaListada
+import dev.monitorcidadao.domain.PessoaComPresenca
 import dev.monitorcidadao.domain.PessoaResumo
 import dev.monitorcidadao.domain.UF
 import kotlinx.serialization.SerializationException
@@ -20,10 +20,10 @@ import kotlinx.serialization.builtins.ListSerializer
 // - `total` menor que os itens recebidos → o número de itens (o card nunca diz "2" mostrando 3);
 // - `atualizado_em` ausente ou inválido → sem data.
 
-fun PessoaListadaDto.paraDominioOuNull(): PessoaListada? {
+fun PessoaComPresencaDto.paraDominioOuNull(): PessoaComPresenca? {
     if (id.isBlank()) return null
     val cargo = Cargo.from(cargo) ?: return null
-    return PessoaListada(
+    return PessoaComPresenca(
         PessoaResumo(PessoaId(id), nome, cargo, partido, uf, iniciais),
         presencaPct?.takeIf { it in 0..100 },
     )
@@ -42,7 +42,7 @@ fun BancadaDto.paraDominio(uf: UF, casa: Casa): Bancada {
     )
 }
 
-private val itensSerializer = ListSerializer(PessoaListadaDto.serializer())
+private val itensSerializer = ListSerializer(PessoaComPresencaDto.serializer())
 
 /** O cache guarda os itens no formato do contrato (o mesmo JSON que a API devolve). */
 fun BancadaDto.paraEntidade(uf: UF, casa: Casa, salvoEm: Long) = BancadaEntity(

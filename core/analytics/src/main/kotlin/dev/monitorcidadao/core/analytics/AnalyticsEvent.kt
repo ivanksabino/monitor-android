@@ -13,6 +13,18 @@ enum class Tela(val key: String) {
     Bancada("bancada"),
 }
 
+/** De onde o Explorar abriu um Perfil (`explorar_abriu_perfil`). Mesmos casos e valores do iOS. */
+enum class OrigemPerfilExplorar(val chave: String) {
+    /** Card "Sua bancada em Brasília". */
+    Bancada("bancada"),
+
+    /** Resultado da busca. */
+    Busca("busca"),
+
+    /** Tela "Bancada" (Ver todos). */
+    ListaCompleta("lista_completa"),
+}
+
 /**
  * Catálogo tipado de eventos. Novo evento = novo caso aqui; nome e parâmetros ficam num só lugar.
  * O catálogo do iOS (`AnalyticsEvent`) é o canônico (D-02): mesmos nomes, mesmos parâmetros.
@@ -118,9 +130,9 @@ sealed interface AnalyticsEvent {
         override val params = mapOf("casa" to casa)
     }
 
-    /** Abriu um Perfil a partir do Explorar. [origem] = `bancada` | `busca` | `lista_completa`. */
-    data class ExplorarAbriuPerfil(val origem: String) : AnalyticsEvent {
+    /** Abriu um Perfil a partir do Explorar. */
+    data class ExplorarAbriuPerfil(val origem: OrigemPerfilExplorar) : AnalyticsEvent {
         override val name = "explorar_abriu_perfil"
-        override val params = mapOf("origem" to origem)
+        override val params = mapOf("origem" to origem.chave)
     }
 }

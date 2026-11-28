@@ -77,7 +77,7 @@ internal fun UfSheet(selecionada: UF?, send: (Action) -> Unit) {
         UF.entries.map { it to format.uf(it.sigla) }.sortedWith { a, b -> collator.compare(a.second, b.second) }
     }
     ModalBottomSheet(
-        onDismissRequest = { send(Action.FechouSheetUf) },
+        onDismissRequest = { send(Action.FechouSeletorUf) },
         sheetState = sheet,
         containerColor = Monitor.colors.surface,
         // A sheet é outra janela (dialog): sem isto os testTags não viram resource-id para o Trail (BUG-004).
@@ -93,7 +93,7 @@ internal fun UfSheet(selecionada: UF?, send: (Action) -> Unit) {
         ) {
             SecondaryButton(
                 text = stringResource(R.string.uf_sheet_fechar),
-                onClick = { fecharCom(Action.FechouSheetUf) },
+                onClick = { fecharCom(Action.FechouSeletorUf) },
                 modifier = Modifier.align(Alignment.End).testTag(UfSheetTags.FECHAR),
             )
             SectionHeader(

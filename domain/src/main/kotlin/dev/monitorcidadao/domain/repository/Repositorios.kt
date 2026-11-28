@@ -7,7 +7,7 @@ import dev.monitorcidadao.domain.DinheiroDaPessoa
 import dev.monitorcidadao.domain.Paginator
 import dev.monitorcidadao.domain.Pessoa
 import dev.monitorcidadao.domain.PessoaId
-import dev.monitorcidadao.domain.PessoaListada
+import dev.monitorcidadao.domain.PessoaComPresenca
 import dev.monitorcidadao.domain.PessoaResumo
 import dev.monitorcidadao.domain.Post
 import dev.monitorcidadao.domain.PostId
@@ -144,7 +144,7 @@ interface BancadaRepository {
     suspend fun revalidarBancada(uf: UF, casa: Casa, politica: PoliticaRede = PoliticaRede.Padrao): Bancada
 
     /** Lista completa (tela "Bancada"), paginada por cursor como os posts. Um por tela. */
-    fun bancadaCompleta(uf: UF, casa: Casa): Paginator<PessoaListada>
+    fun bancadaCompleta(uf: UF, casa: Casa): Paginator<PessoaComPresenca>
 }
 
 /**
@@ -153,13 +153,13 @@ interface BancadaRepository {
  */
 interface BuscaRepository {
     /** @throws AppException */
-    suspend fun buscar(termo: String): List<PessoaListada>
+    suspend fun buscar(termo: String): List<PessoaComPresenca>
 }
 
 /** Estado escolhido no Explorar ("Seu estado"), guardado só no aparelho (`explorar_uf`). */
-interface UfPreferidaRepository {
+interface PreferenciaDeUF {
     /** `null` = a pessoa ainda não escolheu (a tela usa [UF.PADRAO]). */
-    suspend fun ufPreferida(): UF?
+    suspend fun ufSalva(): UF?
 
-    suspend fun salvarUfPreferida(uf: UF)
+    suspend fun salvar(uf: UF)
 }

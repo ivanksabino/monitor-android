@@ -7,7 +7,7 @@ import kotlinx.serialization.Serializable
 
 /** Item de pessoa de `/v1/bancada` e `/v1/busca`: `PessoaResumo` + presença. [presencaPct] pode faltar. */
 @Serializable
-data class PessoaListadaDto(
+data class PessoaComPresencaDto(
     @SerialName("id") val id: String,
     @SerialName("nome") val nome: String,
     @SerialName("cargo") val cargo: String,
@@ -23,7 +23,7 @@ data class BancadaDto(
     @SerialName("uf") val uf: String = "",
     @SerialName("casa") val casa: String = "",
     @SerialName("total") val total: Int = 0,
-    @SerialName("itens") val itens: List<PessoaListadaDto> = emptyList(),
+    @SerialName("itens") val itens: List<PessoaComPresencaDto> = emptyList(),
     @SerialName("proximo_cursor") val proximoCursor: String? = null,
     @SerialName("atualizado_em") val atualizadoEm: String? = null,
 )
@@ -32,5 +32,5 @@ data class BancadaDto(
 @Serializable
 data class BuscaDto(
     @SerialName("termo") val termo: String = "",
-    @SerialName("itens") val itens: List<PessoaListadaDto> = emptyList(),
+    @SerialName("itens") val itens: List<PessoaComPresencaDto> = emptyList(),
 )

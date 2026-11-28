@@ -6,13 +6,13 @@ import dev.monitorcidadao.domain.Bancada
 import dev.monitorcidadao.domain.Cargo
 import dev.monitorcidadao.domain.Casa
 import dev.monitorcidadao.domain.PessoaId
-import dev.monitorcidadao.domain.PessoaListada
+import dev.monitorcidadao.domain.PessoaComPresenca
 import dev.monitorcidadao.domain.PessoaResumo
 import dev.monitorcidadao.domain.UF
 import dev.monitorcidadao.domain.repository.BancadaRepository
 import dev.monitorcidadao.domain.repository.BuscaRepository
 import dev.monitorcidadao.domain.repository.PoliticaRede
-import dev.monitorcidadao.domain.repository.UfPreferidaRepository
+import dev.monitorcidadao.domain.repository.PreferenciaDeUF
 import java.time.OffsetDateTime
 
 /** Pessoas e bancadas fictícias do Explorar (mesmos dados das fixtures `bancada_*` e `busca_*`). */
@@ -24,7 +24,7 @@ object AmostrasExplorar {
         partido: String = "PEX",
         uf: String = "PB",
         presencaPct: Int? = 92,
-    ) = PessoaListada(
+    ) = PessoaComPresenca(
         PessoaResumo(PessoaId(id), nome, cargo, partido, uf, nome.split(" ").take(2).joinToString("") { it.take(1) }),
         presencaPct,
     )
@@ -38,13 +38,13 @@ object AmostrasExplorar {
     val otavio = pessoa("sen-2002", "Otávio Pessoa", Cargo.Senador, "PNM", presencaPct = 87)
 
     /** Deputados da PB: os 4 primeiros + 8 genéricos (12 no total), alfabética como o servidor. */
-    fun deputadosPb(): List<PessoaListada> = listOf(ana, beatriz, carlos, davi) +
+    fun deputadosPb(): List<PessoaComPresenca> = listOf(ana, beatriz, carlos, davi) +
         (5..12).map { n -> pessoa("cam-10%02d".format(n), "Pessoa Fictícia $n", Cargo.DeputadoFederal, "PNM", presencaPct = 80 + n) }
 
     fun bancada(
         uf: UF = UF.PB,
         casa: Casa = Casa.Camara,
-        pessoas: List<PessoaListada> = if (casa == Casa.Camara) deputadosPb().take(8) else listOf(lucia, marta, otavio),
+        pessoas: List<PessoaComPresenca> = if (casa == Casa.Camara) deputadosPb().take(8) else listOf(lucia, marta, otavio),
         total: Int = if (casa == Casa.Camara) 12 else 3,
         proximoCursor: String? = if (casa == Casa.Camara) "p2" else null,
         atualizadoEm: OffsetDateTime? = OffsetDateTime.parse("2027-03-12T18:40:00-03:00"),
@@ -62,8 +62,8 @@ class FakeBancadaRepository(inicial: Map<Pair<UF, Casa>, Bancada> = emptyMap()) 
     val revalidacoes = mutableListOf<Triple<UF, Casa, Boolean>>()
 
     /** Páginas da lista completa de cada UF/casa. */
-    var paginas: (UF, Casa) -> List<List<PessoaListada>> = { _, _ -> AmostrasExplorar.deputadosPb().chunked(8) }
-    var ultimo: FakePaginator<PessoaListada>? = null
+    var paginas: (UF, Casa) -> List<List<PessoaComPresenca>> = { _, _ -> AmostrasExplorar.deputadosPb().chunked(8) }
+    var ultimo: FakePaginator<PessoaComPresenca>? = null
         private set
 
     override suspend fun bancadaSalva(uf: UF, casa: Casa): Bancada? = cache[uf to casa]
@@ -73,14 +73,14 @@ class FakeBancadaRepository(inicial: Map<Pair<UF, Casa>, Bancada> = emptyMap()) 
         return revalidarCom(uf, casa).also { cache[uf to casa] = it }
     }
 
-    override fun bancadaCompleta(uf: UF, casa: Casa): FakePaginator<PessoaListada> =
-        FakePaginator(paginas(uf, casa), limiar = 3, idOf = PessoaListada::id).also { ultimo = it }
+    override fun bancadaCompleta(uf: UF, casa: Casa): FakePaginator<PessoaComPresenca> =
+        FakePaginator(paginas(uf, casa), limiar = 3, idOf = PessoaComPresenca::id).also { ultimo = it }
 }
 
 /** Busca programável ([buscarCom]); [termos] guarda o que chegou à "rede" (só o teste vê). */
 class FakeBuscaRepository : BuscaRepository {
     val termos = mutableListOf<String>()
-    var buscarCom: suspend (String) -> List<PessoaListada> = { termo ->
+    var buscarCom: suspend (String) -> List<PessoaComPresenca> = { termo ->
         when (termo.lowercase()) {
             "ana" -> listOf(AmostrasExplorar.ana)
             "farias" -> listOf(AmostrasExplorar.beatriz, AmostrasExplorar.lucia)
@@ -88,23 +88,23 @@ class FakeBuscaRepository : BuscaRepository {
         }
     }
 
-    override suspend fun buscar(termo: String): List<PessoaListada> {
+    override suspend fun buscar(termo: String): List<PessoaComPresenca> {
         termos += termo
         return buscarCom(termo)
     }
 
     companion object {
-        val semConexao: suspend (String) -> List<PessoaListada> = { throw AppException(AppError.SemConexao) }
+        val semConexao: suspend (String) -> List<PessoaComPresenca> = { throw AppException(AppError.SemConexao) }
     }
 }
 
 /** Preferência em memória. */
-class FakeUfPreferidaRepository(var uf: UF? = null) : UfPreferidaRepository {
+class FakePreferenciaDeUf(var uf: UF? = null) : PreferenciaDeUF {
     val salvas = mutableListOf<UF>()
 
-    override suspend fun ufPreferida(): UF? = uf
+    override suspend fun ufSalva(): UF? = uf
 
-    override suspend fun salvarUfPreferida(uf: UF) {
+    override suspend fun salvar(uf: UF) {
         salvas += uf
         this.uf = uf
     }

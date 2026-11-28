@@ -25,7 +25,7 @@ enum class UF {
  * Pessoa numa lista do Explorar (bancada e busca): o resumo de sempre + a presença no ano. [presencaPct] é `null`
  * quando a pessoa ainda não teve sessões: a linha mostra só nome e cargo.
  */
-data class PessoaListada(val pessoa: PessoaResumo, val presencaPct: Int?) {
+data class PessoaComPresenca(val pessoa: PessoaResumo, val presencaPct: Int?) {
     val id: PessoaId get() = pessoa.id
 }
 
@@ -38,7 +38,7 @@ data class Bancada(
     val uf: UF,
     val casa: Casa,
     val total: Int,
-    val pessoas: List<PessoaListada>,
+    val pessoas: List<PessoaComPresenca>,
     val proximoCursor: String?,
     val atualizadoEm: OffsetDateTime?,
 )

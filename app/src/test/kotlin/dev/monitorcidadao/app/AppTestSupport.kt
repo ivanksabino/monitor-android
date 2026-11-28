@@ -4,7 +4,7 @@ import dev.monitorcidadao.core.featureflags.LocalFeatureFlags
 import dev.monitorcidadao.core.testing.Amostras
 import dev.monitorcidadao.core.testing.FakeBancadaRepository
 import dev.monitorcidadao.core.testing.FakeBuscaRepository
-import dev.monitorcidadao.core.testing.FakeUfPreferidaRepository
+import dev.monitorcidadao.core.testing.FakePreferenciaDeUf
 import dev.monitorcidadao.core.testing.AmostrasDinheiro
 import dev.monitorcidadao.core.testing.FakeDinheiroRepository
 import dev.monitorcidadao.core.testing.FakePessoaRepository
@@ -39,7 +39,7 @@ class FakeAppDependencies : AppDependencies {
     val bancadas = FakeBancadaRepository()
     override val bancadaRepository = bancadas
     override val buscaRepository = FakeBuscaRepository()
-    override val ufPreferidaRepository = FakeUfPreferidaRepository()
+    override val preferenciaDeUf = FakePreferenciaDeUf()
 }
 
 /**

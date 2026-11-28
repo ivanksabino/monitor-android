@@ -42,7 +42,7 @@ import dev.monitorcidadao.domain.Cargo
 import dev.monitorcidadao.domain.UF
 import dev.monitorcidadao.feature.explorar.ExplorarViewModel.Action
 import dev.monitorcidadao.feature.explorar.ExplorarViewModel.Busca
-import dev.monitorcidadao.feature.explorar.ExplorarViewModel.Origem
+import dev.monitorcidadao.core.analytics.OrigemPerfilExplorar
 import dev.monitorcidadao.feature.explorar.ExplorarViewModel.State
 import dev.monitorcidadao.feature.explorar.a11y.noDeAcessibilidade
 import org.junit.Assert.assertEquals
@@ -138,7 +138,7 @@ class ExplorarScreenA11yTest {
         rule.setContent {
             MonitorTheme(darkTheme = false, reduceMotion = true, screenReaderEnabled = false, announcer = A11yAnnouncer.None) {
                 Box(Modifier.semantics { testTagsAsResourceId = true }) {
-                    ExplorarScreen(state = state, send = { acoes += it; if (it == Action.TocouLimparBusca) state = state.copy(termo = "") })
+                    ExplorarScreen(state = state, send = { acoes += it; if (it == Action.LimpouBusca) state = state.copy(termo = "") })
                 }
             }
         }
@@ -147,7 +147,7 @@ class ExplorarScreenA11yTest {
 
         rule.onNodeWithTag(ExplorarTags.BUSCA_LIMPAR).performClick()
 
-        assertEquals(listOf<Action>(Action.TocouLimparBusca), acoes)
+        assertEquals(listOf<Action>(Action.LimpouBusca), acoes)
         rule.onNodeWithTag(ExplorarTags.BUSCA).assertIsFocused()
         rule.onNodeWithTag(ExplorarTags.BUSCA_LIMPAR).assertDoesNotExist()
     }
@@ -158,7 +158,7 @@ class ExplorarScreenA11yTest {
         no(ExplorarTags.UF, "Seu estado: Paraíba")
         no(ExplorarTags.MUDAR_UF, "Mudar estado", "android.widget.Button")
         rule.onNodeWithTag(ExplorarTags.MUDAR_UF).assertHeightIsAtLeast(48.dp).performClick()
-        assertEquals(listOf<Action>(Action.TocouMudarEstado), acoes)
+        assertEquals(listOf<Action>(Action.TocouMudarUf), acoes)
     }
 
     // --- Segmentado Câmara | Senado ---
@@ -198,7 +198,7 @@ class ExplorarScreenA11yTest {
         no(ExplorarTags.VER_TODOS, "Ver os 12 deputados da Paraíba", "android.widget.Button")
         rule.onNodeWithTag(ExplorarTags.VER_TODOS).assertHeightIsAtLeast(48.dp).performClick()
         rule.onNodeWithTag(ExplorarTags.pessoa("cam-1001")).performClick()
-        assertEquals(listOf(Action.TocouVerTodos, Action.TocouPessoa(AmostrasExplorar.ana.id, Origem.Bancada)), acoes)
+        assertEquals(listOf(Action.TocouVerTodos, Action.TocouPessoa(AmostrasExplorar.ana.id, OrigemPerfilExplorar.Bancada)), acoes)
     }
 
     private fun androidx.compose.ui.test.SemanticsNodeInteractionCollection.assertCountEqualsZero() =
@@ -322,7 +322,7 @@ class ExplorarScreenA11yTest {
         rule.onNodeWithTag(ExplorarTags.TITULO).assertExists() // o cabeçalho fica
         assertEquals(listOf("Explorar", "Resultados da busca"), titulos())
         rule.onNodeWithTag(ExplorarTags.resultado("sen-2001")).performClick()
-        assertEquals(listOf<Action>(Action.TocouPessoa(AmostrasExplorar.lucia.id, Origem.Busca)), acoes)
+        assertEquals(listOf<Action>(Action.TocouPessoa(AmostrasExplorar.lucia.id, OrigemPerfilExplorar.Busca)), acoes)
     }
 
     @Test
@@ -378,12 +378,12 @@ class ExplorarScreenA11yTest {
     }
 
     @Test
-    fun `Fechar manda FechouSheetUf`() {
+    fun `Fechar manda FechouSeletorUf`() {
         setContent(conteudo.copy(escolhendoUf = true))
         rule.waitForIdle()
         rule.onNodeWithTag(UfSheetTags.FECHAR).performClick()
         rule.waitForIdle()
-        assertEquals(listOf<Action>(Action.FechouSheetUf), acoes)
+        assertEquals(listOf<Action>(Action.FechouSeletorUf), acoes)
     }
 
     private fun abrirEFecharSheet(leitorAtivo: Boolean) {

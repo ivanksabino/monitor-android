@@ -8,7 +8,7 @@ import dev.monitorcidadao.core.routing.Tab
 import dev.monitorcidadao.core.testing.AmostrasExplorar
 import dev.monitorcidadao.core.testing.FakeBancadaRepository
 import dev.monitorcidadao.core.testing.FakeBuscaRepository
-import dev.monitorcidadao.core.testing.FakeUfPreferidaRepository
+import dev.monitorcidadao.core.testing.FakePreferenciaDeUf
 import dev.monitorcidadao.core.testing.MainDispatcherExtension
 import dev.monitorcidadao.core.testing.RecordingAnalyticsSink
 import dev.monitorcidadao.domain.AppError
@@ -19,7 +19,7 @@ import dev.monitorcidadao.domain.UF
 import dev.monitorcidadao.feature.explorar.ExplorarViewModel.Action
 import dev.monitorcidadao.feature.explorar.ExplorarViewModel.Busca
 import dev.monitorcidadao.feature.explorar.ExplorarViewModel.Efeito
-import dev.monitorcidadao.feature.explorar.ExplorarViewModel.Origem
+import dev.monitorcidadao.core.analytics.OrigemPerfilExplorar
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.advanceTimeBy
@@ -41,11 +41,11 @@ class ExplorarViewModelTest {
     private val analytics = RecordingAnalyticsSink()
     private val bancadas = FakeBancadaRepository()
     private val busca = FakeBuscaRepository()
-    private val uf = FakeUfPreferidaRepository()
+    private val uf = FakePreferenciaDeUf()
     private val router = Router(Route.Explorar)
     private val abas = mutableListOf<Tab>()
 
-    private fun viewModel(b: FakeBancadaRepository = bancadas, u: FakeUfPreferidaRepository = uf) =
+    private fun viewModel(b: FakeBancadaRepository = bancadas, u: FakePreferenciaDeUf = uf) =
         ExplorarViewModel(b, busca, u, router, { abas += it }, analytics)
 
     private fun ExplorarViewModel.aberto() = apply { send(Action.Apareceu) }
@@ -72,7 +72,7 @@ class ExplorarViewModelTest {
 
     @Test
     fun `UF salva no aparelho e a usada`() = runTest(main.dispatcher) {
-        val vm = viewModel(u = FakeUfPreferidaRepository(UF.PE)).aberto()
+        val vm = viewModel(u = FakePreferenciaDeUf(UF.PE)).aberto()
         assertEquals(UF.PE, vm.state.value.uf)
         assertEquals(UF.PE, bancadas.revalidacoes.single().first)
     }
@@ -136,7 +136,7 @@ class ExplorarViewModelTest {
     @Test
     fun `UF sem bancada chega vazia, sem erro`() = runTest(main.dispatcher) {
         bancadas.revalidarCom = { u, c -> AmostrasExplorar.vazia(u, c) }
-        val vm = viewModel(u = FakeUfPreferidaRepository(UF.SP)).aberto()
+        val vm = viewModel(u = FakePreferenciaDeUf(UF.SP)).aberto()
         assertEquals(0, vm.state.value.bancada?.total)
         assertTrue(vm.state.value.pessoasDoCard.isEmpty())
         assertNull(vm.state.value.erro)
@@ -168,7 +168,7 @@ class ExplorarViewModelTest {
     fun `trocar UF salva, fecha a sheet, recarrega e anuncia uma vez`() = runTest(main.dispatcher) {
         val vm = viewModel().aberto()
         vm.efeitos.test {
-            vm.send(Action.TocouMudarEstado)
+            vm.send(Action.TocouMudarUf)
             assertTrue(vm.state.value.escolhendoUf)
 
             vm.send(Action.EscolheuUf(UF.PE))
@@ -189,7 +189,7 @@ class ExplorarViewModelTest {
     fun `escolher a UF que ja estava so fecha a sheet`() = runTest(main.dispatcher) {
         val vm = viewModel().aberto()
         vm.efeitos.test {
-            vm.send(Action.TocouMudarEstado)
+            vm.send(Action.TocouMudarUf)
             vm.send(Action.EscolheuUf(UF.PB))
             expectNoEvents()
         }
@@ -202,8 +202,8 @@ class ExplorarViewModelTest {
     @Test
     fun `fechar a sheet sem escolher nao muda a UF`() = runTest(main.dispatcher) {
         val vm = viewModel().aberto()
-        vm.send(Action.TocouMudarEstado)
-        vm.send(Action.FechouSheetUf)
+        vm.send(Action.TocouMudarUf)
+        vm.send(Action.FechouSeletorUf)
         assertFalse(vm.state.value.escolhendoUf)
         assertEquals(UF.PB, vm.state.value.uf)
     }
@@ -222,11 +222,11 @@ class ExplorarViewModelTest {
     fun `busca espera 300 ms depois da ultima tecla e anuncia uma vez`() = runTest(main.dispatcher) {
         val vm = viewModel().aberto()
         vm.efeitos.test {
-            vm.send(Action.MudouTermo("a"))
+            vm.send(Action.Digitou("a"))
             assertEquals(Busca.Inativa, vm.state.value.busca)
-            vm.send(Action.MudouTermo("an"))
+            vm.send(Action.Digitou("an"))
             advanceTimeBy(200)
-            vm.send(Action.MudouTermo("ana"))
+            vm.send(Action.Digitou("ana"))
             advanceTimeBy(299)
             runCurrent()
             assertTrue(busca.termos.isEmpty(), "nada sai antes do debounce")
@@ -246,10 +246,10 @@ class ExplorarViewModelTest {
     @Test
     fun `menos de 2 caracteres nao busca e volta ao conteudo normal`() = runTest(main.dispatcher) {
         val vm = viewModel().aberto()
-        vm.send(Action.MudouTermo("ana"))
+        vm.send(Action.Digitou("ana"))
         advanceTimeBy(301)
         runCurrent()
-        vm.send(Action.MudouTermo("a"))
+        vm.send(Action.Digitou("a"))
         advanceTimeBy(1_000)
         runCurrent()
 
@@ -265,7 +265,7 @@ class ExplorarViewModelTest {
         val resposta = CompletableDeferred<Unit>()
         busca.buscarCom = { resposta.await(); emptyList() }
         val vm = viewModel().aberto()
-        vm.send(Action.MudouTermo("pex"))
+        vm.send(Action.Digitou("pex"))
         advanceTimeBy(301)
         runCurrent()
         assertEquals(Busca.Buscando, vm.state.value.busca)
@@ -277,7 +277,7 @@ class ExplorarViewModelTest {
     fun `sem resultado guarda o termo buscado e anuncia Nenhum resultado`() = runTest(main.dispatcher) {
         val vm = viewModel().aberto()
         vm.efeitos.test {
-            vm.send(Action.MudouTermo("  fulano "))
+            vm.send(Action.Digitou("  fulano "))
             advanceTimeBy(301)
             runCurrent()
             assertEquals(Efeito.ResultadosDaBusca(0), awaitItem())
@@ -292,7 +292,7 @@ class ExplorarViewModelTest {
         busca.buscarCom = FakeBuscaRepository.semConexao
         val vm = viewModel().aberto()
         vm.efeitos.test {
-            vm.send(Action.MudouTermo("farias"))
+            vm.send(Action.Digitou("farias"))
             advanceTimeBy(301)
             runCurrent()
             assertEquals(Busca.Erro(AppError.SemConexao), vm.state.value.busca)
@@ -310,7 +310,7 @@ class ExplorarViewModelTest {
     @Test
     fun `Buscar do teclado busca na hora`() = runTest(main.dispatcher) {
         val vm = viewModel().aberto()
-        vm.send(Action.MudouTermo("ana"))
+        vm.send(Action.Digitou("ana"))
         vm.send(Action.EnviouBusca)
         assertEquals(listOf("ana"), busca.termos)
         advanceTimeBy(1_000)
@@ -321,8 +321,8 @@ class ExplorarViewModelTest {
     @Test
     fun `limpar volta ao conteudo normal e cancela a busca pendente`() = runTest(main.dispatcher) {
         val vm = viewModel().aberto()
-        vm.send(Action.MudouTermo("ana"))
-        vm.send(Action.TocouLimparBusca)
+        vm.send(Action.Digitou("ana"))
+        vm.send(Action.LimpouBusca)
         advanceTimeBy(1_000)
         runCurrent()
 
@@ -336,12 +336,12 @@ class ExplorarViewModelTest {
     @Test
     fun `pessoa abre o Perfil na pilha da aba com a origem`() = runTest(main.dispatcher) {
         val vm = viewModel().aberto()
-        vm.send(Action.TocouPessoa(AmostrasExplorar.ana.id, Origem.Bancada))
+        vm.send(Action.TocouPessoa(AmostrasExplorar.ana.id, OrigemPerfilExplorar.Bancada))
         assertEquals(Route.Perfil(AmostrasExplorar.ana.id), router.current)
         router.pop()
-        vm.send(Action.TocouPessoa(AmostrasExplorar.lucia.id, Origem.Busca))
+        vm.send(Action.TocouPessoa(AmostrasExplorar.lucia.id, OrigemPerfilExplorar.Busca))
         assertEquals(
-            listOf(AnalyticsEvent.ExplorarAbriuPerfil("bancada"), AnalyticsEvent.ExplorarAbriuPerfil("busca")),
+            listOf(AnalyticsEvent.ExplorarAbriuPerfil(OrigemPerfilExplorar.Bancada), AnalyticsEvent.ExplorarAbriuPerfil(OrigemPerfilExplorar.Busca)),
             analytics.events,
         )
     }

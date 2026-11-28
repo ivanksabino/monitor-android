@@ -7,7 +7,7 @@ import dev.monitorcidadao.domain.repository.BuscaRepository
 import dev.monitorcidadao.domain.repository.DinheiroRepository
 import dev.monitorcidadao.domain.repository.PostsRepository
 import dev.monitorcidadao.domain.repository.SeguindoRepository
-import dev.monitorcidadao.domain.repository.UfPreferidaRepository
+import dev.monitorcidadao.domain.repository.PreferenciaDeUF
 import dev.monitorcidadao.domain.usecase.ObterPerfil
 import dev.monitorcidadao.domain.usecase.SeguirPessoa
 
@@ -25,5 +25,5 @@ interface AppDependencies {
     val dinheiroRepository: DinheiroRepository
     val bancadaRepository: BancadaRepository
     val buscaRepository: BuscaRepository
-    val ufPreferidaRepository: UfPreferidaRepository
+    val preferenciaDeUf: PreferenciaDeUF
 }

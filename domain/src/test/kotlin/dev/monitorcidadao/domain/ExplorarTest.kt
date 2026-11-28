@@ -23,6 +23,6 @@ class ExplorarTest {
     @Test
     fun `pessoa listada expoe o id do resumo`() {
         val resumo = PessoaResumo(PessoaId("cam-1001"), "Ana Ribeiro", Cargo.DeputadaFederal, "PEX", "PB", "AR")
-        assertEquals(PessoaId("cam-1001"), PessoaListada(resumo, null).id)
+        assertEquals(PessoaId("cam-1001"), PessoaComPresenca(resumo, null).id)
     }
 }
