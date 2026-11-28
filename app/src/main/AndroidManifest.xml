@@ -28,6 +28,7 @@
                 <data android:scheme="monitorcidadao" />
                 <data android:host="perfil" />
                 <data android:host="post" />
+                <data android:host="explorar" />
             </intent-filter>
         </activity>
     </application>
