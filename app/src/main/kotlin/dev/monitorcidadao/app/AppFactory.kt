@@ -79,7 +79,7 @@ class AppFactory(private val deps: AppDependencies) :
             is Route.Perfil -> makePerfil(route.id, router, route.secao)
             is Route.Post -> makePost(route.id, router)
             // Destinos que ainda não têm feature.
-            is Route.Tema, Route.Veiculos -> PlaceholderScreen(
+            is Route.Tema, Route.Veiculos, is Route.Bancada, is Route.EmBreve -> PlaceholderScreen(
                 title = stringResource(R.string.rota_em_construcao_titulo),
                 message = stringResource(R.string.rota_em_construcao),
                 titleTag = AppTags.ROTA_EM_CONSTRUCAO,
@@ -203,6 +203,6 @@ class AppFactory(private val deps: AppDependencies) :
         Route.Voce -> Tela.Voce
         is Route.Perfil -> Tela.Perfil
         is Route.Post -> Tela.Post
-        is Route.Tema, Route.Veiculos -> null
+        is Route.Tema, Route.Veiculos, is Route.Bancada, is Route.EmBreve -> null
     }
 }

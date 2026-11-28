@@ -1,6 +1,7 @@
 package dev.monitorcidadao.core.routing
 
 import androidx.navigation3.runtime.NavKey
+import dev.monitorcidadao.domain.Casa
 import dev.monitorcidadao.domain.PessoaId
 import dev.monitorcidadao.domain.PostId
 import dev.monitorcidadao.domain.TemaId
@@ -45,6 +46,15 @@ sealed interface Route : NavKey {
     @Serializable data class Post(val id: PostId) : Route
     @Serializable data class Tema(val id: TemaId) : Route
     @Serializable data object Veiculos : Route
+
+    /**
+     * Lista completa da bancada federal de [uf] (sigla em maiúsculas) em [casa] ("Ver todos" do Explorar, deep link
+     * `monitorcidadao://explorar/bancada/{uf}/{casa}`). Mesmos parâmetros do `.bancada(uf:casa:)` do iOS.
+     */
+    @Serializable data class Bancada(val uf: String, val casa: Casa) : Route
+
+    /** Tela "Em breve" com o [titulo] já localizado (temas e listas do Explorar, F1.5). */
+    @Serializable data class EmBreve(val titulo: String) : Route
 }
 
 /** Conteúdo apresentado por cima da pilha (sheet/diálogo). Devolve o foco ao gatilho ao fechar (a11y §4). */
