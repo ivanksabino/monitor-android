@@ -9,6 +9,8 @@ enum class Tela(val key: String) {
     Voce("voce"),
     Perfil("perfil"),
     Post("post"),
+    /** Lista completa da bancada ("Ver todos" do Explorar). */
+    Bancada("bancada"),
 }
 
 /**
@@ -91,5 +93,34 @@ sealed interface AnalyticsEvent {
     data class AbriuLinkExterno(val pessoaId: String, val destino: String) : AnalyticsEvent {
         override val name = "abriu_link_externo"
         override val params = mapOf("pessoa_id" to pessoaId, "destino" to destino)
+    }
+
+    // --- Explorar (03-explorar.md § Analytics) ---
+
+    /**
+     * Busca que chegou a resultado. Só o TAMANHO do termo e o número de resultados: o termo em si nunca entra
+     * (dado sensível, opinião política).
+     */
+    data class ExplorarBusca(val tamanhoTermo: Int, val resultados: Int) : AnalyticsEvent {
+        override val name = "explorar_busca"
+        override val params = mapOf("tamanho_termo" to tamanhoTermo.toString(), "resultados" to resultados.toString())
+    }
+
+    /** Trocou "Seu estado". [uf] = sigla (`PE`). */
+    data class ExplorarMudouUf(val uf: String) : AnalyticsEvent {
+        override val name = "explorar_mudou_uf"
+        override val params = mapOf("uf" to uf)
+    }
+
+    /** Trocou o segmentado Câmara | Senado. [casa] = `camara` | `senado`. */
+    data class ExplorarCasa(val casa: String) : AnalyticsEvent {
+        override val name = "explorar_casa"
+        override val params = mapOf("casa" to casa)
+    }
+
+    /** Abriu um Perfil a partir do Explorar. [origem] = `bancada` | `busca` | `lista_completa`. */
+    data class ExplorarAbriuPerfil(val origem: String) : AnalyticsEvent {
+        override val name = "explorar_abriu_perfil"
+        override val params = mapOf("origem" to origem)
     }
 }

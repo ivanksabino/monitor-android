@@ -64,4 +64,26 @@ class AnalyticsTest {
         assertEquals("2027-03", AnalyticsEvent.SelecionouMesCota("x", "2027-03").params["mes"])
         assertEquals("notas_cota", AnalyticsEvent.AbriuLinkExterno("x", "notas_cota").params["destino"])
     }
+
+    /** 03-explorar.md: eventos do Explorar, sem o termo da busca. */
+    @Test
+    fun `eventos do Explorar com os parametros do contrato e nunca o termo`() {
+        assertEquals("bancada", Tela.Bancada.key)
+        assertEquals("explorar", Tela.Explorar.key)
+        val eventos = listOf(
+            AnalyticsEvent.ExplorarBusca(tamanhoTermo = 3, resultados = 1),
+            AnalyticsEvent.ExplorarMudouUf("PE"),
+            AnalyticsEvent.ExplorarCasa("senado"),
+            AnalyticsEvent.ExplorarAbriuPerfil("lista_completa"),
+        )
+        assertEquals(
+            listOf(
+                "explorar_busca" to mapOf("tamanho_termo" to "3", "resultados" to "1"),
+                "explorar_mudou_uf" to mapOf("uf" to "PE"),
+                "explorar_casa" to mapOf("casa" to "senado"),
+                "explorar_abriu_perfil" to mapOf("origem" to "lista_completa"),
+            ),
+            eventos.map { it.name to it.params },
+        )
+    }
 }
