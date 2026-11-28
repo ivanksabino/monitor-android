@@ -4,6 +4,8 @@ import dev.monitorcidadao.core.network.CachePolicy
 import dev.monitorcidadao.core.network.HttpEndpoint
 import dev.monitorcidadao.core.network.HttpMethod
 import dev.monitorcidadao.core.network.Priority
+import dev.monitorcidadao.data.api.dto.BancadaDto
+import dev.monitorcidadao.data.api.dto.BuscaDto
 import dev.monitorcidadao.data.api.dto.DinheiroDto
 import dev.monitorcidadao.data.api.dto.PaginaPostsDto
 import dev.monitorcidadao.data.api.dto.PessoaDto
@@ -49,6 +51,27 @@ object Endpoints {
         query = mapOf("cursor" to cursor),
         priority = if (cursor == null) Priority.Alta else Priority.Utilidade,
         cachePolicy = cache(forcarRede),
+    )
+
+    /**
+     * Bancada federal de [uf] (sigla) em [casa] (`camara` | `senado`), paginada por cursor como os posts: primeira
+     * página com a prioridade da tela, as seguintes como utilidade.
+     */
+    fun bancada(uf: String, casa: String, cursor: String? = null, forcarRede: Boolean = false) = HttpEndpoint(
+        path = "/v1/bancada",
+        responseSerializer = BancadaDto.serializer(),
+        query = mapOf("uf" to uf, "casa" to casa, "cursor" to cursor),
+        priority = if (cursor == null) Priority.Alta else Priority.Utilidade,
+        cachePolicy = cache(forcarRede),
+    )
+
+    /** Busca por nome, partido ou UF. O termo vai só na query (o log de rede mascara `q`). */
+    fun busca(termo: String) = HttpEndpoint(
+        path = "/v1/busca",
+        responseSerializer = BuscaDto.serializer(),
+        query = mapOf("q" to termo),
+        priority = Priority.Alta,
+        cachePolicy = CachePolicy.Default,
     )
 
     /** `204` sem corpo. */

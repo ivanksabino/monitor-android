@@ -31,11 +31,13 @@ class FixtureDispatcher : Dispatcher() {
                 .body("""{"erro":{"codigo":"teste","mensagem":"falha simulada"}}""").build()
         }
         return when (val r = FixtureRouter.route(request.method, request.url)) {
-            is FixtureResponse.Json -> Fixtures.readOrNull(r.file)
+            is FixtureResponse.Json -> (Fixtures.readOrNull(r.file) ?: r.alternativa?.let(Fixtures::readOrNull) ?: r.corpoSeAusente)
                 ?.let { MockResponse.Builder().body(it).build() }
                 ?: MockResponse.Builder().code(404).body("""{"erro":{"codigo":"nao_encontrado","mensagem":"sem fixture"}}""").build()
             FixtureResponse.NoContent -> MockResponse.Builder().code(204).build()
             FixtureResponse.NotFound -> MockResponse.Builder().code(404).build()
+            is FixtureResponse.Erro -> MockResponse.Builder().code(r.status)
+                .body("""{"erro":{"codigo":"${r.codigo}","mensagem":"${r.mensagem}"}}""").build()
         }
     }
 }

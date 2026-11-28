@@ -1,5 +1,6 @@
 package dev.monitorcidadao.data.repository
 
+import dev.monitorcidadao.core.database.dao.BancadaDao
 import dev.monitorcidadao.core.database.dao.DinheiroDao
 import dev.monitorcidadao.core.database.dao.FeedDao
 import dev.monitorcidadao.core.database.dao.FilaEnvioDao
@@ -16,14 +17,21 @@ import dev.monitorcidadao.data.repository.paging.CursorPaginator
 import dev.monitorcidadao.data.repository.paging.PageSource
 import dev.monitorcidadao.domain.AppError
 import dev.monitorcidadao.domain.AppException
+import dev.monitorcidadao.domain.Bancada
+import dev.monitorcidadao.domain.Casa
 import dev.monitorcidadao.domain.DinheiroDaPessoa
 import dev.monitorcidadao.domain.PaginaPosts
 import dev.monitorcidadao.domain.Paginator
 import dev.monitorcidadao.domain.Pessoa
+import dev.monitorcidadao.domain.Pagina
 import dev.monitorcidadao.domain.PessoaId
+import dev.monitorcidadao.domain.PessoaListada
 import dev.monitorcidadao.domain.PessoaResumo
 import dev.monitorcidadao.domain.Post
 import dev.monitorcidadao.domain.PostId
+import dev.monitorcidadao.domain.UF
+import dev.monitorcidadao.domain.repository.BancadaRepository
+import dev.monitorcidadao.domain.repository.BuscaRepository
 import dev.monitorcidadao.domain.repository.DinheiroRepository
 import dev.monitorcidadao.domain.repository.EnvioSeguir
 import dev.monitorcidadao.domain.repository.PessoaRepository
@@ -211,4 +219,60 @@ class DefaultSeguindoRepository(
         const val HTTP_CONFLITO = 409
         const val HTTP_NAO_ENCONTRADO = 404
     }
+}
+
+/**
+ * Bancada do Explorar: a primeira página de cada UF e casa fica no banco (tabela `bancada`) e é servida antes da
+ * rede, no card do Explorar e no começo da lista completa. Aqui a tela recebe o valor revalidado direto (não
+ * observa o banco), então gravar é melhor esforço: falha do banco não impede de mostrar a bancada.
+ */
+class DefaultBancadaRepository(
+    private val http: HTTPClient,
+    private val dao: BancadaDao,
+    private val relogio: Relogio = System::currentTimeMillis,
+    private val limiar: Int = CursorPaginator.LIMIAR_PADRAO,
+) : BancadaRepository {
+
+    override suspend fun bancadaSalva(uf: UF, casa: Casa): Bancada? = try {
+        dao.ler(uf.sigla, casa.valorApi)?.paraDominioOuNull()
+    } catch (e: CancellationException) {
+        throw e
+    } catch (_: Exception) {
+        null // cache ilegível = sem cache
+    }
+
+    override suspend fun revalidarBancada(uf: UF, casa: Casa, politica: PoliticaRede): Bancada =
+        buscarPagina(uf, casa, cursor = null, forcarRede = politica == PoliticaRede.IgnorarCache)
+
+    override fun bancadaCompleta(uf: UF, casa: Casa): Paginator<PessoaListada> =
+        CursorPaginator(FonteDaBancada(uf, casa), idOf = PessoaListada::id, limiar = limiar)
+
+    /** Página da rede; a primeira vai para o cache. */
+    private suspend fun buscarPagina(uf: UF, casa: Casa, cursor: String?, forcarRede: Boolean): Bancada {
+        val dto = comErroDeApp { http.send(Endpoints.bancada(uf.sigla, casa.valorApi, cursor, forcarRede)) }
+        if (cursor == null) {
+            try {
+                dao.salvar(dto.paraEntidade(uf, casa, relogio()))
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                // segue sem cache
+            }
+        }
+        return dto.paraDominio(uf, casa)
+    }
+
+    private inner class FonteDaBancada(private val uf: UF, private val casa: Casa) : PageSource<PessoaListada> {
+        override suspend fun cached(): Pagina<PessoaListada>? =
+            bancadaSalva(uf, casa)?.let { Pagina(it.pessoas, it.proximoCursor) }
+
+        override suspend fun fetch(cursor: String?, forcarRede: Boolean): Pagina<PessoaListada> =
+            buscarPagina(uf, casa, cursor, forcarRede).let { Pagina(it.pessoas, it.proximoCursor) }
+    }
+}
+
+/** Busca do Explorar: sem cache (o termo não fica no aparelho) e sem paginação. */
+class DefaultBuscaRepository(private val http: HTTPClient) : BuscaRepository {
+    override suspend fun buscar(termo: String): List<PessoaListada> =
+        comErroDeApp { http.send(Endpoints.busca(termo.trim())) }.itens.mapNotNull { it.paraDominioOuNull() }
 }
