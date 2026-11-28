@@ -61,7 +61,9 @@ class AppFactoryTest {
     val regras: RuleChain = RuleChain.outerRule(RegistrarComponentActivity()).around(rule)
 
     private val deps = FakeAppDependencies()
-    private val factory = AppFactory(deps)
+    /** Troca de aba pedida por uma tela vai para a navegação do teste em [navegacao]. */
+    private var navegacao: AppNavigation? = null
+    private val factory = AppFactory(deps) { tab -> navegacao?.select(tab) }
 
     private fun setContent(leitorAtivo: Boolean = false, content: @Composable () -> Unit) = rule.setContent {
         MonitorTheme(darkTheme = false, reduceMotion = true, screenReaderEnabled = leitorAtivo, announcer = A11yAnnouncer.None) {
