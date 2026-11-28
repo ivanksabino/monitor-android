@@ -6,6 +6,7 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Upsert
+import dev.monitorcidadao.core.database.entity.BancadaEntity
 import dev.monitorcidadao.core.database.entity.ControleEntity
 import dev.monitorcidadao.core.database.entity.DinheiroEntity
 import dev.monitorcidadao.core.database.entity.FeedPaginaEntity
@@ -33,6 +34,15 @@ interface DinheiroDao {
 
     @Upsert
     suspend fun salvar(dinheiro: DinheiroEntity)
+}
+
+@Dao
+interface BancadaDao {
+    @Query("SELECT * FROM bancada WHERE uf = :uf AND casa = :casa")
+    suspend fun ler(uf: String, casa: String): BancadaEntity?
+
+    @Upsert
+    suspend fun salvar(bancada: BancadaEntity)
 }
 
 /** Um feed salvo, já remontado na ordem das páginas. */

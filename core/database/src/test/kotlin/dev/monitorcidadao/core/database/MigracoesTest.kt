@@ -4,6 +4,7 @@ import android.content.ContentValues
 import android.database.sqlite.SQLiteDatabase
 import androidx.room.Room
 import app.cash.turbine.test
+import dev.monitorcidadao.core.database.entity.BancadaEntity
 import dev.monitorcidadao.core.database.entity.DinheiroEntity
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -120,5 +121,55 @@ class MigracoesTest {
         val salvo = db.dinheiroDao().observar("cam-1001").first()
         assertEquals("{\"v\":2}", salvo?.json)
         assertEquals("2027-11-19T06:00:00-03:00", salvo?.atualizadoEm)
+    }
+
+    @Test
+    fun `2 para 3 cria a tabela bancada e mantem seguidos e dinheiro`() = runTest {
+        criarNaVersao(2) {
+            insert(
+                "seguido",
+                null,
+                ContentValues().apply {
+                    put("pessoa_id", "cam-1001")
+                    put("nome", "Ana Ribeiro")
+                    put("cargo", "deputada_federal")
+                    put("partido", "PEX")
+                    put("uf", "PB")
+                    put("iniciais", "AR")
+                    put("seguindo", 1)
+                    put("atualizado_em", 1L)
+                },
+            )
+            insert(
+                "dinheiro",
+                null,
+                ContentValues().apply {
+                    put("pessoa_id", "cam-1001")
+                    put("ano", 2027)
+                    put("json", "{}")
+                    put("atualizado_em", "2027-11-19T06:00:00-03:00")
+                },
+            )
+        }
+
+        val db = abrirAtual()
+
+        assertEquals("Ana Ribeiro", db.seguidoDao().seguido("cam-1001")?.nome)
+        assertEquals(2027, db.dinheiroDao().observar("cam-1001").first()?.ano)
+        assertNull(db.bancadaDao().ler("PB", "camara"))
+        db.bancadaDao().salvar(BancadaEntity("PB", "camara", 12, "[]", "p2", "2027-03-12T18:40:00-03:00", 1L))
+        assertEquals(12, db.bancadaDao().ler("PB", "camara")?.total)
+    }
+
+    @Test
+    fun `bancada salva de novo substitui a mesma UF e casa e nao mistura as casas`() = runTest {
+        val db = MonitorDatabase.inMemory(context).also { room = it }
+        db.bancadaDao().salvar(BancadaEntity("PB", "camara", 12, "[1]", "p2", null, 1L))
+        db.bancadaDao().salvar(BancadaEntity("PB", "camara", 11, "[2]", null, null, 2L))
+        db.bancadaDao().salvar(BancadaEntity("PB", "senado", 3, "[3]", null, null, 3L))
+
+        assertEquals(BancadaEntity("PB", "camara", 11, "[2]", null, null, 2L), db.bancadaDao().ler("PB", "camara"))
+        assertEquals(3, db.bancadaDao().ler("PB", "senado")?.total)
+        assertNull(db.bancadaDao().ler("PE", "camara"))
     }
 }

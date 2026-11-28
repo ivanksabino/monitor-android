@@ -124,3 +124,19 @@ data class DinheiroEntity(
     val json: String,
     @ColumnInfo(name = "atualizado_em") val atualizadoEm: String,
 )
+
+/**
+ * Primeira página da bancada federal de uma UF numa casa (03-explorar.md): servida antes da rede no card do
+ * Explorar e no começo da lista completa. [json] = os `itens` no formato do contrato; [atualizadoEm] é o
+ * `atualizado_em` do servidor (pode faltar, UF sem bancada).
+ */
+@Entity(tableName = "bancada", primaryKeys = ["uf", "casa"])
+data class BancadaEntity(
+    val uf: String,
+    val casa: String,
+    val total: Int,
+    val json: String,
+    @ColumnInfo(name = "proximo_cursor") val proximoCursor: String?,
+    @ColumnInfo(name = "atualizado_em") val atualizadoEm: String?,
+    @ColumnInfo(name = "salvo_em") val salvoEm: Long,
+)
