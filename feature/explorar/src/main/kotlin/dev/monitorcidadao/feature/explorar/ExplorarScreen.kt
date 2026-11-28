@@ -74,6 +74,7 @@ import dev.monitorcidadao.core.designsystem.component.SegmentedTabs
 import dev.monitorcidadao.core.designsystem.component.SkeletonBlock
 import dev.monitorcidadao.core.designsystem.component.SkeletonView
 import dev.monitorcidadao.core.designsystem.component.TabOption
+import dev.monitorcidadao.core.designsystem.component.VisuallyHiddenHeading
 import dev.monitorcidadao.core.designsystem.format.quantidadePlural
 import dev.monitorcidadao.core.designsystem.format.rememberMonitorFormat
 import dev.monitorcidadao.core.designsystem.icon.MonitorIcons
@@ -622,7 +623,7 @@ private fun Listas(uf: UF, send: (Action) -> Unit, modifier: Modifier = Modifier
             if (i > 0) Divisoria()
             val titulo = stringResource(lista.titulo)
             val fonte = lista.fonte(uf)
-            val falado = stringResource(R.string.explorar_lista_falada, titulo, fonte.joinToString(separadorFalado))
+            val falado = stringResource(R.string.explorar_lista_falada, titulo, lista.fonte(uf, falada = true).joinToString(separadorFalado))
             Row(
                 modifier = Modifier
                     .testTag(ExplorarTags.lista(lista))
@@ -651,6 +652,7 @@ private fun Listas(uf: UF, send: (Action) -> Unit, modifier: Modifier = Modifier
 // --- Resultados da busca ---
 
 private fun LazyListScope.resultados(busca: Busca, send: (Action) -> Unit) {
+    item(key = "busca_titulo") { VisuallyHiddenHeading(stringResource(R.string.explorar_busca_titulo_resultados)) }
     when (busca) {
         Busca.Inativa -> Unit
         Busca.Buscando -> item(key = "buscando") { Buscando() }

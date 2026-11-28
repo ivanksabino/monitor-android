@@ -218,7 +218,7 @@ class ExplorarScreenA11yTest {
         val semPresenca = AmostrasExplorar.pessoa("cam-1099", "Nara Lins", Cargo.DeputadaFederal, "PNM", presencaPct = null)
         setContent(conteudo.copy(bancada = AmostrasExplorar.bancada(pessoas = listOf(semPresenca), total = 1, proximoCursor = null)))
         no(ExplorarTags.pessoa("cam-1099"), "Nara Lins, Deputada federal, PNM")
-        no(ExplorarTags.VER_TODOS, "Ver o 1 deputado da Paraíba")
+        no(ExplorarTags.VER_TODOS, "Ver o único deputado da Paraíba")
     }
 
     @Test
@@ -295,7 +295,7 @@ class ExplorarScreenA11yTest {
         setContent(conteudo.copy(uf = UF.PE))
         no(ExplorarTags.lista(ListaFiscalizar.Faltas), "Quem mais faltou em outubro. Deputados de Pernambuco, Câmara, atualizado hoje", "android.widget.Button")
         no(ExplorarTags.lista(ListaFiscalizar.Gastos), "Maiores gastos da cota em 2027. Deputados de Pernambuco, Câmara, atualizado ontem")
-        no(ExplorarTags.lista(ListaFiscalizar.Projetos), "Projetos que andaram nesta semana. Câmara e Senado, atualizado há 2 h")
+        no(ExplorarTags.lista(ListaFiscalizar.Projetos), "Projetos que andaram nesta semana. Câmara e Senado, atualizado há 2 horas")
         no(
             ExplorarTags.lista(ListaFiscalizar.Emendas),
             "Para onde foram as emendas da bancada. Por município de Pernambuco, Portal da Transparência, atualizado na segunda",
@@ -320,6 +320,7 @@ class ExplorarScreenA11yTest {
         rule.onNodeWithTag(ExplorarTags.GRUPO_TITULO).assertDoesNotExist()
         rule.onNodeWithTag(ExplorarTags.ENTENDA).assertDoesNotExist()
         rule.onNodeWithTag(ExplorarTags.TITULO).assertExists() // o cabeçalho fica
+        assertEquals(listOf("Explorar", "Resultados da busca"), titulos())
         rule.onNodeWithTag(ExplorarTags.resultado("sen-2001")).performClick()
         assertEquals(listOf<Action>(Action.TocouPessoa(AmostrasExplorar.lucia.id, Origem.Busca)), acoes)
     }

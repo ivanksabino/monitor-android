@@ -97,6 +97,12 @@ class BancadaScreenA11yTest {
     }
 
     @Test
+    fun `fim com uma pessoa so fala o unico`() {
+        setContent(State(itens = listOf(AmostrasExplorar.lucia), paginacao = StatusPagina.Fim), casa = Casa.Senado)
+        no(BancadaTags.FIM, "Você viu o único senador da Paraíba")
+    }
+
+    @Test
     fun `senadores de outra UF e lista vazia`() {
         setContent(State(itens = emptyList(), paginacao = StatusPagina.Fim), uf = UF.SP, casa = Casa.Senado)
         rule.onNodeWithTag(BancadaTags.TITULO).assert(isHeading())

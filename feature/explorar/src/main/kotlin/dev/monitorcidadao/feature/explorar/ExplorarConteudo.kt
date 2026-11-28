@@ -52,9 +52,9 @@ internal enum class ListaFiscalizar(val slug: String, @StringRes val titulo: Int
     Emendas("emendas_bancada", R.string.explorar_lista_emendas),
 }
 
-/** Partes da linha de fonte (visual com " · ", falada com ", "). */
+/** Partes da linha de fonte (visual com " · ", falada com ", "); [falada] troca a abreviação "2 h" por "2 horas". */
 @Composable
-internal fun ListaFiscalizar.fonte(uf: UF): List<String> {
+internal fun ListaFiscalizar.fonte(uf: UF, falada: Boolean = false): List<String> {
     val daUf = rememberMonitorFormat().ufComPreposicao(uf.sigla)
     return when (this) {
         ListaFiscalizar.Faltas -> listOf(
@@ -69,7 +69,7 @@ internal fun ListaFiscalizar.fonte(uf: UF): List<String> {
         )
         ListaFiscalizar.Projetos -> listOf(
             stringResource(R.string.explorar_fonte_camara_e_senado),
-            stringResource(R.string.explorar_fonte_atualizado_2h),
+            stringResource(if (falada) R.string.explorar_fonte_atualizado_2h_falado else R.string.explorar_fonte_atualizado_2h),
         )
         ListaFiscalizar.Emendas -> listOf(
             stringResource(R.string.explorar_fonte_por_municipio_da_uf, daUf),

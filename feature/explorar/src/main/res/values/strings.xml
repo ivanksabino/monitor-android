@@ -24,11 +24,11 @@
     <string name="explorar_grupo_falado">%1$s, %2$s</string>
     <!-- "Ver os 12 deputados da Paraíba" -->
     <plurals name="explorar_ver_todos_deputados">
-        <item quantity="one">Ver o %1$d deputado %2$s</item>
+        <item quantity="one">Ver o único deputado %2$s</item>
         <item quantity="other">Ver os %1$d deputados %2$s</item>
     </plurals>
     <plurals name="explorar_ver_todos_senadores">
-        <item quantity="one">Ver o %1$d senador %2$s</item>
+        <item quantity="one">Ver o único senador %2$s</item>
         <item quantity="other">Ver os %1$d senadores %2$s</item>
     </plurals>
     <string name="explorar_bancada_vazia">Nenhum parlamentar encontrado para este estado.</string>
@@ -83,6 +83,8 @@
     <string name="explorar_fonte_atualizado_hoje">atualizado hoje</string>
     <string name="explorar_fonte_atualizado_ontem">atualizado ontem</string>
     <string name="explorar_fonte_atualizado_2h">atualizado há 2 h</string>
+    <!-- Falado sem abreviação (a11y §7) -->
+    <string name="explorar_fonte_atualizado_2h_falado">atualizado há 2 horas</string>
     <string name="explorar_fonte_atualizado_segunda">atualizado na segunda</string>
     <string name="explorar_fonte_separador_visual">" · "</string>
     <string name="explorar_fonte_separador_falado">", "</string>
@@ -91,6 +93,8 @@
     <string name="explorar_listas_nota">As listas mostram o dado como saiu da fonte, sem nota nem selo de bom ou ruim. Cada número abre a origem.</string>
 
     <!-- Busca -->
+    <!-- h2 visualmente oculto acima dos resultados (como no iOS) -->
+    <string name="explorar_busca_titulo_resultados">Resultados da busca</string>
     <string name="explorar_buscando">Buscando</string>
     <plurals name="explorar_busca_resultados">
         <item quantity="one">%1$d resultado</item>
@@ -109,11 +113,11 @@
     <string name="bancada_titulo_deputados">Deputados federais %1$s</string>
     <string name="bancada_titulo_senadores">Senadores %1$s</string>
     <plurals name="bancada_fim_deputados">
-        <item quantity="one">Você viu o %1$d deputado %2$s</item>
+        <item quantity="one">Você viu o único deputado %2$s</item>
         <item quantity="other">Você viu os %1$d deputados %2$s</item>
     </plurals>
     <plurals name="bancada_fim_senadores">
-        <item quantity="one">Você viu o %1$d senador %2$s</item>
+        <item quantity="one">Você viu o único senador %2$s</item>
         <item quantity="other">Você viu os %1$d senadores %2$s</item>
     </plurals>
     <string name="bancada_carregando">Carregando a bancada</string>
