@@ -25,6 +25,7 @@ import dev.monitorcidadao.feature.explorar.R
 
 object EmBreveTags {
     const val TITULO = "em_breve_titulo"
+    const val TEXTO = "em_breve_texto"
     const val VOLTAR = "em_breve_voltar"
 }
 
@@ -53,6 +54,6 @@ fun EmBreveScreen(titulo: String, onVoltar: () -> Unit, modifier: Modifier = Mod
             modifier = Modifier.testTag(EmBreveTags.VOLTAR),
         )
         SectionHeader(text = titulo, level = HeadingLevel.H1, modifier = Modifier.testTag(EmBreveTags.TITULO))
-        Text(stringResource(R.string.em_breve_texto), style = MonitorType.body, color = colors.body)
+        Text(stringResource(R.string.em_breve_texto), style = MonitorType.body, color = colors.body, modifier = Modifier.testTag(EmBreveTags.TEXTO))
     }
 }

@@ -24,6 +24,7 @@ import dev.monitorcidadao.core.designsystem.a11y.a11yElement
 enum class ListFooterState { Ocioso, Carregando, Erro, Fim }
 
 object ListFooterTags {
+    const val PREFIXO = "lista"
     const val CARREGANDO = "lista_carregando"
     const val TENTAR = "lista_erro_tentar"
     const val FIM = "lista_fim"
@@ -32,8 +33,9 @@ object ListFooterTags {
 /**
  * Rodapé de lista paginada (a11y §9): carregar a próxima página não rouba foco nem anuncia
  * (sem live region); erro tem "Tentar de novo" focável no fim da lista; o fim é texto simples.
- * Os textos têm padrão genérico; a tela passa os seus ("Carregando mais posts"), e os testTags quando o contrato da
- * tela pede ids próprios (`bancada_erro_tentar`, `bancada_fim`).
+ * Os textos têm padrão genérico; a tela passa os seus ("Carregando mais posts"). [testTagPrefix] dá os ids
+ * `<prefixo>_carregando`, `<prefixo>_erro_tentar` e `<prefixo>_fim`, como o `testIDPrefix` do iOS (`lista` nos posts,
+ * `bancada` na lista da bancada).
  */
 @Composable
 fun ListFooter(
@@ -44,8 +46,7 @@ fun ListFooter(
     errorText: String = stringResource(R.string.ds_lista_erro),
     retryText: String = stringResource(R.string.ds_lista_tentar_de_novo),
     endText: String = stringResource(R.string.ds_lista_fim),
-    retryTag: String = ListFooterTags.TENTAR,
-    endTag: String = ListFooterTags.FIM,
+    testTagPrefix: String = ListFooterTags.PREFIXO,
 ) {
     val colors = Monitor.colors
     Column(
@@ -59,7 +60,7 @@ fun ListFooter(
                 color = colors.accent,
                 strokeWidth = 2.5.dp,
                 modifier = Modifier
-                    .testTag(ListFooterTags.CARREGANDO)
+                    .testTag("${testTagPrefix}_carregando")
                     .size(28.dp)
                     .a11yElement(loadingLabel),
             )
@@ -68,7 +69,7 @@ fun ListFooter(
                 SecondaryButton(
                     text = retryText,
                     onClick = onRetry,
-                    modifier = Modifier.testTag(retryTag),
+                    modifier = Modifier.testTag("${testTagPrefix}_erro_tentar"),
                 )
             }
             ListFooterState.Fim -> Text(
@@ -76,7 +77,7 @@ fun ListFooter(
                 style = MonitorType.caption,
                 color = colors.muted,
                 textAlign = TextAlign.Center,
-                modifier = Modifier.testTag(endTag),
+                modifier = Modifier.testTag("${testTagPrefix}_fim"),
             )
         }
     }

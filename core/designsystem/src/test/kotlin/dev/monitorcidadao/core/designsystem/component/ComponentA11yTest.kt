@@ -198,7 +198,7 @@ class ComponentA11yTest {
     }
 
     @Test
-    fun `SegmentedTabs com nome de grupo e ListFooter com testTags da tela`() {
+    fun `SegmentedTabs com nome de grupo e ListFooter com o prefixo de id da tela`() {
         var estado by mutableStateOf(ListFooterState.Erro)
         setContent {
             androidx.compose.foundation.layout.Column {
@@ -208,7 +208,7 @@ class ComponentA11yTest {
                     onSelect = {},
                     groupLabel = "Casa do Congresso",
                 )
-                ListFooter(estado, onRetry = {}, retryTag = "tela_erro_tentar", endTag = "tela_fim")
+                ListFooter(estado, onRetry = {}, testTagPrefix = "tela")
             }
         }
         rule.onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.SelectableGroup))
@@ -218,6 +218,8 @@ class ComponentA11yTest {
         rule.onNodeWithTag(ListFooterTags.TENTAR).assertDoesNotExist()
         estado = ListFooterState.Fim
         rule.onNodeWithTag("tela_fim").assertExists()
+        estado = ListFooterState.Carregando
+        rule.onNodeWithTag("tela_carregando").assertExists()
     }
 
     @Test

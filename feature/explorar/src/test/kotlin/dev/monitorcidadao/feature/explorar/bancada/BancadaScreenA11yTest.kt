@@ -101,7 +101,8 @@ class BancadaScreenA11yTest {
         setContent(State(itens = emptyList(), paginacao = StatusPagina.Fim), uf = UF.SP, casa = Casa.Senado)
         rule.onNodeWithTag(BancadaTags.TITULO).assert(isHeading())
         assertEquals("Senadores de São Paulo", rule.onNodeWithTag(BancadaTags.TITULO).fetchSemanticsNode().falado())
-        no(BancadaTags.FIM, "Nenhum parlamentar encontrado para este estado.")
+        no(BancadaTags.VAZIA, "Nenhum parlamentar encontrado para este estado.")
+        rule.onNodeWithTag(BancadaTags.FIM).assertDoesNotExist()
     }
 
     @Test
@@ -112,17 +113,21 @@ class BancadaScreenA11yTest {
     }
 
     @Test
-    fun `carregando a primeira e carregando mais tem nomes proprios`() {
+    fun `carregando a primeira e um esqueleto e carregando mais fica no rodape, sem live region`() {
         var state by mutableStateOf(State(itens = emptyList(), paginacao = StatusPagina.CarregandoPrimeira))
         rule.setContent {
             MonitorTheme(darkTheme = false, reduceMotion = true, screenReaderEnabled = false, announcer = A11yAnnouncer.None) {
-                BancadaScreen(UF.PB, Casa.Camara, state, send = {})
+                Box(Modifier.semantics { testTagsAsResourceId = true }) {
+                    BancadaScreen(UF.PB, Casa.Camara, state, send = {})
+                }
             }
         }
-        rule.onNodeWithTag(ListFooterTags.CARREGANDO).assert(hasContentDescription("Carregando a bancada"))
-            .assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.LiveRegion))
+        no(BancadaTags.CARREGANDO, "Carregando a bancada")
         state = State(itens = todos.take(8), paginacao = StatusPagina.CarregandoMais)
-        rule.onNodeWithTag(ListFooterTags.CARREGANDO).assert(hasContentDescription("Carregando mais parlamentares"))
+        rule.onNodeWithTag(BancadaTags.LISTA).performScrollToNode(hasTestTag(BancadaTags.CARREGANDO))
+        rule.onNodeWithTag(BancadaTags.CARREGANDO).assert(hasContentDescription("Carregando mais parlamentares"))
+            .assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.LiveRegion))
+        rule.onNodeWithTag(ListFooterTags.CARREGANDO).assertDoesNotExist()
     }
 
     @Test
@@ -141,8 +146,10 @@ class BancadaScreenA11yTest {
         no(BancadaTags.ERRO_TENTAR, "Tentar de novo")
 
         state = State(itens = emptyList(), paginacao = StatusPagina.Erro(AppError.ServidorIndisponivel, primeiraPagina = true))
-        rule.onNodeWithText("Não foi possível carregar a bancada.").assertExists()
-        assertEquals(Action.TocouTentarDeNovo, acoes.last())
+        no(BancadaTags.ERRO, "Não foi possível carregar a bancada.")
+        rule.onNodeWithTag(BancadaTags.ERRO).assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.LiveRegion))
+        rule.onNodeWithTag(BancadaTags.ERRO_TENTAR).performClick()
+        assertEquals(listOf(Action.TocouTentarDeNovo, Action.TocouTentarDeNovo), acoes.filter { it == Action.TocouTentarDeNovo })
     }
 
     @Test
@@ -157,7 +164,7 @@ class BancadaScreenA11yTest {
         }
         assertEquals(listOf("Saúde"), rule.onAllNodes(isHeading()).fetchSemanticsNodes().map { it.falado() })
         assertEquals(EmBreveTags.TITULO, rule.noDeAcessibilidade(EmBreveTags.TITULO).viewIdResourceName)
-        rule.onNodeWithText("Esta lista chega na próxima versão. Enquanto isso, a bancada do seu estado está no Explorar.").assertExists()
+        no(EmBreveTags.TEXTO, "Esta lista chega na próxima versão. Enquanto isso, a bancada do seu estado está no Explorar.")
         rule.onNodeWithTag(EmBreveTags.VOLTAR).assert(hasContentDescription("Voltar")).performClick()
         assertEquals(1, voltou)
     }

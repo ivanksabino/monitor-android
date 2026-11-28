@@ -101,14 +101,18 @@ object ExplorarTags {
     const val GRUPO_TITULO = "explorar_grupo_titulo"
     const val VER_TODOS = "explorar_ver_todos"
     const val ENTENDA = "explorar_entenda"
+    const val ERRO = "explorar_erro"
     const val ERRO_TENTAR = "explorar_erro_tentar"
     const val DADOS_SALVOS = "explorar_dados_salvos"
-    const val LISTA = "explorar_lista"
+    /** Lista rolável da tela (só Android; não confundir com `explorar_lista_<slug>`). */
+    const val CONTEUDO = "explorar_conteudo"
     const val CARREGANDO = "explorar_carregando"
     const val BANCADA_VAZIA = "explorar_bancada_vazia"
     const val BUSCANDO = "busca_buscando"
     const val BUSCA_VAZIO = "busca_vazio"
+    const val BUSCA_ERRO = "busca_erro"
     const val BUSCA_ERRO_TENTAR = "busca_erro_tentar"
+    const val LISTAS_NOTA = "explorar_listas_nota"
 
     fun pessoa(id: String) = "explorar_pessoa_$id"
     fun resultado(id: String) = "busca_resultado_$id"
@@ -171,7 +175,7 @@ fun ExplorarScreen(state: State, send: (Action) -> Unit, modifier: Modifier = Mo
             .fillMaxSize()
             .background(colors.canvas)
             .semantics { paneTitle = titulo }
-            .testTag(ExplorarTags.LISTA),
+            .testTag(ExplorarTags.CONTEUDO),
         contentPadding = PaddingValues(bottom = MonitorSpacing.xl),
     ) {
         item(key = "cabecalho") { Cabecalho(state, send, focoMudarEstado, focoBusca) }
@@ -378,7 +382,7 @@ private fun LazyListScope.conteudo(state: State, send: (Action) -> Unit) {
             stringResource(R.string.explorar_listas_nota),
             style = MonitorType.caption,
             color = Monitor.colors.muted,
-            modifier = MargemSecao.padding(top = 10.dp, start = MonitorSpacing.xs, end = MonitorSpacing.xs),
+            modifier = MargemSecao.testTag(ExplorarTags.LISTAS_NOTA).padding(top = 10.dp, start = MonitorSpacing.xs, end = MonitorSpacing.xs),
         )
     }
 }
@@ -511,7 +515,7 @@ private fun ErroDaBancada(send: (Action) -> Unit) {
                 stringResource(R.string.explorar_bancada_erro),
                 style = MonitorType.body,
                 color = Monitor.colors.ink,
-                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                modifier = Modifier.testTag(ExplorarTags.ERRO).semantics { liveRegion = LiveRegionMode.Polite },
             )
             SecondaryButton(
                 text = stringResource(R.string.explorar_tentar_de_novo),
@@ -703,7 +707,7 @@ private fun ErroDaBusca(send: (Action) -> Unit) {
             stringResource(R.string.explorar_busca_erro),
             style = MonitorType.body,
             color = Monitor.colors.ink,
-            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+            modifier = Modifier.testTag(ExplorarTags.BUSCA_ERRO).semantics { liveRegion = LiveRegionMode.Polite },
         )
         SecondaryButton(
             text = stringResource(R.string.explorar_tentar_de_novo),

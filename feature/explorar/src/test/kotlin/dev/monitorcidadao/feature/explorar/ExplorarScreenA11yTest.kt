@@ -242,8 +242,8 @@ class ExplorarScreenA11yTest {
     @Test
     fun `erro sem cache no lugar do card com Tentar de novo, e o resto continua`() {
         setContent(conteudo.copy(bancada = null, carregando = false, erro = AppError.SemConexao))
-        rule.onNodeWithText("Não foi possível carregar a bancada.")
-            .assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.LiveRegion))
+        no(ExplorarTags.ERRO, "Não foi possível carregar a bancada.")
+        rule.onNodeWithTag(ExplorarTags.ERRO).assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.LiveRegion))
         rule.onNodeWithTag(ExplorarTags.ERRO_TENTAR).assert(hasRole(Role.Button)).performClick()
         assertEquals(listOf<Action>(Action.TocouTentarDeNovo), acoes)
         rule.onNodeWithTag(ExplorarTags.GRUPO_TITULO).assertDoesNotExist()
@@ -300,7 +300,12 @@ class ExplorarScreenA11yTest {
             ExplorarTags.lista(ListaFiscalizar.Emendas),
             "Para onde foram as emendas da bancada. Por município de Pernambuco, Portal da Transparência, atualizado na segunda",
         )
-        rule.onNodeWithText("As listas mostram o dado como saiu da fonte, sem nota nem selo de bom ou ruim. Cada número abre a origem.").assertExists()
+        no(ExplorarTags.LISTAS_NOTA, "As listas mostram o dado como saiu da fonte, sem nota nem selo de bom ou ruim. Cada número abre a origem.")
+        // Slugs dos ids iguais aos do iOS.
+        assertEquals(
+            listOf("explorar_lista_faltas_outubro", "explorar_lista_gastos_cota", "explorar_lista_projetos_semana", "explorar_lista_emendas_bancada"),
+            ListaFiscalizar.entries.map(ExplorarTags::lista),
+        )
         rule.onNodeWithTag(ExplorarTags.lista(ListaFiscalizar.Faltas)).assertHeightIsAtLeast(64.dp).performClick()
         assertEquals(listOf<Action>(Action.TocouLista("Quem mais faltou em outubro")), acoes)
     }
@@ -335,7 +340,7 @@ class ExplorarScreenA11yTest {
     @Test
     fun `erro da busca com Tentar de novo`() {
         setContent(conteudo.copy(termo = "ana", busca = Busca.Erro(AppError.SemConexao)))
-        rule.onNodeWithText("Não foi possível buscar.").assertExists()
+        no(ExplorarTags.BUSCA_ERRO, "Não foi possível buscar.")
         rule.onNodeWithTag(ExplorarTags.BUSCA_ERRO_TENTAR).assert(hasRole(Role.Button)).performClick()
         assertEquals(listOf<Action>(Action.TocouTentarDeNovoBusca), acoes)
     }

@@ -10,7 +10,7 @@ import dev.monitorcidadao.core.designsystem.format.rememberMonitorFormat
 import dev.monitorcidadao.domain.UF
 
 // Conteúdo fixo desta entrega (prancha "5 · Híbrido — Explorar"): temas e listas são vitrine e abrem "Em breve"
-// (listas reais e lista por tema chegam na F1.5). Números fictícios. [slug]: sufixo estável do testID.
+// (listas reais e lista por tema chegam na F1.5). Números fictícios. [slug]: sufixo estável do testID, o mesmo do iOS.
 
 /** Tema: nome + "38 projetos andando". A cor da borda é decorativa (o nome basta, cor nunca sozinha). */
 internal enum class Tema(val slug: String, @StringRes val nome: Int, val projetos: Int) {
@@ -47,7 +47,7 @@ internal fun Tema.projetosTexto(): String =
  */
 internal enum class ListaFiscalizar(val slug: String, @StringRes val titulo: Int) {
     Faltas("faltas_outubro", R.string.explorar_lista_faltas),
-    Gastos("gastos_cota_2027", R.string.explorar_lista_gastos),
+    Gastos("gastos_cota", R.string.explorar_lista_gastos),
     Projetos("projetos_semana", R.string.explorar_lista_projetos),
     Emendas("emendas_bancada", R.string.explorar_lista_emendas),
 }

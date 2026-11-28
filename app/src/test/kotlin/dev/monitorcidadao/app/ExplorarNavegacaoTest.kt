@@ -87,7 +87,7 @@ class ExplorarNavegacaoTest {
     fun `Ver todos empilha a Bancada e a linha abre o Perfil na pilha do Explorar`() {
         nav.select(Tab.Explorar)
         setContent()
-        rule.onNodeWithTag("explorar_lista").performScrollToNode(hasTestTag("explorar_ver_todos"))
+        rule.onNodeWithTag("explorar_conteudo").performScrollToNode(hasTestTag("explorar_ver_todos"))
         rule.onNodeWithTag("explorar_ver_todos").performClick()
         rule.waitForIdle()
         rule.onNodeWithTag("bancada_titulo").assertTextEquals("Deputados federais da Paraíba")
@@ -107,7 +107,7 @@ class ExplorarNavegacaoTest {
     fun `card do Entenda troca para a aba Entenda sem empilhar no Explorar`() {
         nav.select(Tab.Explorar)
         setContent()
-        rule.onNodeWithTag("explorar_lista").performScrollToNode(hasTestTag("explorar_entenda"))
+        rule.onNodeWithTag("explorar_conteudo").performScrollToNode(hasTestTag("explorar_entenda"))
         rule.onNodeWithTag("explorar_entenda").performClick()
         rule.waitForIdle()
 
@@ -120,7 +120,7 @@ class ExplorarNavegacaoTest {
     fun `tema abre Em breve com o titulo e tocar de novo na aba volta ao topo da pilha`() {
         nav.select(Tab.Explorar)
         setContent()
-        rule.onNodeWithTag("explorar_lista").performScrollToNode(hasTestTag("explorar_tema_saude"))
+        rule.onNodeWithTag("explorar_conteudo").performScrollToNode(hasTestTag("explorar_tema_saude"))
         rule.onNodeWithTag("explorar_tema_saude").performClick()
         rule.waitForIdle()
         rule.onNodeWithTag("em_breve_titulo").assertTextEquals("Saúde")
