@@ -69,9 +69,11 @@ class FixtureInterceptor(
         return when (val route = FixtureRouter.route(request.method, request.url, settings.dinheiro)) {
             FixtureResponse.NoContent -> request.respond(204, null)
             FixtureResponse.NotFound -> request.error(404, "nao_encontrado", "Rota sem fixture.")
+            is FixtureResponse.Erro -> request.error(route.status, route.codigo, route.mensagem)
             is FixtureResponse.Json -> listOfNotNull(route.file, route.alternativa)
                 .firstNotNullOfOrNull { arquivo -> source.read(arquivo)?.let { arquivo to it } }
                 ?.let { (arquivo, json) -> request.respond(200, json, arquivo) }
+                ?: route.corpoSeAusente?.let { request.respond(200, it) }
                 ?: request.error(404, "nao_encontrado", "Fixture ${route.file} não encontrada.")
         }
     }
