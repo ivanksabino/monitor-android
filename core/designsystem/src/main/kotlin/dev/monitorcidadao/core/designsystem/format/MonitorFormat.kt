@@ -164,6 +164,17 @@ class MonitorFormat(private val resources: Resources) {
     }
 
     /**
+     * Nome do estado com a preposição ("PB" → "da Paraíba", "PE" → "de Pernambuco", "CE" → "do Ceará"), para
+     * "12 da Paraíba" e "Mostrando a bancada de Pernambuco". Sigla desconhecida volta como veio.
+     */
+    fun ufComPreposicao(sigla: String): String {
+        val siglas = resources.getStringArray(R.array.ds_uf_siglas)
+        val nomes = resources.getStringArray(R.array.ds_uf_com_preposicao)
+        val i = siglas.indexOf(sigla.uppercase(Locale.ROOT))
+        return if (i >= 0) nomes[i] else sigla
+    }
+
+    /**
      * "Deputada federal · PEX · Paraíba" (visual). [cargo] chega já localizado: o DesignSystem não
      * conhece o Domain nem os valores do contrato da API (a feature mapeia o `Cargo` tipado).
      */

@@ -32,7 +32,8 @@ object ListFooterTags {
 /**
  * Rodapé de lista paginada (a11y §9): carregar a próxima página não rouba foco nem anuncia
  * (sem live region); erro tem "Tentar de novo" focável no fim da lista; o fim é texto simples.
- * Os textos têm padrão genérico; a tela passa os seus ("Carregando mais posts").
+ * Os textos têm padrão genérico; a tela passa os seus ("Carregando mais posts"), e os testTags quando o contrato da
+ * tela pede ids próprios (`bancada_erro_tentar`, `bancada_fim`).
  */
 @Composable
 fun ListFooter(
@@ -43,6 +44,8 @@ fun ListFooter(
     errorText: String = stringResource(R.string.ds_lista_erro),
     retryText: String = stringResource(R.string.ds_lista_tentar_de_novo),
     endText: String = stringResource(R.string.ds_lista_fim),
+    retryTag: String = ListFooterTags.TENTAR,
+    endTag: String = ListFooterTags.FIM,
 ) {
     val colors = Monitor.colors
     Column(
@@ -65,7 +68,7 @@ fun ListFooter(
                 SecondaryButton(
                     text = retryText,
                     onClick = onRetry,
-                    modifier = Modifier.testTag(ListFooterTags.TENTAR),
+                    modifier = Modifier.testTag(retryTag),
                 )
             }
             ListFooterState.Fim -> Text(
@@ -73,7 +76,7 @@ fun ListFooter(
                 style = MonitorType.caption,
                 color = colors.muted,
                 textAlign = TextAlign.Center,
-                modifier = Modifier.testTag(ListFooterTags.FIM),
+                modifier = Modifier.testTag(endTag),
             )
         }
     }

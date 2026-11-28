@@ -106,6 +106,16 @@
         <item>Rio Grande do Sul</item><item>Rondônia</item><item>Roraima</item><item>Santa Catarina</item><item>São Paulo</item>
         <item>Sergipe</item><item>Tocantins</item>
     </string-array>
+    <!-- Nome com a preposição certa ("da Paraíba", "de Pernambuco", "do Ceará"), na ordem de ds_uf_siglas. -->
+    <string-array name="ds_uf_com_preposicao">
+        <item>do Acre</item><item>de Alagoas</item><item>do Amapá</item><item>do Amazonas</item><item>da Bahia</item>
+        <item>do Ceará</item><item>do Distrito Federal</item><item>do Espírito Santo</item><item>de Goiás</item>
+        <item>do Maranhão</item><item>de Mato Grosso</item><item>de Mato Grosso do Sul</item><item>de Minas Gerais</item>
+        <item>do Pará</item><item>da Paraíba</item><item>do Paraná</item><item>de Pernambuco</item><item>do Piauí</item>
+        <item>do Rio de Janeiro</item><item>do Rio Grande do Norte</item><item>do Rio Grande do Sul</item>
+        <item>de Rondônia</item><item>de Roraima</item><item>de Santa Catarina</item><item>de São Paulo</item>
+        <item>de Sergipe</item><item>do Tocantins</item>
+    </string-array>
 
     <!-- Seção Dinheiro: componentes -->
     <!-- NoteCard: "Como ler. Cota não é salário. …" -->

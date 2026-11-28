@@ -24,6 +24,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -67,6 +69,8 @@ private val SegmentLabelStyle = TabLabelStyle.copy(fontWeight = FontWeight.Bold)
  * Segmentado "Resumo | Em números": itens de mesma largura, mínimo 48 dp.
  * Selecionado não depende só de cor (a11y §14, WCAG 1.4.11): além do fundo, borda de 1 dp em
  * accent, que tem mais de 3:1 contra o trilho nos dois temas (claro ≈ 6,7:1; escuro ≈ 5,1:1).
+ * [groupLabel]: nome do grupo ("Casa do Congresso"); no TalkBack vira uma parada própria antes das abas (como o
+ * "Escolha um mês" da seção Dinheiro), porque o Compose não tem nome de grupo sem nó.
  */
 @Composable
 fun SegmentedTabs(
@@ -74,6 +78,7 @@ fun SegmentedTabs(
     selectedIndex: Int,
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier,
+    groupLabel: String? = null,
 ) {
     val colors = Monitor.colors
     Row(
@@ -82,6 +87,7 @@ fun SegmentedTabs(
             .clip(RoundedCornerShape(MonitorRadius.md))
             .background(colors.segmentTrack)
             .padding(MonitorSpacing.xs)
+            .then(if (groupLabel != null) Modifier.semantics { contentDescription = groupLabel } else Modifier)
             .selectableGroup(),
         horizontalArrangement = Arrangement.spacedBy(MonitorSpacing.xs),
     ) {

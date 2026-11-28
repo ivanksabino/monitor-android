@@ -42,6 +42,13 @@ object MonitorIcons {
     val LinkExterno: ImageVector by lazy { stroke("link_externo", "M7 17L17 7", "M8 7h9v9") }
 
     /** Marca de selecionado (lista de meses em fonte grande: a seleção não fica só na cor). */
+    /** Alfinete de "Seu estado" (Explorar). */
+    val Alfinete: ImageVector by lazy {
+        stroke("alfinete", "M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z", "M9.5 9.5a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0")
+    }
+
+    /** "x" de limpar/fechar. */
+    val Fechar: ImageVector by lazy { stroke("fechar", "M6 6l12 12", "M18 6L6 18") }
     val Check: ImageVector by lazy { stroke("check", "M5 12.5l4.5 4.5L19 7.5") }
     val Voce: ImageVector by lazy { stroke("voce", "M8 8a4 4 0 1 0 8 0a4 4 0 1 0-8 0", "M4 21a8 8 0 0 1 16 0") }
 

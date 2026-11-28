@@ -198,6 +198,29 @@ class ComponentA11yTest {
     }
 
     @Test
+    fun `SegmentedTabs com nome de grupo e ListFooter com testTags da tela`() {
+        var estado by mutableStateOf(ListFooterState.Erro)
+        setContent {
+            androidx.compose.foundation.layout.Column {
+                SegmentedTabs(
+                    options = listOf(TabOption("Câmara", "casa_camara"), TabOption("Senado", "casa_senado")),
+                    selectedIndex = 0,
+                    onSelect = {},
+                    groupLabel = "Casa do Congresso",
+                )
+                ListFooter(estado, onRetry = {}, retryTag = "tela_erro_tentar", endTag = "tela_fim")
+            }
+        }
+        rule.onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.SelectableGroup))
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.ContentDescription, listOf("Casa do Congresso")))
+        rule.onNodeWithTag("casa_camara").assert(hasRole(Role.Tab)).assertIsSelected()
+        rule.onNodeWithTag("tela_erro_tentar").assert(hasRole(Role.Button))
+        rule.onNodeWithTag(ListFooterTags.TENTAR).assertDoesNotExist()
+        estado = ListFooterState.Fim
+        rule.onNodeWithTag("tela_fim").assertExists()
+    }
+
+    @Test
     fun `SkeletonView e um elemento com label ou sai da arvore`() {
         var label by mutableStateOf<String?>("Carregando perfil")
         setContent { SkeletonView(label) { SkeletonBlock() } }

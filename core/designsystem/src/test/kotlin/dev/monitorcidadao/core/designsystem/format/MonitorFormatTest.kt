@@ -38,6 +38,18 @@ class MonitorFormatTest {
     }
 
     @Test
+    fun `UF com a preposicao certa, alinhada com as siglas`() {
+        assertEquals("da Paraíba", format.ufComPreposicao("PB"))
+        assertEquals("de Pernambuco", format.ufComPreposicao("PE"))
+        assertEquals("do Ceará", format.ufComPreposicao("CE"))
+        assertEquals("do Rio Grande do Norte", format.ufComPreposicao("RN"))
+        assertEquals("XX", format.ufComPreposicao("XX"))
+        // As duas listas andam juntas: o nome por extenso termina cada item com preposição.
+        listOf("AC", "AL", "AP", "AM", "BA", "CE", "DF", "ES", "GO", "MA", "MT", "MS", "MG", "PA", "PB", "PR", "PE", "PI", "RJ", "RN", "RS", "RO", "RR", "SC", "SP", "SE", "TO")
+            .forEach { assertEquals(it, true, format.ufComPreposicao(it).endsWith(" " + format.uf(it))) }
+    }
+
+    @Test
     fun `moeda por extenso abreviado para o leitor`() {
         assertEquals("112 mil reais", format.moedaPorExtenso(11_234_018))
         assertEquals("8,4 milhões de reais", format.moedaPorExtenso(840_000_000))
