@@ -1,13 +1,17 @@
 package dev.monitorcidadao.domain.repository
 
 import dev.monitorcidadao.domain.AppException
+import dev.monitorcidadao.domain.Bancada
+import dev.monitorcidadao.domain.Casa
 import dev.monitorcidadao.domain.DinheiroDaPessoa
 import dev.monitorcidadao.domain.Paginator
 import dev.monitorcidadao.domain.Pessoa
 import dev.monitorcidadao.domain.PessoaId
+import dev.monitorcidadao.domain.PessoaListada
 import dev.monitorcidadao.domain.PessoaResumo
 import dev.monitorcidadao.domain.Post
 import dev.monitorcidadao.domain.PostId
+import dev.monitorcidadao.domain.UF
 import kotlinx.coroutines.flow.Flow
 
 // Interfaces que o Domain exige; as implementações concretas ficam no Data.
@@ -123,4 +127,39 @@ interface SeguindoRepository {
      * @throws AppException
      */
     suspend fun importarSeNecessario()
+}
+
+/**
+ * Bancada federal de uma UF (`GET /v1/bancada`): a primeira página fica no aparelho (tabela `bancada`) e é servida
+ * antes da rede (stale-while-revalidate), com os mesmos nomes de método do [PessoaRepository] (D-12).
+ */
+interface BancadaRepository {
+    /** Primeira página salva no aparelho (`null` = nunca carregada). */
+    suspend fun bancadaSalva(uf: UF, casa: Casa): Bancada?
+
+    /**
+     * Busca a primeira página na rede, grava no cache e devolve a versão nova.
+     * @throws AppException
+     */
+    suspend fun revalidarBancada(uf: UF, casa: Casa, politica: PoliticaRede = PoliticaRede.Padrao): Bancada
+
+    /** Lista completa (tela "Bancada"), paginada por cursor como os posts. Um por tela. */
+    fun bancadaCompleta(uf: UF, casa: Casa): Paginator<PessoaListada>
+}
+
+/**
+ * Busca por nome, partido ou UF (`GET /v1/busca`), sem cache e sem paginação no MVP (até 20 itens).
+ * O termo é dado sensível (opinião política): nunca vai para analytics nem para log.
+ */
+interface BuscaRepository {
+    /** @throws AppException */
+    suspend fun buscar(termo: String): List<PessoaListada>
+}
+
+/** Estado escolhido no Explorar ("Seu estado"), guardado só no aparelho (`explorar_uf`). */
+interface UfPreferidaRepository {
+    /** `null` = a pessoa ainda não escolheu (a tela usa [UF.PADRAO]). */
+    suspend fun ufPreferida(): UF?
+
+    suspend fun salvarUfPreferida(uf: UF)
 }

@@ -1,5 +1,6 @@
 package dev.monitorcidadao.domain
 
+import kotlinx.serialization.Serializable
 import java.time.OffsetDateTime
 
 // Seção "Dinheiro" do Perfil (`GET /v1/pessoas/{id}/dinheiro`, contrato `telas/02-dinheiro.md`).
@@ -9,7 +10,11 @@ import java.time.OffsetDateTime
 // Por isso a entidade é `DinheiroDaPessoa` e o bloco do TSE é `PatrimonioDeclarado`, os mesmos nomes do iOS;
 // o resto tem os nomes do contrato.
 
-/** Casa legislativa (muda textos: "na Câmara"/"no Senado", "deputados"/"senadores"). */
+/**
+ * Casa legislativa (muda textos: "na Câmara"/"no Senado", "deputados"/"senadores"). Serializável porque a rota
+ * `Route.Bancada(uf, casa)` do Explorar a carrega (03-explorar.md § Navegação).
+ */
+@Serializable
 enum class Casa(val valorApi: String) {
     Camara("camara"),
     Senado("senado"),
