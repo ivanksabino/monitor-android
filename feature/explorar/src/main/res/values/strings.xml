@@ -1,6 +1,128 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Feature Explorar. Locale base do app: pt-BR. -->
+<!-- Feature Explorar (tela 03). Locale base do app: pt-BR. Textos do contrato contracts/telas/03-explorar.md. -->
 <resources>
     <string name="explorar_titulo">Explorar</string>
-    <string name="explorar_em_construcao">Em construção</string>
+
+    <!-- Cabeçalho -->
+    <string name="explorar_busca_rotulo">Buscar</string>
+    <string name="explorar_busca_placeholder">Deputado, senador, partido ou estado</string>
+    <string name="explorar_busca_limpar">Limpar busca</string>
+    <!-- "Seu estado: Paraíba" -->
+    <string name="explorar_seu_estado">Seu estado: %1$s</string>
+    <string name="explorar_mudar_estado">Mudar estado</string>
+
+    <!-- Sua bancada em Brasília -->
+    <string name="explorar_bancada_titulo">Sua bancada em Brasília</string>
+    <string name="explorar_casa_grupo">Casa do Congresso</string>
+    <string name="explorar_casa_camara">Câmara</string>
+    <string name="explorar_casa_senado">Senado</string>
+    <string name="explorar_grupo_deputados">Deputados federais</string>
+    <string name="explorar_grupo_senadores">Senadores</string>
+    <!-- "12 da Paraíba": %1$d = total, %2$s = UF com preposição -->
+    <string name="explorar_grupo_total">%1$d %2$s</string>
+    <!-- Cabeçalho h3 falado: "Deputados federais, 12 da Paraíba" -->
+    <string name="explorar_grupo_falado">%1$s, %2$s</string>
+    <!-- "Ver os 12 deputados da Paraíba" -->
+    <plurals name="explorar_ver_todos_deputados">
+        <item quantity="one">Ver o %1$d deputado %2$s</item>
+        <item quantity="other">Ver os %1$d deputados %2$s</item>
+    </plurals>
+    <plurals name="explorar_ver_todos_senadores">
+        <item quantity="one">Ver o %1$d senador %2$s</item>
+        <item quantity="other">Ver os %1$d senadores %2$s</item>
+    </plurals>
+    <string name="explorar_bancada_vazia">Nenhum parlamentar encontrado para este estado.</string>
+    <string name="explorar_bancada_carregando">Carregando a bancada</string>
+    <string name="explorar_bancada_erro">Não foi possível carregar a bancada.</string>
+    <string name="explorar_tentar_de_novo">Tentar de novo</string>
+    <string name="explorar_dados_salvos">Mostrando dados salvos</string>
+    <!-- Anúncio ao trocar de UF: "Mostrando a bancada de Pernambuco" -->
+    <string name="explorar_mostrando_bancada">Mostrando a bancada %1$s</string>
+
+    <!-- Linha de pessoa -->
+    <!-- Visual: "Deputada federal · PEX" -->
+    <string name="explorar_pessoa_subtitulo">%1$s · %2$s</string>
+    <!-- Falado: "Ana Ribeiro, Deputada federal, PEX" -->
+    <string name="explorar_pessoa_falada">%1$s, %2$s, %3$s</string>
+    <!-- Falado com presença: "<pessoa>, 92% de presença" -->
+    <string name="explorar_pessoa_presenca_falada">%1$s, %2$s de presença</string>
+    <string name="explorar_presenca_rotulo">presença</string>
+
+    <!-- Card do Entenda -->
+    <string name="explorar_entenda_titulo">E o vereador? E o deputado estadual?</string>
+    <string name="explorar_entenda_texto">O Monitor acompanha só o Congresso. Para entender o que cada um faz e como cobrar, veja o Entenda.</string>
+    <string name="explorar_entenda_falado">%1$s %2$s</string>
+
+    <!-- Por tema -->
+    <string name="explorar_temas_titulo">Por tema</string>
+    <string name="explorar_tema_saude">Saúde</string>
+    <string name="explorar_tema_educacao">Educação</string>
+    <string name="explorar_tema_transporte">Transporte</string>
+    <string name="explorar_tema_seguranca">Segurança</string>
+    <string name="explorar_tema_meio_ambiente">Meio ambiente</string>
+    <string name="explorar_tema_impostos">Impostos</string>
+    <plurals name="explorar_tema_projetos">
+        <item quantity="one">%1$d projeto andando</item>
+        <item quantity="other">%1$d projetos andando</item>
+    </plurals>
+    <!-- "Saúde, 38 projetos andando" -->
+    <string name="explorar_tema_falado">%1$s, %2$s</string>
+
+    <!-- Listas para fiscalizar -->
+    <string name="explorar_listas_titulo">Listas para fiscalizar</string>
+    <string name="explorar_lista_faltas">Quem mais faltou em outubro</string>
+    <string name="explorar_lista_gastos">Maiores gastos da cota em 2027</string>
+    <string name="explorar_lista_projetos">Projetos que andaram nesta semana</string>
+    <string name="explorar_lista_emendas">Para onde foram as emendas da bancada</string>
+    <!-- Partes da linha de fonte; %1$s = UF com preposição ("da Paraíba") -->
+    <string name="explorar_fonte_deputados_da_uf">Deputados %1$s</string>
+    <string name="explorar_fonte_por_municipio_da_uf">Por município %1$s</string>
+    <string name="explorar_fonte_camara">Câmara</string>
+    <string name="explorar_fonte_camara_e_senado">Câmara e Senado</string>
+    <string name="explorar_fonte_portal_transparencia">Portal da Transparência</string>
+    <string name="explorar_fonte_atualizado_hoje">atualizado hoje</string>
+    <string name="explorar_fonte_atualizado_ontem">atualizado ontem</string>
+    <string name="explorar_fonte_atualizado_2h">atualizado há 2 h</string>
+    <string name="explorar_fonte_atualizado_segunda">atualizado na segunda</string>
+    <string name="explorar_fonte_separador_visual">" · "</string>
+    <string name="explorar_fonte_separador_falado">", "</string>
+    <!-- "Quem mais faltou em outubro. Deputados da Paraíba, Câmara, atualizado hoje" -->
+    <string name="explorar_lista_falada">%1$s. %2$s</string>
+    <string name="explorar_listas_nota">As listas mostram o dado como saiu da fonte, sem nota nem selo de bom ou ruim. Cada número abre a origem.</string>
+
+    <!-- Busca -->
+    <string name="explorar_buscando">Buscando</string>
+    <plurals name="explorar_busca_resultados">
+        <item quantity="one">%1$d resultado</item>
+        <item quantity="other">%1$d resultados</item>
+    </plurals>
+    <string name="explorar_busca_nenhum">Nenhum resultado</string>
+    <string name="explorar_busca_vazio">Ninguém encontrado para “%1$s”. A busca é por nome, partido ou estado.</string>
+    <string name="explorar_busca_erro">Não foi possível buscar.</string>
+
+    <!-- Sheet "Seu estado" -->
+    <string name="uf_sheet_titulo">Seu estado</string>
+    <string name="uf_sheet_fechar">Fechar</string>
+
+    <!-- Tela Bancada (Ver todos) -->
+    <!-- "Deputados federais da Paraíba" -->
+    <string name="bancada_titulo_deputados">Deputados federais %1$s</string>
+    <string name="bancada_titulo_senadores">Senadores %1$s</string>
+    <plurals name="bancada_fim_deputados">
+        <item quantity="one">Você viu o %1$d deputado %2$s</item>
+        <item quantity="other">Você viu os %1$d deputados %2$s</item>
+    </plurals>
+    <plurals name="bancada_fim_senadores">
+        <item quantity="one">Você viu o %1$d senador %2$s</item>
+        <item quantity="other">Você viu os %1$d senadores %2$s</item>
+    </plurals>
+    <string name="bancada_carregando">Carregando a bancada</string>
+    <string name="bancada_carregando_mais">Carregando mais parlamentares</string>
+    <string name="bancada_erro">Não foi possível carregar a bancada.</string>
+    <string name="bancada_erro_pagina">Não foi possível carregar mais parlamentares.</string>
+
+    <!-- Tela Em breve -->
+    <string name="em_breve_texto">Esta lista chega na próxima versão. Enquanto isso, a bancada do seu estado está no Explorar.</string>
+
+    <string name="explorar_voltar">Voltar</string>
 </resources>
