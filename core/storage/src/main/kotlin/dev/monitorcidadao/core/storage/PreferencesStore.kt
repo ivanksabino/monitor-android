@@ -75,4 +75,7 @@ enum class TemaPreferido { Sistema, Claro, Escuro }
 object AppPreferences {
     val tema = PreferenceKey.enum("tema", TemaPreferido.Sistema)
     val ultimaAba = PreferenceKey.string("ultima_aba", "inicio")
+
+    /** "Seu estado" do Explorar: sigla da UF (`PB`); vazio = ainda não escolhido (03-explorar.md). */
+    val explorarUf = PreferenceKey.string("explorar_uf", "")
 }
