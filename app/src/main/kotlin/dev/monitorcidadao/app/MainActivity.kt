@@ -56,7 +56,7 @@ class MainActivity : ComponentActivity() {
         val container = (application as MonitorApplication).container
         // Antes de montar as telas: as flags são lidas quando cada ViewModel nasce.
         aplicarExtrasDeDebug(container, intent)
-        val factory = AppFactory(container)
+        val factory = AppFactory(container, shell.navigation)
         // Deep link de abertura (monitorcidadao://perfil/{id}); na recriação a pilha já está no ShellViewModel.
         if (savedInstanceState == null) shell.navigation.open(intent?.dataString)
         setContent {

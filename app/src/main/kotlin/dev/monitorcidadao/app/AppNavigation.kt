@@ -7,6 +7,7 @@ import androidx.compose.runtime.setValue
 import dev.monitorcidadao.core.routing.DeepLink
 import dev.monitorcidadao.core.routing.DeepLinkParser
 import dev.monitorcidadao.core.routing.Router
+import dev.monitorcidadao.core.routing.SeletorDeAba
 import dev.monitorcidadao.core.routing.Tab
 
 /**
@@ -14,7 +15,7 @@ import dev.monitorcidadao.core.routing.Tab
  * Vive num ViewModel da Activity, então sobrevive à rotação.
  */
 @Stable
-class AppNavigation(inicial: Tab = Tab.Inicio) {
+class AppNavigation(inicial: Tab = Tab.Inicio) : SeletorDeAba {
     private val routers: Map<Tab, Router> = Tab.entries.associateWith { Router(it.root) }
 
     var selecionada: Tab by mutableStateOf(inicial)
@@ -24,8 +25,11 @@ class AppNavigation(inicial: Tab = Tab.Inicio) {
 
     fun router(tab: Tab): Router = routers.getValue(tab)
 
-    /** Tocar na aba já selecionada volta à raiz dela (padrão das barras de abas). */
-    fun select(tab: Tab) {
+    /**
+     * Tocar na aba já selecionada volta à raiz dela (padrão das barras de abas). Também é o [SeletorDeAba] das telas
+     * (card do Entenda no Explorar): troca de aba sem empilhar nada na pilha da aba de origem.
+     */
+    override fun select(tab: Tab) {
         if (tab == selecionada) atual.popToRoot() else selecionada = tab
     }
 

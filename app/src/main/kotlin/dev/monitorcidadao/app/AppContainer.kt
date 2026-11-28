@@ -12,14 +12,19 @@ import dev.monitorcidadao.core.network.HTTPClient
 import dev.monitorcidadao.core.storage.PreferencesStore
 import dev.monitorcidadao.core.storage.SecretStore
 import dev.monitorcidadao.core.storage.StorageFactory
+import dev.monitorcidadao.data.repository.DefaultBancadaRepository
+import dev.monitorcidadao.data.repository.DefaultBuscaRepository
 import dev.monitorcidadao.data.repository.DefaultDinheiroRepository
 import dev.monitorcidadao.data.repository.DefaultPessoaRepository
 import dev.monitorcidadao.data.repository.DefaultPostsRepository
 import dev.monitorcidadao.data.repository.DefaultSeguindoRepository
+import dev.monitorcidadao.domain.repository.BancadaRepository
+import dev.monitorcidadao.domain.repository.BuscaRepository
 import dev.monitorcidadao.domain.repository.DinheiroRepository
 import dev.monitorcidadao.domain.repository.PessoaRepository
 import dev.monitorcidadao.domain.repository.PostsRepository
 import dev.monitorcidadao.domain.repository.SeguindoRepository
+import dev.monitorcidadao.domain.repository.UfPreferidaRepository
 import dev.monitorcidadao.domain.usecase.ObterPerfil
 import dev.monitorcidadao.domain.usecase.SeguirPessoa
 
@@ -53,6 +58,9 @@ class AppContainer(context: Context) : AppDependencies {
     val pessoaRepository: PessoaRepository by lazy { DefaultPessoaRepository(httpClient, database.pessoaDao()) }
     override val postsRepository: PostsRepository by lazy { DefaultPostsRepository(httpClient, database.feedDao()) }
     override val dinheiroRepository: DinheiroRepository by lazy { DefaultDinheiroRepository(httpClient, database.dinheiroDao()) }
+    override val bancadaRepository: BancadaRepository by lazy { DefaultBancadaRepository(httpClient, database.bancadaDao()) }
+    override val buscaRepository: BuscaRepository by lazy { DefaultBuscaRepository(httpClient) }
+    override val ufPreferidaRepository: UfPreferidaRepository by lazy { UfPreferidaNasPreferencias(preferences) }
     override val seguindoRepository: SeguindoRepository by lazy {
         DefaultSeguindoRepository(httpClient, database.seguidoDao(), database.filaEnvioDao())
     }

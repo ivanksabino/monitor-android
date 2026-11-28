@@ -28,15 +28,22 @@ import dev.monitorcidadao.core.designsystem.component.SectionHeader
 import dev.monitorcidadao.core.routing.PerfilSecao
 import dev.monitorcidadao.core.routing.Route
 import dev.monitorcidadao.core.routing.Router
+import dev.monitorcidadao.core.routing.SeletorDeAba
 import dev.monitorcidadao.core.routing.Sheet
+import dev.monitorcidadao.domain.Casa
 import dev.monitorcidadao.domain.PessoaId
 import dev.monitorcidadao.domain.PostId
+import dev.monitorcidadao.domain.UF
 import dev.monitorcidadao.feature.ajustes.VoceFactory
 import dev.monitorcidadao.feature.ajustes.VoceScreen
 import dev.monitorcidadao.feature.entenda.EntendaFactory
 import dev.monitorcidadao.feature.entenda.EntendaScreen
 import dev.monitorcidadao.feature.explorar.ExplorarFactory
-import dev.monitorcidadao.feature.explorar.ExplorarScreen
+import dev.monitorcidadao.feature.explorar.ExplorarRoute
+import dev.monitorcidadao.feature.explorar.ExplorarViewModel
+import dev.monitorcidadao.feature.explorar.bancada.BancadaRoute
+import dev.monitorcidadao.feature.explorar.bancada.BancadaViewModel
+import dev.monitorcidadao.feature.explorar.embreve.EmBreveScreen
 import dev.monitorcidadao.feature.feed.FeedFactory
 import dev.monitorcidadao.feature.feed.FeedRoute
 import dev.monitorcidadao.feature.feed.FeedViewModel
@@ -63,8 +70,9 @@ object AppTags {
  * Implementa as factories de todas as features (arquitetura §4): é o único lugar, junto com o
  * [AppContainer], que conhece implementações concretas, e o único `when` de [Route] → tela.
  * Cada ViewModel nasce no `ViewModelStore` da entrada da pilha (decorator do Navigation 3).
+ * [abas] troca de aba a partir de uma tela (card do Entenda no Explorar); no app é a [AppNavigation].
  */
-class AppFactory(private val deps: AppDependencies) :
+class AppFactory(private val deps: AppDependencies, private val abas: SeletorDeAba) :
     FeedFactory, PerfilFactory, ExplorarFactory, EntendaFactory, ParticipeFactory, VoceFactory {
 
     @Composable
@@ -78,14 +86,20 @@ class AppFactory(private val deps: AppDependencies) :
             Route.Voce -> makeVoce(router)
             is Route.Perfil -> makePerfil(route.id, router, route.secao)
             is Route.Post -> makePost(route.id, router)
+            // UF validada no deep link; uma rota montada à mão com sigla inválida cai no "em construção".
+            is Route.Bancada -> UF.from(route.uf)?.let { makeBancada(it, route.casa, router) } ?: EmConstrucao()
+            is Route.EmBreve -> makeEmBreve(route.titulo, router)
             // Destinos que ainda não têm feature.
-            is Route.Tema, Route.Veiculos, is Route.Bancada, is Route.EmBreve -> PlaceholderScreen(
-                title = stringResource(R.string.rota_em_construcao_titulo),
-                message = stringResource(R.string.rota_em_construcao),
-                titleTag = AppTags.ROTA_EM_CONSTRUCAO,
-            )
+            is Route.Tema, Route.Veiculos -> EmConstrucao()
         }
     }
+
+    @Composable
+    private fun EmConstrucao() = PlaceholderScreen(
+        title = stringResource(R.string.rota_em_construcao_titulo),
+        message = stringResource(R.string.rota_em_construcao),
+        titleTag = AppTags.ROTA_EM_CONSTRUCAO,
+    )
 
     /**
      * Uma `TelaVista` por entrada da pilha: a guarda fica no estado salvo da entrada (decorator do
@@ -137,7 +151,30 @@ class AppFactory(private val deps: AppDependencies) :
     }
 
     @Composable
-    override fun makeExplorar(router: Router) = ExplorarScreen()
+    override fun makeExplorar(router: Router) {
+        val viewModel = viewModel(key = "explorar") {
+            ExplorarViewModel(
+                bancadas = deps.bancadaRepository,
+                busca = deps.buscaRepository,
+                ufPreferida = deps.ufPreferidaRepository,
+                router = router,
+                abas = abas,
+                analytics = deps.analytics,
+            )
+        }
+        ExplorarRoute(viewModel)
+    }
+
+    @Composable
+    override fun makeBancada(uf: UF, casa: Casa, router: Router) {
+        val viewModel = viewModel(key = "bancada:${uf.sigla}:${casa.valorApi}") {
+            BancadaViewModel(uf, casa, deps.bancadaRepository.bancadaCompleta(uf, casa), router, deps.analytics)
+        }
+        BancadaRoute(viewModel)
+    }
+
+    @Composable
+    override fun makeEmBreve(titulo: String, router: Router) = EmBreveScreen(titulo, onVoltar = router::pop)
 
     @Composable
     override fun makeEntenda(router: Router) = EntendaScreen()
@@ -203,6 +240,7 @@ class AppFactory(private val deps: AppDependencies) :
         Route.Voce -> Tela.Voce
         is Route.Perfil -> Tela.Perfil
         is Route.Post -> Tela.Post
-        is Route.Tema, Route.Veiculos, is Route.Bancada, is Route.EmBreve -> null
+        is Route.Bancada -> Tela.Bancada
+        is Route.Tema, Route.Veiculos, is Route.EmBreve -> null
     }
 }
