@@ -140,3 +140,15 @@ data class BancadaEntity(
     @ColumnInfo(name = "atualizado_em") val atualizadoEm: String?,
     @ColumnInfo(name = "salvo_em") val salvoEm: Long,
 )
+
+/**
+ * Conteúdo editorial (04-entenda.md, aba Entenda): uma linha por rota da API ([rota] = `/v1/entenda`,
+ * `/v1/entenda/leituras/{id}`), o documento no formato do contrato em [json]. [salvoEm] (epoch millis) dá a validade
+ * de 7 dias, regra do repositório.
+ */
+@Entity(tableName = "conteudo")
+data class ConteudoEntity(
+    @PrimaryKey val rota: String,
+    val json: String,
+    @ColumnInfo(name = "salvo_em") val salvoEm: Long,
+)

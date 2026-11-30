@@ -7,6 +7,7 @@ import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Upsert
 import dev.monitorcidadao.core.database.entity.BancadaEntity
+import dev.monitorcidadao.core.database.entity.ConteudoEntity
 import dev.monitorcidadao.core.database.entity.ControleEntity
 import dev.monitorcidadao.core.database.entity.DinheiroEntity
 import dev.monitorcidadao.core.database.entity.FeedPaginaEntity
@@ -43,6 +44,20 @@ interface BancadaDao {
 
     @Upsert
     suspend fun salvar(bancada: BancadaEntity)
+}
+
+/** Conteúdo editorial do Entenda, por rota (tabela `conteudo`). */
+@Dao
+interface ConteudoDao {
+    @Query("SELECT * FROM conteudo WHERE rota = :rota")
+    suspend fun ler(rota: String): ConteudoEntity?
+
+    @Upsert
+    suspend fun salvar(conteudo: ConteudoEntity)
+
+    /** Tira do aparelho o que foi salvo antes de [limite] (epoch millis): conteúdo vencido não serve mais. */
+    @Query("DELETE FROM conteudo WHERE salvo_em < :limite")
+    suspend fun apagarAntigos(limite: Long)
 }
 
 /** Um feed salvo, já remontado na ordem das páginas. */

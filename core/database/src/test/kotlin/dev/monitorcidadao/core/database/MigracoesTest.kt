@@ -5,6 +5,7 @@ import android.database.sqlite.SQLiteDatabase
 import androidx.room.Room
 import app.cash.turbine.test
 import dev.monitorcidadao.core.database.entity.BancadaEntity
+import dev.monitorcidadao.core.database.entity.ConteudoEntity
 import dev.monitorcidadao.core.database.entity.DinheiroEntity
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -171,5 +172,57 @@ class MigracoesTest {
         assertEquals(BancadaEntity("PB", "camara", 11, "[2]", null, null, 2L), db.bancadaDao().ler("PB", "camara"))
         assertEquals(3, db.bancadaDao().ler("PB", "senado")?.total)
         assertNull(db.bancadaDao().ler("PE", "camara"))
+    }
+
+    @Test
+    fun `3 para 4 cria a tabela conteudo e mantem seguidos e bancada`() = runTest {
+        criarNaVersao(3) {
+            insert(
+                "seguido",
+                null,
+                ContentValues().apply {
+                    put("pessoa_id", "cam-1001")
+                    put("nome", "Ana Ribeiro")
+                    put("cargo", "deputada_federal")
+                    put("partido", "PEX")
+                    put("uf", "PB")
+                    put("iniciais", "AR")
+                    put("seguindo", 1)
+                    put("atualizado_em", 1L)
+                },
+            )
+            insert(
+                "bancada",
+                null,
+                ContentValues().apply {
+                    put("uf", "PB")
+                    put("casa", "camara")
+                    put("total", 12)
+                    put("json", "[]")
+                    put("salvo_em", 1L)
+                },
+            )
+        }
+
+        val db = abrirAtual()
+
+        assertEquals("Ana Ribeiro", db.seguidoDao().seguido("cam-1001")?.nome)
+        assertEquals(12, db.bancadaDao().ler("PB", "camara")?.total)
+        assertNull(db.conteudoDao().ler("/v1/entenda"))
+        db.conteudoDao().salvar(ConteudoEntity("/v1/entenda", "{}", 5L))
+        assertEquals("{}", db.conteudoDao().ler("/v1/entenda")?.json)
+    }
+
+    @Test
+    fun `conteudo por rota substitui a mesma rota e apaga so o vencido`() = runTest {
+        val db = MonitorDatabase.inMemory(context).also { room = it }
+        db.conteudoDao().salvar(ConteudoEntity("/v1/entenda", "{\"v\":1}", 10L))
+        db.conteudoDao().salvar(ConteudoEntity("/v1/entenda", "{\"v\":2}", 20L))
+        db.conteudoDao().salvar(ConteudoEntity("/v1/entenda/leituras/quem-resolve", "{}", 5L))
+
+        assertEquals(ConteudoEntity("/v1/entenda", "{\"v\":2}", 20L), db.conteudoDao().ler("/v1/entenda"))
+        db.conteudoDao().apagarAntigos(limite = 10L)
+        assertNull(db.conteudoDao().ler("/v1/entenda/leituras/quem-resolve"))
+        assertEquals(20L, db.conteudoDao().ler("/v1/entenda")?.salvoEm)
     }
 }
