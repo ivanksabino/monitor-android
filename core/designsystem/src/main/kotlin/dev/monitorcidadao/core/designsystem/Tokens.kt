@@ -37,6 +37,15 @@ data class MonitorColors(
     val avatarBorder: Color = Color(0xFFFFFFFF),
     val overlayButtonBg: Color = Color(0xFFFFFFFF).copy(alpha = 0.94f),
     val overlayButtonInk: Color = Color(0xFF15171A),
+    /**
+     * Card escuro "Mito ou verdade?" do Entenda (`bg/inverse` no 04-entenda.md, FORA do tokens.json; pedido de
+     * inclusão pendente). Valores da prancha, iguais nos dois temas; contraste medido em teste (≥ 4,5:1): pergunta
+     * #FFFFFF, resposta #E4E5E7 e overline #C9CCD1 sobre #15171A.
+     */
+    val inverseBg: Color = Color(0xFF15171A),
+    val inverseInk: Color = Color(0xFFFFFFFF),
+    val inverseBody: Color = Color(0xFFE4E5E7),
+    val inverseMuted: Color = Color(0xFFC9CCD1),
 ) {
     companion object {
         val Light = MonitorColors(
