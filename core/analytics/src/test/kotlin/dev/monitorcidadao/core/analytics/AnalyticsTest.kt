@@ -86,4 +86,19 @@ class AnalyticsTest {
             eventos.map { it.name to it.params },
         )
     }
+
+    /** 04-entenda.md § Analytics. */
+    @Test
+    fun `eventos do Entenda com os parametros do contrato`() {
+        assertEquals("entenda", Tela.Entenda.key)
+        assertEquals(
+            listOf(
+                "entenda_esfera" to mapOf("esfera" to "estadual"),
+                "entenda_leitura" to mapOf("id" to "quem-resolve"),
+                "entenda_foi_explorar" to emptyMap(),
+            ),
+            listOf(AnalyticsEvent.EntendaEsfera("estadual"), AnalyticsEvent.EntendaLeitura("quem-resolve"), AnalyticsEvent.EntendaFoiExplorar)
+                .map { it.name to it.params },
+        )
+    }
 }

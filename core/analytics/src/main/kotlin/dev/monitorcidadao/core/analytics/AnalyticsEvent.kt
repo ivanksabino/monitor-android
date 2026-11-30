@@ -135,4 +135,23 @@ sealed interface AnalyticsEvent {
         override val name = "explorar_abriu_perfil"
         override val params = mapOf("origem" to origem.chave)
     }
+
+    // --- Entenda (04-entenda.md § Analytics) ---
+
+    /** Trocou o segmentado Federal | Estadual | Municipal (só toque do usuário). [esfera] = `federal` | `estadual` | `municipal`. */
+    data class EntendaEsfera(val esfera: String) : AnalyticsEvent {
+        override val name = "entenda_esfera"
+        override val params = mapOf("esfera" to esfera)
+    }
+
+    /** Abriu uma página de leitura do "Para saber mais". [id] = id da leitura (conteúdo editorial, não é dado pessoal). */
+    data class EntendaLeitura(val id: String) : AnalyticsEvent {
+        override val name = "entenda_leitura"
+        override val params = mapOf("id" to id)
+    }
+
+    /** Tocou o link de um card que leva à aba Explorar ("Ver a bancada do seu estado"). */
+    data object EntendaFoiExplorar : AnalyticsEvent {
+        override val name = "entenda_foi_explorar"
+    }
 }
