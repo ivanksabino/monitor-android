@@ -46,6 +46,7 @@ object FixtureRouter {
     )
     private val casas = setOf("camara", "senado")
     private val termoSeguro = Regex("^[a-z0-9_-]+$")
+    private val leitura = Regex("^/v1/entenda/leituras/([A-Za-z0-9_-]+)$")
 
     /** Arquivo da busca sem resultado (api.md § Explorar). */
     const val BUSCA_VAZIA = "busca__vazio.json"
@@ -74,6 +75,9 @@ object FixtureRouter {
             (method == "POST" || method == "DELETE") && seguir.matches(path) -> FixtureResponse.NoContent
             method == "GET" && path == "/v1/bancada" -> bancada(url)
             method == "GET" && path == "/v1/busca" -> busca(url.queryParameter("q"))
+            // Entenda (api.md § Entenda): id fora de letras, dígitos, `-` e `_` não casa e cai no 404.
+            method == "GET" && path == "/v1/entenda" -> FixtureResponse.Json("entenda.json")
+            method == "GET" && leitura.matches(path) -> FixtureResponse.Json("leitura_${leitura.find(path)!!.groupValues[1]}.json")
             else -> FixtureResponse.NotFound
         }
     }
