@@ -15,12 +15,15 @@ import dev.monitorcidadao.core.storage.StorageFactory
 import dev.monitorcidadao.data.repository.DefaultBancadaRepository
 import dev.monitorcidadao.data.repository.DefaultBuscaRepository
 import dev.monitorcidadao.data.repository.DefaultDinheiroRepository
+import dev.monitorcidadao.data.repository.DefaultEntendaRepository
 import dev.monitorcidadao.data.repository.DefaultPessoaRepository
 import dev.monitorcidadao.data.repository.DefaultPostsRepository
 import dev.monitorcidadao.data.repository.DefaultSeguindoRepository
 import dev.monitorcidadao.domain.repository.BancadaRepository
 import dev.monitorcidadao.domain.repository.BuscaRepository
+import dev.monitorcidadao.domain.EsferaDaSessao
 import dev.monitorcidadao.domain.repository.DinheiroRepository
+import dev.monitorcidadao.domain.repository.EntendaRepository
 import dev.monitorcidadao.domain.repository.PessoaRepository
 import dev.monitorcidadao.domain.repository.PostsRepository
 import dev.monitorcidadao.domain.repository.SeguindoRepository
@@ -61,6 +64,10 @@ class AppContainer(context: Context) : AppDependencies {
     override val bancadaRepository: BancadaRepository by lazy { DefaultBancadaRepository(httpClient, database.bancadaDao()) }
     override val buscaRepository: BuscaRepository by lazy { DefaultBuscaRepository(httpClient) }
     override val preferenciaDeUf: PreferenciaDeUF by lazy { PreferenciaDeUfNasPreferencias(preferences) }
+    override val entendaRepository: EntendaRepository by lazy { DefaultEntendaRepository(httpClient, database.conteudoDao()) }
+
+    /** Só na memória: a esfera escolhida no Entenda dura a sessão e nunca vai para o disco (04-entenda.md). */
+    override val esferaDaSessao: EsferaDaSessao = EsferaDaSessao()
     override val seguindoRepository: SeguindoRepository by lazy {
         DefaultSeguindoRepository(httpClient, database.seguidoDao(), database.filaEnvioDao())
     }

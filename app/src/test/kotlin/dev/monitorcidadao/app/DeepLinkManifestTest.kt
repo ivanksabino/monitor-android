@@ -19,13 +19,16 @@ class DeepLinkManifestTest {
     }
 
     @Test
-    fun `links do Perfil, do Post e do Explorar abrem a MainActivity`() {
+    fun `links do Perfil, do Post, do Explorar e do Entenda abrem a MainActivity`() {
         listOf(
             "monitorcidadao://perfil/cam-1001",
             "monitorcidadao://perfil/cam-1001/dinheiro",
             "monitorcidadao://post/post-9001",
             "monitorcidadao://explorar",
             "monitorcidadao://explorar/bancada/PB/camara",
+            "monitorcidadao://entenda",
+            "monitorcidadao://entenda/estadual",
+            "monitorcidadao://entenda/leitura/quem-resolve",
         ).forEach { assertTrue(it, abreNoApp(it)) }
     }
 

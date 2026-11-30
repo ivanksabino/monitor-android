@@ -37,7 +37,10 @@ import dev.monitorcidadao.domain.UF
 import dev.monitorcidadao.feature.ajustes.VoceFactory
 import dev.monitorcidadao.feature.ajustes.VoceScreen
 import dev.monitorcidadao.feature.entenda.EntendaFactory
-import dev.monitorcidadao.feature.entenda.EntendaScreen
+import dev.monitorcidadao.feature.entenda.EntendaRoute
+import dev.monitorcidadao.feature.entenda.EntendaViewModel
+import dev.monitorcidadao.feature.entenda.leitura.LeituraRoute
+import dev.monitorcidadao.feature.entenda.leitura.LeituraViewModel
 import dev.monitorcidadao.feature.explorar.ExplorarFactory
 import dev.monitorcidadao.feature.explorar.ExplorarRoute
 import dev.monitorcidadao.feature.explorar.ExplorarViewModel
@@ -70,7 +73,8 @@ object AppTags {
  * Implementa as factories de todas as features (arquitetura §4): é o único lugar, junto com o
  * [AppContainer], que conhece implementações concretas, e o único `when` de [Route] → tela.
  * Cada ViewModel nasce no `ViewModelStore` da entrada da pilha (decorator do Navigation 3).
- * [abas] troca de aba a partir de uma tela (card do Entenda no Explorar); no app é a [AppNavigation].
+ * [abas] troca de aba a partir de uma tela (card do Entenda no Explorar, link do card do Legislativo no Entenda); no
+ * app é a [AppNavigation].
  */
 class AppFactory(private val deps: AppDependencies, private val abas: SeletorDeAba) :
     FeedFactory, PerfilFactory, ExplorarFactory, EntendaFactory, ParticipeFactory, VoceFactory {
@@ -90,7 +94,8 @@ class AppFactory(private val deps: AppDependencies, private val abas: SeletorDeA
             is Route.Bancada -> UF.from(route.uf)?.let { makeBancada(it, route.casa, router) } ?: EmConstrucao()
             is Route.EmBreve -> makeEmBreve(route.titulo, router)
             // Destinos que ainda não têm feature.
-            is Route.Tema, Route.Veiculos, is Route.Leitura -> EmConstrucao()
+            is Route.Leitura -> makeLeitura(route.id, router)
+            is Route.Tema, Route.Veiculos -> EmConstrucao()
         }
     }
 
@@ -177,7 +182,25 @@ class AppFactory(private val deps: AppDependencies, private val abas: SeletorDeA
     override fun makeEmBreve(titulo: String, router: Router) = EmBreveScreen(titulo, onVoltar = router::pop)
 
     @Composable
-    override fun makeEntenda(router: Router) = EntendaScreen()
+    override fun makeEntenda(router: Router) {
+        val viewModel = viewModel(key = "entenda") {
+            EntendaViewModel(
+                repositorio = deps.entendaRepository,
+                preferenciaDeUf = deps.preferenciaDeUf,
+                sessao = deps.esferaDaSessao,
+                router = router,
+                abas = abas,
+                analytics = deps.analytics,
+            )
+        }
+        EntendaRoute(viewModel)
+    }
+
+    @Composable
+    override fun makeLeitura(id: String, router: Router) {
+        val viewModel = viewModel(key = "leitura:$id") { LeituraViewModel(id, deps.entendaRepository, router) }
+        LeituraRoute(viewModel)
+    }
 
     @Composable
     override fun makeParticipe(router: Router) = ParticipeScreen()

@@ -14,6 +14,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import dev.monitorcidadao.core.designsystem.a11y.LocalA11yAnnouncer
+import dev.monitorcidadao.domain.Esfera
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.receiveAsFlow
@@ -24,8 +25,11 @@ import dev.monitorcidadao.core.designsystem.MonitorTheme
  * Guarda a navegação (routers das abas) entre recriações da Activity e faz o trabalho de abertura do
  * app uma vez só: reenvia a fila de Seguir e entrega as reversões para anunciar (D-01).
  */
-class ShellViewModel(reenviar: suspend () -> List<ReversaoSeguir>) : ViewModel() {
-    val navigation = AppNavigation()
+class ShellViewModel(
+    reenviar: suspend () -> List<ReversaoSeguir>,
+    aoPedirEsfera: (Esfera) -> Unit = {},
+) : ViewModel() {
+    val navigation = AppNavigation(aoPedirEsfera = aoPedirEsfera)
 
     private val _reversoes = Channel<ReversaoSeguir>(Channel.UNLIMITED)
     val reversoes: Flow<ReversaoSeguir> = _reversoes.receiveAsFlow()
@@ -46,7 +50,10 @@ internal fun AnunciarReversoesDaFila(reversoes: Flow<ReversaoSeguir>) {
 class MainActivity : ComponentActivity() {
     private val shell: ShellViewModel by viewModels {
         viewModelFactory {
-            initializer { ShellViewModel((application as MonitorApplication).container.reenvioDeSeguir::reenviar) }
+            initializer {
+                val container = (application as MonitorApplication).container
+                ShellViewModel(container.reenvioDeSeguir::reenviar, container.esferaDaSessao::escolher)
+            }
         }
     }
 

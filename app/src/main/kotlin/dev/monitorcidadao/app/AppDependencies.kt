@@ -2,9 +2,11 @@ package dev.monitorcidadao.app
 
 import dev.monitorcidadao.core.analytics.AnalyticsSink
 import dev.monitorcidadao.core.featureflags.FeatureFlags
+import dev.monitorcidadao.domain.EsferaDaSessao
 import dev.monitorcidadao.domain.repository.BancadaRepository
 import dev.monitorcidadao.domain.repository.BuscaRepository
 import dev.monitorcidadao.domain.repository.DinheiroRepository
+import dev.monitorcidadao.domain.repository.EntendaRepository
 import dev.monitorcidadao.domain.repository.PostsRepository
 import dev.monitorcidadao.domain.repository.SeguindoRepository
 import dev.monitorcidadao.domain.repository.PreferenciaDeUF
@@ -26,4 +28,8 @@ interface AppDependencies {
     val bancadaRepository: BancadaRepository
     val buscaRepository: BuscaRepository
     val preferenciaDeUf: PreferenciaDeUF
+    val entendaRepository: EntendaRepository
+
+    /** Esfera do Entenda guardada na sessão (o processo); o deep link `entenda/{esfera}` também escreve aqui. */
+    val esferaDaSessao: EsferaDaSessao
 }

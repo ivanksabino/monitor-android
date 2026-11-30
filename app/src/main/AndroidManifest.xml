@@ -29,6 +29,7 @@
                 <data android:host="perfil" />
                 <data android:host="post" />
                 <data android:host="explorar" />
+                <data android:host="entenda" />
             </intent-filter>
         </activity>
     </application>

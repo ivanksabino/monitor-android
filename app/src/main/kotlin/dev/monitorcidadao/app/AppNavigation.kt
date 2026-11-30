@@ -9,13 +9,15 @@ import dev.monitorcidadao.core.routing.DeepLinkParser
 import dev.monitorcidadao.core.routing.Router
 import dev.monitorcidadao.core.routing.SeletorDeAba
 import dev.monitorcidadao.core.routing.Tab
+import dev.monitorcidadao.domain.Esfera
 
 /**
  * Estado de navegação do app: um [Router] (pilha própria) por aba e a aba selecionada.
- * Vive num ViewModel da Activity, então sobrevive à rotação.
+ * Vive num ViewModel da Activity, então sobrevive à rotação. [aoPedirEsfera] recebe a esfera de um deep link
+ * `entenda/{esfera}` (o app grava na sessão, que a tela Entenda observa).
  */
 @Stable
-class AppNavigation(inicial: Tab = Tab.Inicio) : SeletorDeAba {
+class AppNavigation(inicial: Tab = Tab.Inicio, private val aoPedirEsfera: (Esfera) -> Unit = {}) : SeletorDeAba {
     private val routers: Map<Tab, Router> = Tab.entries.associateWith { Router(it.root) }
 
     var selecionada: Tab by mutableStateOf(inicial)
@@ -47,6 +49,7 @@ class AppNavigation(inicial: Tab = Tab.Inicio) : SeletorDeAba {
      * vê a troca de pilha composto. Trocar aba e pilha no mesmo frame deixava a tela antiga viva.
      */
     fun open(link: DeepLink) {
+        link.esfera?.let(aoPedirEsfera)
         router(link.tab).dismissSheet()
         selecionada = link.tab
         linkPendente = link

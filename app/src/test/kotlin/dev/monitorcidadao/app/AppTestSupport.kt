@@ -7,10 +7,12 @@ import dev.monitorcidadao.core.testing.FakeBuscaRepository
 import dev.monitorcidadao.core.testing.FakePreferenciaDeUf
 import dev.monitorcidadao.core.testing.AmostrasDinheiro
 import dev.monitorcidadao.core.testing.FakeDinheiroRepository
+import dev.monitorcidadao.core.testing.FakeEntendaRepository
 import dev.monitorcidadao.core.testing.FakePessoaRepository
 import dev.monitorcidadao.core.testing.FakePostsRepository
 import dev.monitorcidadao.core.testing.FakeSeguindoRepository
 import dev.monitorcidadao.core.testing.RecordingAnalyticsSink
+import dev.monitorcidadao.domain.EsferaDaSessao
 import dev.monitorcidadao.domain.PessoaId
 import dev.monitorcidadao.domain.repository.SeguindoRepository
 import dev.monitorcidadao.domain.usecase.ObterPerfil
@@ -40,6 +42,9 @@ class FakeAppDependencies : AppDependencies {
     override val bancadaRepository = bancadas
     override val buscaRepository = FakeBuscaRepository()
     override val preferenciaDeUf = FakePreferenciaDeUf()
+    val entenda = FakeEntendaRepository()
+    override val entendaRepository = entenda
+    override val esferaDaSessao = EsferaDaSessao()
 }
 
 /**
