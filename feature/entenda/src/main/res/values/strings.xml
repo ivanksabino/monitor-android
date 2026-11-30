@@ -1,6 +1,54 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Feature Entenda. Locale base do app: pt-BR. -->
+<!-- Feature Entenda (tela 04). Locale base do app: pt-BR. Só rótulos da interface: o texto editorial vem do servidor. -->
 <resources>
     <string name="entenda_titulo">Entenda</string>
-    <string name="entenda_em_construcao">Em construção</string>
+    <string name="entenda_subtitulo">O que cada poder faz, o que ele te deve e como cobrar.</string>
+
+    <!-- Segmentado (contrato de abas, a11y §5) -->
+    <string name="entenda_esfera_grupo">Esfera de governo</string>
+    <string name="entenda_esfera_federal">Federal</string>
+    <string name="entenda_esfera_estadual">Estadual</string>
+    <string name="entenda_esfera_municipal">Municipal</string>
+
+    <!-- Linha de contexto: "Brasil." em negrito + nota; falada como um elemento. -->
+    <string name="entenda_contexto_onde">%1$s.</string>
+    <string name="entenda_contexto">%1$s. %2$s</string>
+    <string name="entenda_seu_estado">Seu estado</string>
+
+    <!-- Cards dos poderes -->
+    <string name="entenda_poder_executivo">Executivo</string>
+    <string name="entenda_poder_legislativo">Legislativo</string>
+    <string name="entenda_poder_judiciario">Judiciário</string>
+    <!-- Cabeçalho h2 do card: "Executivo: Presidência da República" -->
+    <string name="entenda_poder_falado">%1$s: %2$s</string>
+    <string name="entenda_bloco_faz">Faz</string>
+    <string name="entenda_bloco_nao_faz">Não faz</string>
+    <string name="entenda_bloco_deve">Tem o dever de</string>
+    <string name="entenda_bloco_voce_pode">Você pode</string>
+    <!-- Bloco como um elemento: "Faz: Executa as políticas nacionais…" -->
+    <string name="entenda_bloco_falado">%1$s: %2$s</string>
+    <!-- Rótulo em linha no card "não existe": "Você pode:" -->
+    <string name="entenda_bloco_em_linha">%1$s:</string>
+
+    <!-- Mito ou verdade -->
+    <string name="entenda_mito_overline">Mito ou verdade?</string>
+    <string name="entenda_mito_falado">%1$s %2$s</string>
+
+    <!-- Para saber mais (h2 visualmente oculto) -->
+    <string name="entenda_saber_mais">Para saber mais</string>
+
+    <!-- Estados -->
+    <string name="entenda_carregando">Carregando o Entenda</string>
+    <string name="entenda_erro">Não foi possível carregar o Entenda.</string>
+    <string name="entenda_tentar_de_novo">Tentar de novo</string>
+    <string name="entenda_dados_salvos">Mostrando dados salvos</string>
+
+    <!-- Página de leitura -->
+    <string name="leitura_voltar">Voltar</string>
+    <string name="leitura_titulo_padrao">Para saber mais</string>
+    <string name="leitura_carregando">Carregando a leitura</string>
+    <string name="leitura_erro">Não foi possível carregar a leitura.</string>
+    <string name="leitura_fonte">Fonte:</string>
+    <string name="leitura_abre_fora">Abre fora do app: %1$s</string>
+    <string name="leitura_atualizado_em">Atualizado em %1$s</string>
 </resources>
