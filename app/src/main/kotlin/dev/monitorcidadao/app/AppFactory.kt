@@ -90,7 +90,7 @@ class AppFactory(private val deps: AppDependencies, private val abas: SeletorDeA
             is Route.Bancada -> UF.from(route.uf)?.let { makeBancada(it, route.casa, router) } ?: EmConstrucao()
             is Route.EmBreve -> makeEmBreve(route.titulo, router)
             // Destinos que ainda não têm feature.
-            is Route.Tema, Route.Veiculos -> EmConstrucao()
+            is Route.Tema, Route.Veiculos, is Route.Leitura -> EmConstrucao()
         }
     }
 
@@ -241,6 +241,6 @@ class AppFactory(private val deps: AppDependencies, private val abas: SeletorDeA
         is Route.Perfil -> Tela.Perfil
         is Route.Post -> Tela.Post
         is Route.Bancada -> Tela.Bancada
-        is Route.Tema, Route.Veiculos, is Route.EmBreve -> null
+        is Route.Tema, Route.Veiculos, is Route.EmBreve, is Route.Leitura -> null
     }
 }

@@ -55,6 +55,12 @@ sealed interface Route : NavKey {
 
     /** Tela "Em breve" com o [titulo] já localizado (temas e listas do Explorar, F1.5). */
     @Serializable data class EmBreve(val titulo: String) : Route
+
+    /**
+     * Página de leitura do "Para saber mais" do Entenda (`GET /v1/entenda/leituras/{id}`), deep link
+     * `monitorcidadao://entenda/leitura/{id}` (04-entenda.md § Navegação).
+     */
+    @Serializable data class Leitura(val id: String) : Route
 }
 
 /** Conteúdo apresentado por cima da pilha (sheet/diálogo). Devolve o foco ao gatilho ao fechar (a11y §4). */

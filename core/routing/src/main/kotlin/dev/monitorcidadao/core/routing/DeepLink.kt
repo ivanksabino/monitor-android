@@ -1,13 +1,17 @@
 package dev.monitorcidadao.core.routing
 
 import dev.monitorcidadao.domain.Casa
+import dev.monitorcidadao.domain.Esfera
 import dev.monitorcidadao.domain.PessoaId
 import dev.monitorcidadao.domain.PostId
 import dev.monitorcidadao.domain.UF
 import java.net.URI
 
-/** Deep link resolvido: em qual aba abrir e o que empilhar acima da raiz dela. */
-data class DeepLink(val tab: Tab, val stack: List<Route>)
+/**
+ * Deep link resolvido: em qual aba abrir e o que empilhar acima da raiz dela. [esfera]: esfera do Entenda pedida
+ * pelo link (`entenda/{esfera}`); o app a grava na sessão.
+ */
+data class DeepLink(val tab: Tab, val stack: List<Route>, val esfera: Esfera? = null)
 
 /**
  * Mesmos links do iOS:
@@ -18,7 +22,11 @@ data class DeepLink(val tab: Tab, val stack: List<Route>)
  * - `monitorcidadao://explorar` → seleciona a aba Explorar (na raiz dela);
  * - `monitorcidadao://explorar/bancada/{uf}/{casa}` → aba Explorar com `[Route.Bancada(uf, casa)]`. UF em
  *   maiúsculas e casa `camara` | `senado`; qualquer outra coisa depois de `explorar` só seleciona a aba
- *   (03-explorar.md § Navegação e deep link).
+ *   (03-explorar.md § Navegação e deep link);
+ * - `monitorcidadao://entenda` → seleciona a aba Entenda;
+ * - `monitorcidadao://entenda/{federal|estadual|municipal}` → aba Entenda com a esfera escolhida;
+ * - `monitorcidadao://entenda/leitura/{id}` → aba Entenda com `[Route.Leitura(id)]`. Id só com letras, dígitos, `-` e
+ *   `_`; qualquer outra coisa depois de `entenda` só seleciona a aba (04-entenda.md § Navegação e deep link).
  */
 object DeepLinkParser {
     const val SCHEME = "monitorcidadao"
@@ -29,6 +37,7 @@ object DeepLinkParser {
         val segments = listOfNotNull(parsed.host) +
             parsed.path.orEmpty().split('/').filter { it.isNotBlank() }
         if (segments.firstOrNull() == "explorar") return explorar(segments.drop(1))
+        if (segments.firstOrNull() == "entenda") return entenda(segments.drop(1))
         if (segments.size !in 2..3) return null
         val id = segments[1]
         return when {
@@ -48,5 +57,14 @@ object DeepLinkParser {
             Route.Bancada(uf.sigla, c)
         }
         return DeepLink(Tab.Explorar, listOfNotNull(bancada))
+    }
+
+    private val idSeguro = Regex("^[A-Za-z0-9_-]+$")
+
+    private fun entenda(resto: List<String>): DeepLink = when {
+        resto.size == 1 -> DeepLink(Tab.Entenda, emptyList(), esfera = Esfera.de(resto[0]))
+        resto.size == 2 && resto[0] == "leitura" && idSeguro.matches(resto[1]) ->
+            DeepLink(Tab.Entenda, listOf(Route.Leitura(resto[1])))
+        else -> DeepLink(Tab.Entenda, emptyList())
     }
 }
