@@ -5,6 +5,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -37,6 +38,7 @@ import dev.monitorcidadao.core.designsystem.MonitorSize
 import dev.monitorcidadao.core.designsystem.MonitorSpacing
 import dev.monitorcidadao.core.designsystem.MonitorTouch
 import dev.monitorcidadao.core.designsystem.MonitorType
+import dev.monitorcidadao.core.designsystem.a11y.isAccessibilityFontScale
 
 /** Uma aba: texto localizado e testTag estável (separado do label, a11y §17). */
 @Immutable
@@ -71,6 +73,8 @@ private val SegmentLabelStyle = TabLabelStyle.copy(fontWeight = FontWeight.Bold)
  * accent, que tem mais de 3:1 contra o trilho nos dois temas (claro ≈ 6,7:1; escuro ≈ 5,1:1).
  * [groupLabel]: nome do grupo ("Casa do Congresso"); no TalkBack vira uma parada própria antes das abas (como o
  * "Escolha um mês" da seção Dinheiro), porque o Compose não tem nome de grupo sem nó.
+ * [empilharEmFonteGrande]: em fonte de acessibilidade (a11y §13) os itens ficam um embaixo do outro, na largura toda,
+ * em vez de quebrar a palavra no meio ("Estadua/l" com 3 itens em 200%). O contrato de abas não muda.
  */
 @Composable
 fun SegmentedTabs(
@@ -79,39 +83,45 @@ fun SegmentedTabs(
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier,
     groupLabel: String? = null,
+    empilharEmFonteGrande: Boolean = false,
 ) {
     val colors = Monitor.colors
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(MonitorRadius.md))
-            .background(colors.segmentTrack)
-            .padding(MonitorSpacing.xs)
-            .then(if (groupLabel != null) Modifier.semantics { contentDescription = groupLabel } else Modifier)
-            .selectableGroup(),
-        horizontalArrangement = Arrangement.spacedBy(MonitorSpacing.xs),
-    ) {
-        options.forEachIndexed { index, option ->
-            val selected = index == selectedIndex
-            val shape = RoundedCornerShape(MonitorRadius.sm)
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .then(if (selected) Modifier.shadow(1.dp, shape) else Modifier)
-                    .clip(shape)
-                    .background(if (selected) colors.surface else Color.Transparent)
-                    .then(if (selected) Modifier.border(MonitorSize.cardBorder, colors.accent, shape) else Modifier)
-                    .tabItem(selected, index, onSelect, option)
-                    .padding(horizontal = MonitorSpacing.sm, vertical = MonitorSpacing.sm),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    text = option.label,
-                    style = SegmentLabelStyle,
-                    color = if (selected) colors.ink else colors.muted,
-                    textAlign = TextAlign.Center,
-                )
-            }
+    val empilhar = empilharEmFonteGrande && isAccessibilityFontScale()
+    val trilho = modifier
+        .fillMaxWidth()
+        .clip(RoundedCornerShape(MonitorRadius.md))
+        .background(colors.segmentTrack)
+        .padding(MonitorSpacing.xs)
+        .then(if (groupLabel != null) Modifier.semantics { contentDescription = groupLabel } else Modifier)
+        .selectableGroup()
+    val item: @Composable (Int, TabOption, Modifier) -> Unit = { index, option, tamanho ->
+        val selected = index == selectedIndex
+        val shape = RoundedCornerShape(MonitorRadius.sm)
+        Box(
+            modifier = tamanho
+                .then(if (selected) Modifier.shadow(1.dp, shape) else Modifier)
+                .clip(shape)
+                .background(if (selected) colors.surface else Color.Transparent)
+                .then(if (selected) Modifier.border(MonitorSize.cardBorder, colors.accent, shape) else Modifier)
+                .tabItem(selected, index, onSelect, option)
+                .padding(horizontal = MonitorSpacing.sm, vertical = MonitorSpacing.sm),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = option.label,
+                style = SegmentLabelStyle,
+                color = if (selected) colors.ink else colors.muted,
+                textAlign = TextAlign.Center,
+            )
+        }
+    }
+    if (empilhar) {
+        Column(modifier = trilho, verticalArrangement = Arrangement.spacedBy(MonitorSpacing.xs)) {
+            options.forEachIndexed { index, option -> item(index, option, Modifier.fillMaxWidth()) }
+        }
+    } else {
+        Row(modifier = trilho, horizontalArrangement = Arrangement.spacedBy(MonitorSpacing.xs)) {
+            options.forEachIndexed { index, option -> item(index, option, Modifier.weight(1f)) }
         }
     }
 }

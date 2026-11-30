@@ -154,6 +154,8 @@ class EntendaScreenA11yTest {
         rule.onNodeWithTag(EntendaTags.esfera(Esfera.Estadual)).assert(hasRole(Role.Tab)).assertIsNotSelected().performClick()
         rule.onNodeWithTag(EntendaTags.esfera(Esfera.Municipal)).assertIsNotSelected()
         assertEquals(listOf<Action>(Action.TocouEsfera(Esfera.Estadual)), acoes)
+        // Fonte normal: os três lado a lado.
+        assertEquals(bounds(EntendaTags.esfera(Esfera.Federal)).top, bounds(EntendaTags.esfera(Esfera.Municipal)).top)
 
         val federal = rule.noDeAcessibilidade(EntendaTags.esfera(Esfera.Federal))
         assertEquals("Federal", federal.text?.toString())
@@ -306,6 +308,13 @@ class EntendaScreenA11yTest {
                 assertFalse("sem reticências: ${n.falado()}", it.layoutInput.overflow == TextOverflow.Ellipsis)
             }
         }
+        // Segmentado empilhado: cada esfera numa linha, na largura toda (nada de "Estadua/l"), e o contrato de abas fica.
+        val federal = bounds(EntendaTags.esfera(Esfera.Federal))
+        val estadual = bounds(EntendaTags.esfera(Esfera.Estadual))
+        val municipal = bounds(EntendaTags.esfera(Esfera.Municipal))
+        assertTrue("esferas empilhadas", estadual.top >= federal.bottom && municipal.top >= estadual.bottom)
+        assertTrue("esfera na largura toda", federal.width > largura * 0.8f)
+        rule.onNodeWithTag(EntendaTags.esfera(Esfera.Federal)).assertIsSelected().assert(hasRole(Role.Tab))
         // Texto cresce: o link passa dos 48 dp e continua um nó só.
         no(EntendaTags.link(Poder.Legislativo), "Ver a bancada do seu estado")
         no(EntendaTags.poder(Poder.Executivo), "Executivo: Presidência da República")

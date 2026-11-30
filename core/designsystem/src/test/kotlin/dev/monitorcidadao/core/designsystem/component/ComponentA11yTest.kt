@@ -198,6 +198,32 @@ class ComponentA11yTest {
     }
 
     @Test
+    fun `SegmentedTabs empilha em fonte de acessibilidade so quando pedido, sem perder o contrato de abas`() {
+        var empilhar by mutableStateOf(true)
+        setContent {
+            val base = androidx.compose.ui.platform.LocalDensity.current
+            androidx.compose.runtime.CompositionLocalProvider(
+                androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(base.density, 2f),
+            ) {
+                SegmentedTabs(
+                    options = listOf(TabOption("Federal", "f"), TabOption("Estadual", "e"), TabOption("Municipal", "m")),
+                    selectedIndex = 1,
+                    onSelect = {},
+                    groupLabel = "Esfera de governo",
+                    empilharEmFonteGrande = empilhar,
+                )
+            }
+        }
+        val topo = { tag: String -> rule.onNodeWithTag(tag).fetchSemanticsNode().boundsInRoot }
+        org.junit.Assert.assertTrue(topo("e").top >= topo("f").bottom && topo("m").top >= topo("e").bottom)
+        rule.onNodeWithTag("e").assert(hasRole(Role.Tab)).assertIsSelected()
+        rule.onNodeWithTag("f").assertIsNotSelected()
+        empilhar = false
+        rule.waitForIdle()
+        org.junit.Assert.assertEquals(topo("f").top, topo("m").top)
+    }
+
+    @Test
     fun `SegmentedTabs com nome de grupo e ListFooter com o prefixo de id da tela`() {
         var estado by mutableStateOf(ListFooterState.Erro)
         setContent {

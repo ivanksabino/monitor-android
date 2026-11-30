@@ -182,7 +182,10 @@ private fun Cabecalho(state: State, send: (Action) -> Unit) {
     }
 }
 
-/** "Federal | Estadual | Municipal": contrato de abas (a11y §5) com o nome do grupo "Esfera de governo". */
+/**
+ * "Federal | Estadual | Municipal": contrato de abas (a11y §5) com o nome do grupo "Esfera de governo". Em fonte de
+ * acessibilidade os três ficam empilhados (a11y §13).
+ */
 @Composable
 private fun SegmentadoEsfera(esfera: Esfera, send: (Action) -> Unit, modifier: Modifier = Modifier) {
     val esferas = Esfera.entries
@@ -192,6 +195,8 @@ private fun SegmentadoEsfera(esfera: Esfera, send: (Action) -> Unit, modifier: M
         onSelect = { send(Action.TocouEsfera(esferas[it])) },
         groupLabel = stringResource(R.string.entenda_esfera_grupo),
         modifier = modifier,
+        // 3 itens: em fonte 200% "Estadual" e "Municipal" quebravam no meio da palavra.
+        empilharEmFonteGrande = true,
     )
 }
 
