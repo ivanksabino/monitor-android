@@ -7,6 +7,8 @@ import dev.monitorcidadao.core.network.Priority
 import dev.monitorcidadao.data.api.dto.BancadaDto
 import dev.monitorcidadao.data.api.dto.BuscaDto
 import dev.monitorcidadao.data.api.dto.DinheiroDto
+import dev.monitorcidadao.data.api.dto.EntendaDto
+import dev.monitorcidadao.data.api.dto.LeituraDto
 import dev.monitorcidadao.data.api.dto.PaginaPostsDto
 import dev.monitorcidadao.data.api.dto.PessoaDto
 import dev.monitorcidadao.data.api.dto.SeguindoDto
@@ -72,6 +74,22 @@ object Endpoints {
         query = mapOf("q" to termo),
         priority = Priority.Alta,
         cachePolicy = CachePolicy.Default,
+    )
+
+    /** Conteúdo editorial do Entenda (no futuro, CMS), com a prioridade da tela. */
+    fun entenda(forcarRede: Boolean = false) = HttpEndpoint(
+        path = "/v1/entenda",
+        responseSerializer = EntendaDto.serializer(),
+        priority = Priority.Alta,
+        cachePolicy = cache(forcarRede),
+    )
+
+    /** Página de leitura do "Para saber mais". Id inexistente → `404`. */
+    fun leitura(id: String, forcarRede: Boolean = false) = HttpEndpoint(
+        path = "/v1/entenda/leituras/${segmento(id)}",
+        responseSerializer = LeituraDto.serializer(),
+        priority = Priority.Alta,
+        cachePolicy = cache(forcarRede),
     )
 
     /** `204` sem corpo. */
