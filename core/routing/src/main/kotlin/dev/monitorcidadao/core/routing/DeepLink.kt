@@ -26,7 +26,9 @@ data class DeepLink(val tab: Tab, val stack: List<Route>, val esfera: Esfera? = 
  * - `monitorcidadao://entenda` → seleciona a aba Entenda;
  * - `monitorcidadao://entenda/{federal|estadual|municipal}` → aba Entenda com a esfera escolhida;
  * - `monitorcidadao://entenda/leitura/{id}` → aba Entenda com `[Route.Leitura(id)]`. Id só com letras, dígitos, `-` e
- *   `_`; qualquer outra coisa depois de `entenda` só seleciona a aba (04-entenda.md § Navegação e deep link).
+ *   `_`; qualquer outra coisa depois de `entenda` só seleciona a aba (04-entenda.md § Navegação e deep link);
+ * - `monitorcidadao://participe` → seleciona a aba Participe (06-participe.md);
+ * - `monitorcidadao://voce` → seleciona a aba Você (05-voce.md). Nas duas, o que vier depois é ignorado (só a aba).
  */
 object DeepLinkParser {
     const val SCHEME = "monitorcidadao"
@@ -38,6 +40,8 @@ object DeepLinkParser {
             parsed.path.orEmpty().split('/').filter { it.isNotBlank() }
         if (segments.firstOrNull() == "explorar") return explorar(segments.drop(1))
         if (segments.firstOrNull() == "entenda") return entenda(segments.drop(1))
+        if (segments.firstOrNull() == "participe") return DeepLink(Tab.Participe, emptyList())
+        if (segments.firstOrNull() == "voce") return DeepLink(Tab.Voce, emptyList())
         if (segments.size !in 2..3) return null
         val id = segments[1]
         return when {
