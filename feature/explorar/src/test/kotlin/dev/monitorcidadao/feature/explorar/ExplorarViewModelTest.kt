@@ -85,6 +85,23 @@ class ExplorarViewModelTest {
     }
 
     @Test
+    fun `aparecer de novo com a UF apagada na aba Voce volta ao padrao e recarrega, sem anuncio nem evento`() = runTest(main.dispatcher) {
+        val salva = FakePreferenciaDeUf(UF.PE)
+        val vm = viewModel(u = salva).aberto()
+        assertEquals(UF.PE, vm.state.value.uf)
+
+        vm.efeitos.test {
+            salva.uf = null // "Apagar dados deste aparelho"
+            vm.send(Action.Apareceu)
+            expectNoEvents()
+        }
+
+        assertEquals(UF.PB, vm.state.value.uf)
+        assertEquals(listOf(UF.PE, UF.PB), bancadas.revalidacoes.map { it.first })
+        assertTrue(analytics.events.isEmpty())
+    }
+
+    @Test
     fun `cache na hora e revalidando sem aviso, depois a rede`() = runTest(main.dispatcher) {
         val antiga = AmostrasExplorar.bancada(total = 11)
         val rede = CompletableDeferred<Bancada>()

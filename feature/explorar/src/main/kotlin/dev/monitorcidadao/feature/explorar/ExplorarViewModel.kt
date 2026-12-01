@@ -154,12 +154,28 @@ class ExplorarViewModel(
         }
     }
 
-    /** Idempotente: a aba pode reaparecer (voltar de um push, trocar de aba) sem recarregar. */
+    /**
+     * Idempotente: a aba pode reaparecer (voltar de um push, trocar de aba) sem recarregar. Ao reaparecer, relê a UF
+     * salva: se mudou fora daqui ("Apagar dados deste aparelho" da aba Você volta ao padrão), a bancada recarrega,
+     * sem anúncio nem evento (não foi uma escolha nesta tela).
+     */
     private fun iniciar() {
-        if (iniciado) return
+        if (iniciado) {
+            reler()
+            return
+        }
         iniciado = true
         viewModelScope.launch {
             val uf = lerUfSalva()
+            _state.update { it.copy(uf = uf) }
+            carregarBancada()
+        }
+    }
+
+    private fun reler() {
+        viewModelScope.launch {
+            val uf = lerUfSalva()
+            if (uf == _state.value.uf) return@launch
             _state.update { it.copy(uf = uf) }
             carregarBancada()
         }
