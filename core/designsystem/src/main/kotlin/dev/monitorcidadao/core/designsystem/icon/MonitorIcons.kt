@@ -52,6 +52,16 @@ object MonitorIcons {
     val Check: ImageVector by lazy { stroke("check", "M5 12.5l4.5 4.5L19 7.5") }
     val Voce: ImageVector by lazy { stroke("voce", "M8 8a4 4 0 1 0 8 0a4 4 0 1 0-8 0", "M4 21a8 8 0 0 1 16 0") }
 
+    /** Lixeira ("Apagar dados deste aparelho", aba Você). Decorativa: o texto do botão já diz. */
+    val Lixeira: ImageVector by lazy {
+        stroke("lixeira", "M4 7h16", "M10 11v6", "M14 11v6", "M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12", "M9 7V4h6v3")
+    }
+
+    /** Link externo com caixa (linhas do Participe). */
+    val AbrirFora: ImageVector by lazy {
+        stroke("abrir_fora", "M14 4h6v6", "M20 4L10 14", "M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5")
+    }
+
     private fun stroke(name: String, vararg paths: String): ImageVector =
         ImageVector.Builder(
             name = name,
