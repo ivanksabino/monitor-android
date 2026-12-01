@@ -101,4 +101,32 @@ class AnalyticsTest {
                 .map { it.name to it.params },
         )
     }
+
+    /** 05-voce.md e 06-participe.md § Analytics. */
+    @Test
+    fun `eventos do Voce e do Participe com os parametros do contrato`() {
+        assertEquals(listOf("voce", "participe"), listOf(Tela.Voce.key, Tela.Participe.key))
+        assertEquals(
+            listOf(
+                "voce_notificacao" to mapOf("tipo" to "gastos", "ligado" to "false"),
+                "voce_modo_dados" to mapOf("ligado" to "true"),
+                "voce_tema" to mapOf("tema" to "escuro"),
+                "voce_apagou_dados" to emptyMap(),
+                "voce_leitura" to mapOf("id" to "como-usamos-ia"),
+                "voce_foi_inicio" to emptyMap(),
+                "abriu_link_externo" to mapOf("destino" to "camara_enquete"),
+                "abriu_link_externo" to mapOf("pessoa_id" to "cam-1001", "destino" to "notas_cota"),
+            ),
+            listOf(
+                AnalyticsEvent.VoceNotificacao("gastos", ligado = false),
+                AnalyticsEvent.VoceModoDados(ligado = true),
+                AnalyticsEvent.VoceTema("escuro"),
+                AnalyticsEvent.VoceApagouDados,
+                AnalyticsEvent.VoceLeitura("como-usamos-ia"),
+                AnalyticsEvent.VoceFoiInicio,
+                AnalyticsEvent.AbriuLinkExterno(pessoaId = null, destino = "camara_enquete"),
+                AnalyticsEvent.AbriuLinkExterno("cam-1001", "notas_cota"),
+            ).map { it.name to it.params },
+        )
+    }
 }

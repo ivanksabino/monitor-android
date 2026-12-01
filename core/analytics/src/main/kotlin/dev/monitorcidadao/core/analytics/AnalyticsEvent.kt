@@ -101,10 +101,16 @@ sealed interface AnalyticsEvent {
         override val params = mapOf("pessoa_id" to pessoaId, "mes" to mes)
     }
 
-    /** Link para fora do app. [destino] `notas_cota` = lista de notas da cota no site da casa. */
-    data class AbriuLinkExterno(val pessoaId: String, val destino: String) : AnalyticsEvent {
+    /**
+     * Link para fora do app. [destino] `notas_cota` = lista de notas da cota no site da casa (com [pessoaId]);
+     * `camara_enquete` | `senado_ecidadania` = canais oficiais do Participe (sem pessoa: o parâmetro não vai).
+     */
+    data class AbriuLinkExterno(val pessoaId: String?, val destino: String) : AnalyticsEvent {
         override val name = "abriu_link_externo"
-        override val params = mapOf("pessoa_id" to pessoaId, "destino" to destino)
+        override val params = buildMap {
+            pessoaId?.let { put("pessoa_id", it) }
+            put("destino", destino)
+        }
     }
 
     // --- Explorar (03-explorar.md § Analytics) ---
@@ -153,5 +159,40 @@ sealed interface AnalyticsEvent {
     /** Tocou o link de um card que leva à aba Explorar ("Ver a bancada do seu estado"). */
     data object EntendaFoiExplorar : AnalyticsEvent {
         override val name = "entenda_foi_explorar"
+    }
+
+    // --- Você (05-voce.md § Analytics). Booleano vai como "true" | "false". ---
+
+    /** Interruptor de aviso. [tipo] = `votos` | `gastos` | `resumo`. */
+    data class VoceNotificacao(val tipo: String, val ligado: Boolean) : AnalyticsEvent {
+        override val name = "voce_notificacao"
+        override val params = mapOf("tipo" to tipo, "ligado" to ligado.toString())
+    }
+
+    data class VoceModoDados(val ligado: Boolean) : AnalyticsEvent {
+        override val name = "voce_modo_dados"
+        override val params = mapOf("ligado" to ligado.toString())
+    }
+
+    /** Escolheu um tema no seletor. [tema] = `auto` | `claro` | `escuro`. */
+    data class VoceTema(val tema: String) : AnalyticsEvent {
+        override val name = "voce_tema"
+        override val params = mapOf("tema" to tema)
+    }
+
+    /** Confirmou "Apagar dados deste aparelho" e os dados foram apagados. */
+    data object VoceApagouDados : AnalyticsEvent {
+        override val name = "voce_apagou_dados"
+    }
+
+    /** Abriu uma página do "Sobre". [id] = id da leitura (`fontes-e-metodologia`, `como-usamos-ia`). */
+    data class VoceLeitura(val id: String) : AnalyticsEvent {
+        override val name = "voce_leitura"
+        override val params = mapOf("id" to id)
+    }
+
+    /** Tocou "N pessoas que você segue" (vai para a aba Início). */
+    data object VoceFoiInicio : AnalyticsEvent {
+        override val name = "voce_foi_inicio"
     }
 }
