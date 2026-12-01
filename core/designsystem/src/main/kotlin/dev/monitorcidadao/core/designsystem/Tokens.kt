@@ -37,12 +37,14 @@ data class MonitorColors(
     val avatarBorder: Color = Color(0xFFFFFFFF),
     val overlayButtonBg: Color = Color(0xFFFFFFFF).copy(alpha = 0.94f),
     val overlayButtonInk: Color = Color(0xFF15171A),
+    /** `text/warning` (D-34): rótulo "Não faz" do Entenda. Mesmos valores de `signal/gasto`. */
+    val textWarning: Color = if (isDark) Color(0xFFFDBA8C) else Color(0xFF9A3412),
     /**
-     * Card escuro "Mito ou verdade?" do Entenda (`bg/inverse` no 04-entenda.md, FORA do tokens.json; pedido de
-     * inclusão pendente). Valores da prancha, iguais nos dois temas; contraste medido em teste (≥ 4,5:1): pergunta
-     * #FFFFFF, resposta #E4E5E7 e overline #C9CCD1 sobre #15171A.
+     * `bg/inverse` (D-34): card escuro "Mito ou verdade?" do Entenda. Claro #15171A; escuro #2C2F33, com borda
+     * `line/border` para se separar do fundo. Textos sobre ele (valores da prancha, iguais nos dois temas; contraste
+     * ≥ 4,5:1 medido em teste): pergunta [inverseInk], resposta [inverseBody] e overline [inverseMuted].
      */
-    val inverseBg: Color = Color(0xFF15171A),
+    val bgInverse: Color = if (isDark) Color(0xFF2C2F33) else Color(0xFF15171A),
     val inverseInk: Color = Color(0xFFFFFFFF),
     val inverseBody: Color = Color(0xFFE4E5E7),
     val inverseMuted: Color = Color(0xFFC9CCD1),

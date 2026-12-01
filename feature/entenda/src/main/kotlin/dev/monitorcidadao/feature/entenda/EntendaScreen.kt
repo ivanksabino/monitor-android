@@ -264,10 +264,10 @@ private fun TipoBlocoEntenda.rotulo(): String = stringResource(
     },
 )
 
-/** Cor do rótulo: "Não faz" em `signal/gasto` (#9A3412 no claro, o `text/warning` do contrato), "Você pode" em accent. */
+/** Cor do rótulo: "Não faz" em `text/warning` (D-34), "Você pode" em accent. */
 @Composable
 private fun TipoBlocoEntenda.cor(): Color = when (this) {
-    TipoBlocoEntenda.NaoFaz -> Monitor.colors.signalGasto
+    TipoBlocoEntenda.NaoFaz -> Monitor.colors.textWarning
     TipoBlocoEntenda.VocePode -> Monitor.colors.accent
     TipoBlocoEntenda.Faz, TipoBlocoEntenda.Deve -> Monitor.colors.ink
 }
@@ -457,7 +457,7 @@ private fun BlocoEmLinha(bloco: BlocoEntenda, modifier: Modifier = Modifier) {
 }
 
 /**
- * "Mito ou verdade?": card escuro (`bg/inverse`, igual nos dois temas, com borda no escuro para se separar do fundo).
+ * "Mito ou verdade?": card escuro (`bg/inverse`, D-34: #15171A no claro, #2C2F33 com borda `line/border` no escuro).
  * Overline + pergunta = UM cabeçalho h2; a resposta logo depois. Contraste ≥ 4,5:1 medido em teste.
  */
 @Composable
@@ -470,7 +470,7 @@ private fun CartaoMito(mito: MitoOuVerdade, modifier: Modifier = Modifier) {
         modifier = modifier
             .fillMaxWidth()
             .clip(shape)
-            .background(colors.inverseBg)
+            .background(colors.bgInverse)
             .then(if (colors.isDark) Modifier.border(MonitorSize.cardBorder, colors.border, shape) else Modifier)
             .padding(MonitorSpacing.lg),
     ) {
