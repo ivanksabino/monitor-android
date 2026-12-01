@@ -1,6 +1,71 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Feature Ajustes. Locale base do app: pt-BR. -->
+<!-- Feature Ajustes: aba Você (tela 05). Locale base do app: pt-BR. -->
 <resources>
-    <string name="ajustes_titulo">Você</string>
-    <string name="ajustes_em_construcao">Em construção</string>
+    <string name="voce_titulo">Você</string>
+
+    <!-- Cartão "Sem conta" -->
+    <string name="voce_sem_conta_titulo">Você usa o Monitor sem conta</string>
+    <string name="voce_sem_conta_texto">Quem você segue e suas escolhas ficam neste aparelho. Entrar com gov.br chega numa próxima versão.</string>
+    <string name="voce_sem_conta_falado">%1$s. %2$s</string>
+    <!-- Linha "3 · pessoas que você segue": o número fica em serifa; o nome falado é a frase inteira. -->
+    <plurals name="voce_seguindo_rotulo">
+        <item quantity="one">pessoa que você segue</item>
+        <item quantity="other">pessoas que você segue</item>
+    </plurals>
+    <plurals name="voce_seguindo_falado">
+        <item quantity="one">%1$d pessoa que você segue</item>
+        <item quantity="other">%1$d pessoas que você segue</item>
+    </plurals>
+
+    <!-- Notificações -->
+    <string name="voce_notificacoes">Notificações</string>
+    <string name="voce_notificacoes_nota">Os avisos chegam numa próxima versão. Sua escolha já fica salva.</string>
+    <string name="voce_notif_votos_titulo">Votos de quem eu sigo</string>
+    <string name="voce_notif_votos_sub">Assim que a votação termina</string>
+    <string name="voce_notif_votos_falado">Votos de quem eu sigo, assim que a votação termina</string>
+    <string name="voce_notif_gastos_titulo">Gastos acima de R$ 10 mil</string>
+    <string name="voce_notif_gastos_sub">Cota parlamentar e diárias</string>
+    <string name="voce_notif_gastos_falado">Gastos acima de 10 mil reais, cota parlamentar e diárias</string>
+    <string name="voce_notif_resumo_titulo">Resumo da semana</string>
+    <string name="voce_notif_resumo_sub">Sábado, às 9h</string>
+    <string name="voce_notif_resumo_falado">Resumo da semana, sábado, às 9h</string>
+
+    <!-- Leitura -->
+    <string name="voce_leitura">Leitura</string>
+    <string name="voce_tamanho_texto">Tamanho do texto</string>
+    <string name="voce_tamanho_texto_valor">Segue o aparelho</string>
+    <string name="voce_tamanho_texto_falado">Tamanho do texto: segue o ajuste do aparelho</string>
+    <string name="voce_modo_dados_titulo">Modo dados</string>
+    <string name="voce_modo_dados_sub">Abre perfis já em “Em números”</string>
+    <string name="voce_modo_dados_falado">Modo dados, abre perfis já em “Em números”</string>
+    <string name="voce_tema">Tema</string>
+    <string name="voce_tema_auto">Automático</string>
+    <string name="voce_tema_claro">Claro</string>
+    <string name="voce_tema_escuro">Escuro</string>
+
+    <!-- Seletor de tema (sheet) -->
+    <string name="tema_sheet_fechar">Fechar</string>
+    <string name="tema_auto_sub">Segue o aparelho</string>
+    <string name="tema_auto_falado">Automático, segue o aparelho</string>
+
+    <!-- Privacidade -->
+    <string name="voce_privacidade">Privacidade</string>
+    <string name="voce_apagar">Apagar dados deste aparelho</string>
+    <string name="voce_apagar_sub">Apaga o cache, o estado escolhido no Explorar e estas preferências. Quem você segue não muda.</string>
+    <string name="voce_apagar_falado">%1$s. %2$s</string>
+    <string name="voce_apagar_dialogo_titulo">Apagar dados deste aparelho?</string>
+    <string name="voce_apagar_dialogo_texto">Apaga o cache, o estado escolhido no Explorar e as preferências desta tela. Quem você segue não muda.</string>
+    <string name="voce_apagar_dialogo_cancelar">Cancelar</string>
+    <string name="voce_apagar_dialogo_apagar">Apagar</string>
+    <string name="voce_apagou">Dados deste aparelho apagados.</string>
+    <string name="voce_apagar_falhou">Não foi possível apagar os dados. Tente de novo.</string>
+
+    <!-- Sobre -->
+    <string name="voce_sobre">Sobre</string>
+    <string name="voce_leitura_fontes">Fontes e metodologia</string>
+    <string name="voce_leitura_ia">Como usamos IA nos posts</string>
+
+    <!-- Rodapé -->
+    <string name="voce_versao">Versão %1$s (%2$s)</string>
+    <string name="voce_versao_falado">Versão %1$s, build %2$s</string>
 </resources>
