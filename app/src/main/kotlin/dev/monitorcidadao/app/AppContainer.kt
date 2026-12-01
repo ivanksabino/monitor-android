@@ -22,7 +22,14 @@ import dev.monitorcidadao.data.repository.DefaultSeguindoRepository
 import dev.monitorcidadao.domain.repository.BancadaRepository
 import dev.monitorcidadao.domain.repository.BuscaRepository
 import dev.monitorcidadao.domain.EsferaDaSessao
+import dev.monitorcidadao.domain.repository.DadosDoAparelho
 import dev.monitorcidadao.domain.repository.DinheiroRepository
+import dev.monitorcidadao.domain.repository.PreferenciasRepository
+import dev.monitorcidadao.feature.ajustes.VersaoDoApp
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.withContext
 import dev.monitorcidadao.domain.repository.EntendaRepository
 import dev.monitorcidadao.domain.repository.PessoaRepository
 import dev.monitorcidadao.domain.repository.PostsRepository
@@ -66,6 +73,21 @@ class AppContainer(context: Context) : AppDependencies {
     override val preferenciaDeUf: PreferenciaDeUF by lazy { PreferenciaDeUfNasPreferencias(preferences) }
     override val entendaRepository: EntendaRepository by lazy { DefaultEntendaRepository(httpClient, database.conteudoDao()) }
 
+    /** Trabalho que vive o processo inteiro (leitura das preferências da aba Você). */
+    private val escopo = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    override val preferencias: PreferenciasRepository by lazy { PreferenciasNasPreferencias(preferences, escopo) }
+
+    override val dadosDoAparelho: DadosDoAparelho by lazy {
+        DadosDoAparelhoNoApp(
+            apagarCache = { database.limpezaDao().apagarCache() },
+            preferences = preferences,
+            apagarImagens = { withContext(Dispatchers.IO) { RemoteImageLoader.limparCache(appContext) } },
+        )
+    }
+
+    override val versaoDoApp = VersaoDoApp(BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE.toLong())
+
     /** Só na memória: a esfera escolhida no Entenda dura a sessão e nunca vai para o disco (04-entenda.md). */
     override val esferaDaSessao: EsferaDaSessao = EsferaDaSessao()
     override val seguindoRepository: SeguindoRepository by lazy {
@@ -90,5 +112,7 @@ class AppContainer(context: Context) : AppDependencies {
     init {
         // Imagens: cliente sem os interceptors da API (sem token, sem fixtures) e com Dispatcher próprio.
         RemoteImageLoader.install(appContext) { httpClient.imageCallFactory() }
+        // Lê as preferências já na abertura: o tema da raiz e o modo dados do Perfil acham o valor salvo.
+        preferencias
     }
 }

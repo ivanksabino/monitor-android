@@ -7,7 +7,9 @@ import dev.monitorcidadao.core.testing.FakeBuscaRepository
 import dev.monitorcidadao.core.testing.FakePreferenciaDeUf
 import dev.monitorcidadao.core.testing.AmostrasDinheiro
 import dev.monitorcidadao.core.testing.FakeDinheiroRepository
+import dev.monitorcidadao.core.testing.FakeDadosDoAparelho
 import dev.monitorcidadao.core.testing.FakeEntendaRepository
+import dev.monitorcidadao.core.testing.FakePreferenciasRepository
 import dev.monitorcidadao.core.testing.FakePessoaRepository
 import dev.monitorcidadao.core.testing.FakePostsRepository
 import dev.monitorcidadao.core.testing.FakeSeguindoRepository
@@ -17,6 +19,7 @@ import dev.monitorcidadao.domain.PessoaId
 import dev.monitorcidadao.domain.repository.SeguindoRepository
 import dev.monitorcidadao.domain.usecase.ObterPerfil
 import dev.monitorcidadao.domain.usecase.SeguirPessoa
+import dev.monitorcidadao.feature.ajustes.VersaoDoApp
 import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.onCompletion
@@ -45,6 +48,11 @@ class FakeAppDependencies : AppDependencies {
     val entenda = FakeEntendaRepository()
     override val entendaRepository = entenda
     override val esferaDaSessao = EsferaDaSessao()
+    val prefs = FakePreferenciasRepository()
+    override val preferencias = prefs
+    val dados = FakeDadosDoAparelho(aoApagar = { prefs.voltarAoPadrao() })
+    override val dadosDoAparelho = dados
+    override val versaoDoApp = VersaoDoApp("0.1.0", 1)
 }
 
 /**
@@ -77,5 +85,29 @@ class RegistrarComponentActivity : org.junit.rules.TestWatcher() {
                 addCategory(android.content.Intent.CATEGORY_LAUNCHER)
             },
         )
+    }
+}
+
+/** Preferências em memória (o DataStore real tem teste próprio no :core:storage). */
+class MemoriaPreferences : dev.monitorcidadao.core.storage.PreferencesStore {
+    val valores = kotlinx.coroutines.flow.MutableStateFlow<Map<String, Any?>>(emptyMap())
+
+    @Suppress("UNCHECKED_CAST")
+    override fun <T> observe(key: dev.monitorcidadao.core.storage.PreferenceKey<T>): Flow<T> =
+        kotlinx.coroutines.flow.flow { valores.collect { emit((it[key.name] as T?) ?: key.default) } }
+
+    @Suppress("UNCHECKED_CAST")
+    override suspend fun <T> get(key: dev.monitorcidadao.core.storage.PreferenceKey<T>): T = (valores.value[key.name] as T?) ?: key.default
+
+    override suspend fun <T> set(key: dev.monitorcidadao.core.storage.PreferenceKey<T>, value: T) {
+        valores.value = valores.value + (key.name to value)
+    }
+
+    override suspend fun remove(key: dev.monitorcidadao.core.storage.PreferenceKey<*>) {
+        valores.value = valores.value - key.name
+    }
+
+    override suspend fun limpar(manter: (String) -> Boolean) {
+        valores.value = valores.value.filterKeys(manter)
     }
 }

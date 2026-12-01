@@ -4,6 +4,9 @@ import dev.monitorcidadao.core.analytics.AnalyticsSink
 import dev.monitorcidadao.core.featureflags.FeatureFlags
 import dev.monitorcidadao.domain.EsferaDaSessao
 import dev.monitorcidadao.domain.repository.BancadaRepository
+import dev.monitorcidadao.domain.repository.DadosDoAparelho
+import dev.monitorcidadao.domain.repository.PreferenciasRepository
+import dev.monitorcidadao.feature.ajustes.VersaoDoApp
 import dev.monitorcidadao.domain.repository.BuscaRepository
 import dev.monitorcidadao.domain.repository.DinheiroRepository
 import dev.monitorcidadao.domain.repository.EntendaRepository
@@ -32,4 +35,13 @@ interface AppDependencies {
 
     /** Esfera do Entenda guardada na sessão (o processo); o deep link `entenda/{esfera}` também escreve aqui. */
     val esferaDaSessao: EsferaDaSessao
+
+    /** Escolhas da aba Você (avisos, modo dados, tema). O tema da raiz e o Perfil leem daqui. */
+    val preferencias: PreferenciasRepository
+
+    /** "Apagar dados deste aparelho" da aba Você. */
+    val dadosDoAparelho: DadosDoAparelho
+
+    /** Versão e build reais do app (rodapé da aba Você). */
+    val versaoDoApp: VersaoDoApp
 }

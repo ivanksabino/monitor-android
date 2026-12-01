@@ -30,6 +30,8 @@
                 <data android:host="post" />
                 <data android:host="explorar" />
                 <data android:host="entenda" />
+                <data android:host="participe" />
+                <data android:host="voce" />
             </intent-filter>
         </activity>
     </application>

@@ -35,7 +35,8 @@ import dev.monitorcidadao.domain.PessoaId
 import dev.monitorcidadao.domain.PostId
 import dev.monitorcidadao.domain.UF
 import dev.monitorcidadao.feature.ajustes.VoceFactory
-import dev.monitorcidadao.feature.ajustes.VoceScreen
+import dev.monitorcidadao.feature.ajustes.VoceRoute
+import dev.monitorcidadao.feature.ajustes.VoceViewModel
 import dev.monitorcidadao.feature.entenda.EntendaFactory
 import dev.monitorcidadao.feature.entenda.EntendaRoute
 import dev.monitorcidadao.feature.entenda.EntendaViewModel
@@ -51,7 +52,8 @@ import dev.monitorcidadao.feature.feed.FeedFactory
 import dev.monitorcidadao.feature.feed.FeedRoute
 import dev.monitorcidadao.feature.feed.FeedViewModel
 import dev.monitorcidadao.feature.participe.ParticipeFactory
-import dev.monitorcidadao.feature.participe.ParticipeScreen
+import dev.monitorcidadao.feature.participe.ParticipeRoute
+import dev.monitorcidadao.feature.participe.ParticipeViewModel
 import dev.monitorcidadao.feature.perfil.AlertasSheet
 import dev.monitorcidadao.feature.perfil.CompartilharPerfilSheet
 import dev.monitorcidadao.feature.perfil.PerfilFactory
@@ -73,7 +75,8 @@ object AppTags {
  * Implementa as factories de todas as features (arquitetura §4): é o único lugar, junto com o
  * [AppContainer], que conhece implementações concretas, e o único `when` de [Route] → tela.
  * Cada ViewModel nasce no `ViewModelStore` da entrada da pilha (decorator do Navigation 3).
- * [abas] troca de aba a partir de uma tela (card do Entenda no Explorar, link do card do Legislativo no Entenda); no
+ * [abas] troca de aba a partir de uma tela (card do Entenda no Explorar, link do card do Legislativo no Entenda, "pessoas
+ * que você segue" na aba Você); no
  * app é a [AppNavigation].
  */
 class AppFactory(private val deps: AppDependencies, private val abas: SeletorDeAba) :
@@ -93,8 +96,9 @@ class AppFactory(private val deps: AppDependencies, private val abas: SeletorDeA
             // UF validada no deep link; uma rota montada à mão com sigla inválida cai no "em construção".
             is Route.Bancada -> UF.from(route.uf)?.let { makeBancada(it, route.casa, router) } ?: EmConstrucao()
             is Route.EmBreve -> makeEmBreve(route.titulo, router)
-            // Destinos que ainda não têm feature.
+            // Página de leitura do Entenda: também na pilha da aba Você ("Sobre", 05-voce.md).
             is Route.Leitura -> makeLeitura(route.id, router)
+            // Destinos que ainda não têm feature.
             is Route.Tema, Route.Veiculos -> EmConstrucao()
         }
     }
@@ -141,6 +145,7 @@ class AppFactory(private val deps: AppDependencies, private val abas: SeletorDeA
                 featureFlags = deps.featureFlags,
                 secaoInicial = secao,
                 makeDinheiro = ::makeDinheiro,
+                modoDados = deps.preferencias.preferencias.value.modoDados,
             )
         }
         PerfilRoute(viewModel, sheetAberta = router.sheet)
@@ -203,10 +208,26 @@ class AppFactory(private val deps: AppDependencies, private val abas: SeletorDeA
     }
 
     @Composable
-    override fun makeParticipe(router: Router) = ParticipeScreen()
+    override fun makeParticipe(router: Router) {
+        val viewModel = viewModel(key = "participe") { ParticipeViewModel(deps.analytics) }
+        ParticipeRoute(viewModel)
+    }
 
     @Composable
-    override fun makeVoce(router: Router) = VoceScreen()
+    override fun makeVoce(router: Router) {
+        val viewModel = viewModel(key = "voce") {
+            VoceViewModel(
+                preferencias = deps.preferencias,
+                dados = deps.dadosDoAparelho,
+                seguindo = deps.seguindoRepository,
+                router = router,
+                abas = abas,
+                analytics = deps.analytics,
+                versao = deps.versaoDoApp,
+            )
+        }
+        VoceRoute(viewModel)
+    }
 
     @Composable
     override fun makeAlertas(id: PessoaId, router: Router, fechar: () -> Unit) = AlertasSheet(id, fechar)

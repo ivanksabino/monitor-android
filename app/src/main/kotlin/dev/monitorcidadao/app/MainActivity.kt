@@ -1,8 +1,10 @@
 package dev.monitorcidadao.app
 
 import android.content.Intent
+import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
@@ -67,11 +69,30 @@ class MainActivity : ComponentActivity() {
         // Deep link de abertura (monitorcidadao://perfil/{id}); na recriação a pilha já está no ShellViewModel.
         if (savedInstanceState == null) shell.navigation.open(intent?.dataString)
         setContent {
-            MonitorTheme {
+            // Tema da aba Você na raiz: vence o do aparelho (D-37). As barras do sistema acompanham.
+            val escuro = rememberTemaEscuro(container.preferencias)
+            LaunchedEffect(escuro) { aplicarBarrasDoSistema(escuro) }
+            MonitorTheme(darkTheme = escuro) {
                 AnunciarReversoesDaFila(shell.reversoes)
                 MonitorApp(shell.navigation, factory)
             }
         }
+    }
+
+    /**
+     * Edge-to-edge com os ícones da status bar e da barra de navegação no contraste do tema do APP (não do aparelho):
+     * com "Escuro" forçado num aparelho claro, os ícones ficam claros. Os scrims são os padrões do `enableEdgeToEdge`.
+     */
+    private fun aplicarBarrasDoSistema(escuro: Boolean) {
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { escuro },
+            navigationBarStyle = SystemBarStyle.auto(ScrimClaro, ScrimEscuro) { escuro },
+        )
+    }
+
+    private companion object {
+        val ScrimClaro = Color.argb(0xe6, 0xFF, 0xFF, 0xFF)
+        val ScrimEscuro = Color.argb(0x80, 0x1b, 0x1b, 0x1b)
     }
 
     override fun onNewIntent(intent: Intent) {
