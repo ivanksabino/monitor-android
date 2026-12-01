@@ -62,6 +62,11 @@ class FakePessoaRepository(inicial: Map<PessoaId, Pessoa> = emptyMap()) : Pessoa
 
     override suspend fun pessoaSalva(id: PessoaId): Pessoa? = cache.value[id]
 
+    /** "Apagar dados deste aparelho": o cache esvazia e quem observa recebe `null`. */
+    fun apagarCache() {
+        cache.value = emptyMap()
+    }
+
     override fun observarPessoa(id: PessoaId): Flow<Pessoa?> = cache.map { it[id] }.distinctUntilChanged()
 
     override suspend fun revalidarPessoa(id: PessoaId, politica: PoliticaRede): Pessoa {

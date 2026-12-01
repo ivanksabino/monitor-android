@@ -72,6 +72,7 @@ class PerfilViewModelTest {
         pessoaRepo: FakePessoaRepository = pessoas,
         seguindoRepo: SeguindoRepository = seguindo,
         secaoInicial: PerfilSecao = PerfilSecao.Posts,
+        modoDados: Boolean = false,
     ) = PerfilViewModel(
         id = ana,
         obterPerfil = ObterPerfil(pessoaRepo),
@@ -83,6 +84,7 @@ class PerfilViewModelTest {
         featureFlags = flags,
         secaoInicial = secaoInicial,
         makeDinheiro = makeDinheiro,
+        modoDados = modoDados,
     )
 
     private fun PerfilViewModel.carregado() = apply { send(Action.Apareceu) }
@@ -399,6 +401,49 @@ class PerfilViewModelTest {
             assertEquals(Secao.Sobre, awaitItem().secao)
         }
         assertEquals(listOf(AnalyticsEvent.TrocouSecao(Tela.Perfil, "sobre")), analytics.events)
+    }
+
+    @Test
+    fun `cache apagado com o Perfil aberto mantem a pessoa na tela`() = runTest(main.dispatcher) {
+        val vm = viewModel().carregado()
+        assertEquals("Ana Ribeiro", vm.state.value.pessoa?.nome)
+
+        pessoas.apagarCache()
+
+        val s = vm.state.value
+        assertEquals("Ana Ribeiro", s.pessoa?.nome)
+        assertFalse(s.carregando)
+        assertNull(s.erro)
+    }
+
+    // --- Modo dados (05-voce.md) ---
+
+    @Test
+    fun `modo dados ligado e flag ligada abre em Em numeros, sem evento`() = runTest(main.dispatcher) {
+        val vm = viewModel(modoDados = true).carregado()
+        assertEquals(Segmento.EmNumeros, vm.state.value.segmento)
+        assertTrue(analytics.events.none { it is AnalyticsEvent.TrocouSegmento })
+    }
+
+    @Test
+    fun `modo dados ligado com a flag desligada abre em Resumo`() = runTest(main.dispatcher) {
+        flags.set(FeatureFlag.PerfilEmNumeros, false)
+        assertEquals(Segmento.Resumo, viewModel(modoDados = true).state.value.segmento)
+    }
+
+    @Test
+    fun `modo dados desligado abre em Resumo, com a flag ligada ou nao`() = runTest(main.dispatcher) {
+        assertEquals(Segmento.Resumo, viewModel(modoDados = false).state.value.segmento)
+        flags.set(FeatureFlag.PerfilEmNumeros, false)
+        assertEquals(Segmento.Resumo, viewModel(modoDados = false).state.value.segmento)
+    }
+
+    @Test
+    fun `com modo dados, trocar para Resumo dentro do Perfil vale so para a tela`() = runTest(main.dispatcher) {
+        val vm = viewModel(modoDados = true).carregado()
+        vm.send(Action.TocouSegmento(Segmento.Resumo))
+        assertEquals(Segmento.Resumo, vm.state.value.segmento)
+        assertEquals(listOf(AnalyticsEvent.TrocouSegmento(Tela.Perfil, "resumo")), analytics.events.filterIsInstance<AnalyticsEvent.TrocouSegmento>())
     }
 
     @Test

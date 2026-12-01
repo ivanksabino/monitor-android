@@ -61,6 +61,11 @@ class PerfilViewModel(
     secaoInicial: PerfilSecao = PerfilSecao.Posts,
     /** `PerfilFactory.makeDinheiro`; `null` = seção Dinheiro indisponível (chip em "Em breve"). */
     private val makeDinheiro: ((PessoaId) -> DinheiroViewModel)? = null,
+    /**
+     * "Modo dados" da aba Você (05-voce.md), lido na criação da tela: ligado, o Perfil abre em "Em números" (se a flag
+     * `perfil_em_numeros` estiver ligada). Trocar o segmento aqui dentro não muda a preferência.
+     */
+    modoDados: Boolean = false,
 ) : ViewModel() {
 
     /** Segmentado "Resumo | Em números". [chave]: nome estável (analytics), o mesmo do iOS. */
@@ -138,6 +143,7 @@ class PerfilViewModel(
         State(
             carregando = true,
             mostraEmNumeros = featureFlags.isEnabled(FeatureFlag.PerfilEmNumeros),
+            segmento = if (modoDados && featureFlags.isEnabled(FeatureFlag.PerfilEmNumeros)) Segmento.EmNumeros else Segmento.Resumo,
             mostraAlertas = featureFlags.isEnabled(FeatureFlag.Alertas),
             mostraExplicacao = featureFlags.isEnabled(FeatureFlag.ExplicacaoDoPost),
             mostraDinheiro = featureFlags.isEnabled(FeatureFlag.MostraDinheiro) && makeDinheiro != null,
@@ -251,13 +257,20 @@ class PerfilViewModel(
         }
     }
 
-    private fun State.com(c: PerfilCarregado): State = copy(
-        pessoa = c.pessoa,
-        carregando = c.pessoa == null && c.revalidando,
-        erro = if (c.pessoa == null) c.erro else null,
-        revalidando = c.pessoa != null && c.revalidando,
-        mostrandoDadosSalvos = c.mostrandoDadosSalvos,
-    )
+    /**
+     * Cache apagado com a tela aberta ("Apagar dados deste aparelho", aba Você): o banco emite `null`, mas a pessoa que
+     * já está na tela fica (a próxima revalidação grava de novo).
+     */
+    private fun State.com(c: PerfilCarregado): State {
+        val naTela = c.pessoa ?: pessoa
+        return copy(
+            pessoa = naTela,
+            carregando = naTela == null && c.revalidando,
+            erro = if (naTela == null) c.erro else null,
+            revalidando = naTela != null && c.revalidando,
+            mostrandoDadosSalvos = naTela != null && c.erro != null,
+        )
+    }
 
     private fun tocouSeguir() {
         val atual = _state.value
