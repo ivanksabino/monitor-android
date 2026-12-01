@@ -52,6 +52,9 @@ interface PreferencesStore {
     suspend fun <T> get(key: PreferenceKey<T>): T
     suspend fun <T> set(key: PreferenceKey<T>, value: T)
     suspend fun remove(key: PreferenceKey<*>)
+
+    /** Apaga todas as preferências, menos as de nome em que [manter] devolve `true` (ex.: chaves de Debug). */
+    suspend fun limpar(manter: (String) -> Boolean = { false })
 }
 
 class DataStorePreferencesStore(private val dataStore: DataStore<Preferences>) : PreferencesStore {
@@ -67,15 +70,30 @@ class DataStorePreferencesStore(private val dataStore: DataStore<Preferences>) :
     override suspend fun remove(key: PreferenceKey<*>) {
         dataStore.edit { it.remove(key.raw) }
     }
+
+    override suspend fun limpar(manter: (String) -> Boolean) {
+        dataStore.edit { prefs -> prefs.asMap().keys.filterNot { manter(it.name) }.forEach { prefs.remove(it) } }
+    }
 }
 
-enum class TemaPreferido { Sistema, Claro, Escuro }
-
-/** Catálogo das preferências do app. */
+/** Catálogo das preferências do app. Nomes iguais aos do iOS (`UserDefaults`), 05-voce.md. */
 object AppPreferences {
-    val tema = PreferenceKey.enum("tema", TemaPreferido.Sistema)
+    /** Tema da aba Você: `auto` | `claro` | `escuro` (o app converte para o `Tema` do Domain). */
+    val tema = PreferenceKey.string("tema", "auto")
     val ultimaAba = PreferenceKey.string("ultima_aba", "inicio")
 
     /** "Seu estado" do Explorar: sigla da UF (`PB`); vazio = ainda não escolhido (03-explorar.md). */
     val explorarUf = PreferenceKey.string("explorar_uf", "")
+
+    // Aba Você (05-voce.md): só a escolha fica salva; os padrões são os de fábrica.
+    val notifVotos = PreferenceKey.boolean("notif_votos", true)
+    val notifGastos = PreferenceKey.boolean("notif_gastos", true)
+    val notifResumo = PreferenceKey.boolean("notif_resumo", false)
+    val modoDados = PreferenceKey.boolean("modo_dados", false)
+
+    /**
+     * Chaves de Debug (D-21: `fixtures*`, `ff_<flag>`) que o "Apagar dados deste aparelho" não apaga (D-37). Hoje
+     * esses controles chegam por intent extra e ficam na memória; a regra protege se um dia forem gravados.
+     */
+    fun ehDeDebug(nome: String): Boolean = nome.startsWith("fixtures") || nome.startsWith("ff_")
 }
