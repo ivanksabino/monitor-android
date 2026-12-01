@@ -4,6 +4,7 @@ import dev.monitorcidadao.domain.AppException
 import dev.monitorcidadao.domain.Bancada
 import dev.monitorcidadao.domain.Casa
 import dev.monitorcidadao.domain.DinheiroDaPessoa
+import dev.monitorcidadao.domain.Notificacao
 import dev.monitorcidadao.domain.Paginator
 import dev.monitorcidadao.domain.Pessoa
 import dev.monitorcidadao.domain.PessoaId
@@ -11,8 +12,11 @@ import dev.monitorcidadao.domain.PessoaComPresenca
 import dev.monitorcidadao.domain.PessoaResumo
 import dev.monitorcidadao.domain.Post
 import dev.monitorcidadao.domain.PostId
+import dev.monitorcidadao.domain.PreferenciasDoAparelho
+import dev.monitorcidadao.domain.Tema
 import dev.monitorcidadao.domain.UF
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.StateFlow
 
 // Interfaces que o Domain exige; as implementações concretas ficam no Data.
 // Falhas chegam como [AppException] (erro de rede nunca sai do Data).
@@ -162,4 +166,26 @@ interface PreferenciaDeUF {
     suspend fun ufSalva(): UF?
 
     suspend fun salvar(uf: UF)
+}
+
+/**
+ * Escolhas deste aparelho da aba Você (notificações, modo dados, tema), guardadas só no aparelho. [preferencias] tem
+ * sempre um valor (os padrões até a primeira leitura): quem precisa dele na hora (Perfil, tema da raiz) lê `.value`.
+ */
+interface PreferenciasRepository {
+    val preferencias: StateFlow<PreferenciasDoAparelho>
+
+    suspend fun salvarNotificacao(tipo: Notificacao, ligada: Boolean)
+
+    suspend fun salvarModoDados(ligado: Boolean)
+
+    suspend fun salvarTema(tema: Tema)
+}
+
+/**
+ * "Apagar dados deste aparelho" (05-voce.md, D-37): cache (perfis, posts, dinheiro, bancada, conteúdo), imagens e
+ * preferências, menos as chaves de Debug. Quem você segue e a fila de envio ficam.
+ */
+fun interface DadosDoAparelho {
+    suspend fun apagar()
 }

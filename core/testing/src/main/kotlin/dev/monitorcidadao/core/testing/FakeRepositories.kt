@@ -139,5 +139,12 @@ class FakeSeguindoRepository : SeguindoRepository {
         resposta?.let { throw AppException(it) }
     }
 
-    override suspend fun importarSeNecessario() = Unit
+    /** O que a importação de `GET /v1/seguindo` faz (padrão: nada, como já importada). */
+    var importarCom: suspend () -> Unit = {}
+    var importacoes = 0
+
+    override suspend fun importarSeNecessario() {
+        importacoes++
+        importarCom()
+    }
 }
