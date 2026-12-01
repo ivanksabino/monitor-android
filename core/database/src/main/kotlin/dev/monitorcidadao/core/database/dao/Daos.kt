@@ -245,3 +245,27 @@ abstract class FilaEnvioDao {
         return atual.estadoNoServidor
     }
 }
+
+/**
+ * "Apagar dados deste aparelho" (05-voce.md, D-37): esvazia as tabelas de cache numa transação. `seguido`,
+ * `fila_envio` e `controle` (a marca de importação dos seguidos) ficam: são dados de quem você segue, não cache.
+ */
+@Dao
+abstract class LimpezaDao {
+    @Query("DELETE FROM pessoa") protected abstract suspend fun apagarPessoas()
+    @Query("DELETE FROM post") protected abstract suspend fun apagarPosts()
+    @Query("DELETE FROM feed_pagina") protected abstract suspend fun apagarPaginas()
+    @Query("DELETE FROM dinheiro") protected abstract suspend fun apagarDinheiro()
+    @Query("DELETE FROM bancada") protected abstract suspend fun apagarBancadas()
+    @Query("DELETE FROM conteudo") protected abstract suspend fun apagarConteudo()
+
+    @Transaction
+    open suspend fun apagarCache() {
+        apagarPessoas()
+        apagarPosts()
+        apagarPaginas()
+        apagarDinheiro()
+        apagarBancadas()
+        apagarConteudo()
+    }
+}

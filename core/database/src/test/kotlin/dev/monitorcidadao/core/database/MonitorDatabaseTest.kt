@@ -1,7 +1,10 @@
 package dev.monitorcidadao.core.database
 
 import app.cash.turbine.test
+import dev.monitorcidadao.core.database.entity.BancadaEntity
 import dev.monitorcidadao.core.database.entity.BlocoColuna
+import dev.monitorcidadao.core.database.entity.ConteudoEntity
+import dev.monitorcidadao.core.database.entity.DinheiroEntity
 import dev.monitorcidadao.core.database.entity.MandatoColunas
 import dev.monitorcidadao.core.database.entity.NumerosColunas
 import dev.monitorcidadao.core.database.entity.PessoaEntity
@@ -142,6 +145,29 @@ class MonitorDatabaseTest {
         assertTrue(dao.importado())
         dao.observarSeguindo("a").test { assertEquals(false, awaitItem()); cancelAndIgnoreRemainingEvents() }
         dao.observarSeguindo("b").test { assertEquals(true, awaitItem()); cancelAndIgnoreRemainingEvents() }
+    }
+
+    @Test
+    fun `apagar cache esvazia perfis, posts, dinheiro, bancada e conteudo e mantem seguidos, fila e importacao`() = runTest {
+        db.pessoaDao().salvar(pessoa(presenca = 92))
+        db.feedDao().salvarPagina("pessoa:a", null, null, listOf(post("1")), 1)
+        db.dinheiroDao().salvar(DinheiroEntity("cam-1001", 2027, "{}", "2027-03-12T18:40:00-03:00"))
+        db.bancadaDao().salvar(BancadaEntity("PB", "camara", 1, "[]", null, null, 1))
+        db.conteudoDao().salvar(ConteudoEntity("/v1/entenda", "{}", 1))
+        db.seguidoDao().importar(listOf(seguido("a", "Ana", true)))
+        db.filaEnvioDao().enfileirar("b", seguir = true, estadoNoServidor = false, agora = 1)
+
+        db.limpezaDao().apagarCache()
+
+        db.pessoaDao().observar("cam-1001").test { assertNull(awaitItem()); cancelAndIgnoreRemainingEvents() }
+        assertNull(db.feedDao().ler("pessoa:a"))
+        assertNull(db.feedDao().post("1"))
+        db.dinheiroDao().observar("cam-1001").test { assertNull(awaitItem()); cancelAndIgnoreRemainingEvents() }
+        assertNull(db.bancadaDao().ler("PB", "camara"))
+        assertNull(db.conteudoDao().ler("/v1/entenda"))
+        db.seguidoDao().observarSeguidos().test { assertEquals(listOf("a"), awaitItem().map { it.pessoaId }); cancelAndIgnoreRemainingEvents() }
+        assertTrue(db.seguidoDao().importado())
+        assertEquals(listOf("b"), db.filaEnvioDao().pendentes().map { it.pessoaId })
     }
 
     @Test

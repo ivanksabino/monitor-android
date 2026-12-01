@@ -12,6 +12,7 @@ import dev.monitorcidadao.core.database.dao.ConteudoDao
 import dev.monitorcidadao.core.database.dao.DinheiroDao
 import dev.monitorcidadao.core.database.dao.FeedDao
 import dev.monitorcidadao.core.database.dao.FilaEnvioDao
+import dev.monitorcidadao.core.database.dao.LimpezaDao
 import dev.monitorcidadao.core.database.dao.PessoaDao
 import dev.monitorcidadao.core.database.dao.SeguidoDao
 import dev.monitorcidadao.core.database.entity.BancadaEntity
@@ -50,6 +51,7 @@ abstract class MonitorDatabase : RoomDatabase() {
     abstract fun dinheiroDao(): DinheiroDao
     abstract fun bancadaDao(): BancadaDao
     abstract fun conteudoDao(): ConteudoDao
+    abstract fun limpezaDao(): LimpezaDao
 
     companion object {
         const val VERSAO = 4
