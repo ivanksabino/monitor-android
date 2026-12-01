@@ -1,6 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Feature Participe. Locale base do app: pt-BR. -->
+<!-- Feature Participe (tela 06, "Em breve" no MVP). Locale base do app: pt-BR. -->
 <resources>
     <string name="participe_titulo">Participe</string>
-    <string name="participe_em_construcao">Em construção</string>
+    <string name="participe_subtitulo">Sua opinião conta. A gente mostra para onde ela vai.</string>
+
+    <!-- Card "Em breve" -->
+    <string name="participe_em_breve_chip">Em breve</string>
+    <string name="participe_em_breve_titulo">Consultas sobre os projetos</string>
+    <string name="participe_em_breve_texto">Aqui você vai poder dizer o que acha dos projetos que estão em votação e ver o total das respostas. Sua resposta vai ser privada: a gente mostra só a soma.</string>
+    <string name="participe_em_breve_nota">Opinião, não pesquisa: sem valor estatístico. Não é plebiscito oficial.</string>
+
+    <!-- Mais jeitos de agir -->
+    <string name="participe_mais_jeitos">Mais jeitos de agir</string>
+    <string name="participe_camara_titulo">Opinar na enquete oficial da Câmara</string>
+    <string name="participe_camara_sub">Cada projeto tem a sua, no site da Câmara</string>
+    <string name="participe_senado_titulo">Propor uma ideia de lei</string>
+    <string name="participe_senado_sub">No e-Cidadania do Senado; com 20 mil apoios, vira sugestão</string>
+    <!-- D-33: texto visível primeiro, aviso no fim. -->
+    <string name="participe_link_falado">%1$s. %2$s. Abre fora do app</string>
 </resources>
