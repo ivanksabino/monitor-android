@@ -1,5 +1,7 @@
 package dev.monitorcidadao.core.imageloader
 
+import coil3.SingletonImageLoader
+import coil3.annotation.DelicateCoilApi
 import coil3.request.CachePolicy
 import coil3.request.ImageRequest
 import kotlinx.coroutines.test.runTest
@@ -51,6 +53,26 @@ class RemoteImageLoaderTest {
 
         assertEquals(1, chamadas.get())
         assertEquals(listOf("https://img.monitorcidadao.invalid/avatar/cam-1001.png"), urls)
+    }
+
+    @OptIn(DelicateCoilApi::class)
+    @Test
+    fun `limpar cache apaga memoria e disco e a imagem volta a passar pelo cliente`() = runTest {
+        val context = RuntimeEnvironment.getApplication()
+        SingletonImageLoader.reset()
+        RemoteImageLoader.install(context) { client }
+        val pedido = ImageRequest.Builder(context).data("https://img.monitorcidadao.invalid/avatar/cam-1002.png").build()
+        val loader = SingletonImageLoader.get(context)
+
+        loader.execute(pedido)
+        loader.execute(pedido)
+        assertEquals("a segunda vem do cache", 1, chamadas.get())
+
+        RemoteImageLoader.limparCache(context)
+        loader.execute(pedido)
+
+        assertEquals(2, chamadas.get())
+        SingletonImageLoader.reset()
     }
 
     private companion object {

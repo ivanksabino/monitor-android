@@ -44,6 +44,16 @@ object RemoteImageLoader {
         SingletonImageLoader.setSafe { create(context, callFactory) }
     }
 
+    /**
+     * Apaga as imagens em cache (memória e disco) do carregador global ("Apagar dados deste aparelho", 05-voce.md).
+     * Mexe no disco: chamar fora da thread principal.
+     */
+    fun limparCache(context: Context) {
+        val loader = SingletonImageLoader.get(context.applicationContext)
+        loader.memoryCache?.clear()
+        loader.diskCache?.clear()
+    }
+
     fun create(context: Context, callFactory: () -> Call.Factory): ImageLoader =
         ImageLoader.Builder(context.applicationContext)
             .components { add(OkHttpNetworkFetcherFactory(callFactory = callFactory)) }
