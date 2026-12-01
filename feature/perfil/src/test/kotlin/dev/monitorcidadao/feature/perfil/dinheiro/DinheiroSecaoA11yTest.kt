@@ -188,12 +188,12 @@ class DinheiroSecaoA11yTest {
     }
 
     @Test
-    fun `ver notas e link com o nome visivel, papel de botao e acao abrir no navegador`() {
+    fun `ver notas e link com o texto primeiro e Abre fora do app no fim (D-33) e papel de botao`() {
         setContent()
 
-        val link = no(DinheiroTags.VER_NOTAS, "Ver as 214 notas na Câmara")
+        val link = no(DinheiroTags.VER_NOTAS, "Ver as 214 notas na Câmara. Abre fora do app")
         assertEquals("android.widget.Button", link.className?.toString())
-        assertEquals("abrir no navegador", link.actionList.first { it.id == AccessibilityNodeInfo.ACTION_CLICK }.label?.toString())
+        assertEquals(null, link.actionList.first { it.id == AccessibilityNodeInfo.ACTION_CLICK }.label)
         rule.onNodeWithTag(DinheiroTags.VER_NOTAS).performClick()
         assertEquals(listOf<Action>(Action.TocouVerNotas), acoes)
     }
@@ -234,7 +234,7 @@ class DinheiroSecaoA11yTest {
         val senadora = Amostras.pessoa(id = PessoaId("sen-2001"), nome = "Lúcia Farias").copy(cargo = Cargo.Senadora)
         setContent(conteudo.copy(dinheiro = lucia), perfil.copy(pessoa = senadora))
 
-        no(DinheiroTags.VER_NOTAS, "Ver as 176 notas no Senado")
+        no(DinheiroTags.VER_NOTAS, "Ver as 176 notas no Senado. Abre fora do app")
         no(DinheiroTags.patrimonio(2026), "980 mil reais, declarado ao TSE na eleição de 2026")
         rule.onNodeWithTag(DinheiroTags.patrimonio(2022)).assertDoesNotExist()
         rule.onNodeWithTag(DinheiroTags.PATRIMONIO_NOTA)

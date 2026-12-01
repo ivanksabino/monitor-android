@@ -120,8 +120,8 @@
     <!-- Seção Dinheiro: componentes -->
     <!-- NoteCard: "Como ler. Cota não é salário. …" -->
     <string name="ds_nota_a11y">%1$s. %2$s</string>
-    <!-- Ação do link para fora do app (TalkBack: "toque duas vezes para abrir no navegador") -->
-    <string name="ds_link_abrir_no_navegador">abrir no navegador</string>
+    <!-- Nome do link para fora do app (D-33): texto visível primeiro, aviso no fim. -->
+    <string name="ds_link_abre_fora">%1$s. Abre fora do app</string>
 
     <!-- Estados genéricos -->
     <string name="ds_carregando">Carregando</string>

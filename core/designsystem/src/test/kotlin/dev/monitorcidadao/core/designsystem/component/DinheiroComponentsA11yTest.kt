@@ -201,16 +201,16 @@ class DinheiroComponentsA11yTest {
     }
 
     @Test
-    fun `ExternalLinkRow tem nome visivel, papel de botao, acao abrir no navegador e 48 dp`() {
+    fun `ExternalLinkRow tem o texto visivel primeiro e Abre fora do app no fim (D-33), papel de botao, sem dica extra e 48 dp`() {
         var toques = 0
         setContent { ExternalLinkRow("Ver as 214 notas na Câmara", onClick = { toques++ }, modifier = Modifier.testTag("link")) }
 
         val no = rule.noDeAcessibilidade("link")
-        assertEquals("Ver as 214 notas na Câmara", no.text?.toString())
+        assertEquals("Ver as 214 notas na Câmara. Abre fora do app", no.contentDescription?.toString())
         assertEquals("android.widget.Button", no.className?.toString())
         assertEquals(0, no.childCount)
         val acao = no.actionList.first { it.id == AccessibilityNodeInfo.ACTION_CLICK }
-        assertEquals("abrir no navegador", acao.label?.toString())
+        assertEquals("sem dica extra repetindo o aviso", null, acao.label)
         rule.onNodeWithTag("link").assertHeightIsAtLeast(48.dp).performClick()
         assertEquals(1, toques)
     }

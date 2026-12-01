@@ -40,14 +40,11 @@ data class MonitorColors(
     /** `text/warning` (D-34): rótulo "Não faz" do Entenda. Mesmos valores de `signal/gasto`. */
     val textWarning: Color = if (isDark) Color(0xFFFDBA8C) else Color(0xFF9A3412),
     /**
-     * `bg/inverse` (D-34): card escuro "Mito ou verdade?" do Entenda. Claro #15171A; escuro #2C2F33, com borda
-     * `line/border` para se separar do fundo. Textos sobre ele (valores da prancha, iguais nos dois temas; contraste
-     * ≥ 4,5:1 medido em teste): pergunta [inverseInk], resposta [inverseBody] e overline [inverseMuted].
+     * `bg/inverse` (D-34): card escuro "Mito ou verdade?" do Entenda. Claro #15171A; escuro #2C2F33, com borda de 1 em
+     * `graph/neutral` (a `line/border` do escuro tem a mesma cor do fundo). Texto sobre ele: `data/ink` (pergunta e
+     * resposta) e `data/muted` (overline); contraste ≥ 4,5:1 medido em teste.
      */
     val bgInverse: Color = if (isDark) Color(0xFF2C2F33) else Color(0xFF15171A),
-    val inverseInk: Color = Color(0xFFFFFFFF),
-    val inverseBody: Color = Color(0xFFE4E5E7),
-    val inverseMuted: Color = Color(0xFFC9CCD1),
 ) {
     companion object {
         val Light = MonitorColors(

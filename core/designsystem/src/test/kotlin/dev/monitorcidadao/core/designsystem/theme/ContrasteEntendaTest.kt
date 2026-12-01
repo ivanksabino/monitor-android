@@ -23,7 +23,7 @@ class ContrasteEntendaTest {
     @Test
     fun `mito - pergunta, resposta e overline com pelo menos 4,5 para 1 nos dois temas`() {
         temas.forEach { c ->
-            listOf(c.inverseInk, c.inverseBody, c.inverseMuted).forEach { texto ->
+            listOf(c.dataInk, c.dataMuted).forEach { texto ->
                 val r = contraste(texto, c.bgInverse)
                 assertTrue(r >= 4.5, "texto $texto sobre ${c.bgInverse} (dark=${c.isDark}): $r")
             }
@@ -50,5 +50,8 @@ class ContrasteEntendaTest {
         assertEquals(MonitorColors.Dark.signalGasto, MonitorColors.Dark.textWarning)
         assertEquals(Color(0xFF15171A), MonitorColors.Light.bgInverse)
         assertEquals(Color(0xFF2C2F33), MonitorColors.Dark.bgInverse)
+        // Borda do mito no escuro: graph/neutral (a line/border do escuro é igual ao fundo).
+        assertEquals(MonitorColors.Dark.border, MonitorColors.Dark.bgInverse)
+        assertEquals(Color(0xFF6B7079), MonitorColors.Dark.graphNeutral)
     }
 }

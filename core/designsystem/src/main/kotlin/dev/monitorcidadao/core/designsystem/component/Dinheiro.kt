@@ -208,20 +208,22 @@ fun NoteCard(overline: String, text: String, modifier: Modifier = Modifier) {
 }
 
 /**
- * Link para fora do app ("Ver as 214 notas na Câmara"). O nome é o texto visível (WCAG 2.5.3); papel de botão
- * com a ação "abrir no navegador" (o Compose não tem papel de link). Ícone de seta diagonal decorativo. 48 dp.
+ * Link para fora do app ("Ver as 214 notas na Câmara"). Nome = texto visível primeiro e o aviso no fim, "Ver as 214
+ * notas na Câmara. Abre fora do app" (D-33, WCAG 2.5.3), sem dica extra repetindo o aviso; papel de botão (o Compose
+ * não tem papel de link). Ícone de seta diagonal decorativo. 48 dp.
  */
 @Composable
 fun ExternalLinkRow(title: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val colors = Monitor.colors
+    val falado = stringResource(R.string.ds_link_abre_fora, title)
     Row(
         modifier = modifier
             .fillMaxWidth()
             .defaultMinSize(minHeight = MonitorTouch.minTarget)
             .drawBehind { drawLine(colors.border, Offset(0f, 0f), Offset(size.width, 0f), 1.dp.toPx()) }
-            .clickable(role = Role.Button, onClickLabel = stringResource(R.string.ds_link_abrir_no_navegador), onClick = onClick)
+            .clickable(role = Role.Button, onClick = onClick)
             // testTag, nome, papel e ação no MESMO nó; os filhos saem da árvore (BUG-006).
-            .clearAndSetSemantics { this.text = AnnotatedString(title) },
+            .clearAndSetSemantics { contentDescription = falado },
         horizontalArrangement = Arrangement.spacedBy(MonitorSpacing.sm),
         verticalAlignment = Alignment.CenterVertically,
     ) {

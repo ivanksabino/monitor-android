@@ -457,7 +457,8 @@ private fun BlocoEmLinha(bloco: BlocoEntenda, modifier: Modifier = Modifier) {
 }
 
 /**
- * "Mito ou verdade?": card escuro (`bg/inverse`, D-34: #15171A no claro, #2C2F33 com borda `line/border` no escuro).
+ * "Mito ou verdade?": card escuro (`bg/inverse`, D-34: #15171A no claro, #2C2F33 com borda `graph/neutral` no escuro;
+ * texto `data/ink`, overline `data/muted`).
  * Overline + pergunta = UM cabeçalho h2; a resposta logo depois. Contraste ≥ 4,5:1 medido em teste.
  */
 @Composable
@@ -471,15 +472,15 @@ private fun CartaoMito(mito: MitoOuVerdade, modifier: Modifier = Modifier) {
             .fillMaxWidth()
             .clip(shape)
             .background(colors.bgInverse)
-            .then(if (colors.isDark) Modifier.border(MonitorSize.cardBorder, colors.border, shape) else Modifier)
+            .then(if (colors.isDark) Modifier.border(MonitorSize.cardBorder, colors.graphNeutral, shape) else Modifier)
             .padding(MonitorSpacing.lg),
     ) {
         Column(Modifier.testTag(EntendaTags.MITO).a11yHeading(stringResource(R.string.entenda_mito_falado, overline, mito.pergunta))) {
-            Text(overline.uppercase(locale), style = EntendaType.overline, color = colors.inverseMuted)
-            Text(mito.pergunta, style = EntendaType.pergunta, color = colors.inverseInk, modifier = Modifier.padding(top = 6.dp))
+            Text(overline.uppercase(locale), style = EntendaType.overline, color = colors.dataMuted)
+            Text(mito.pergunta, style = EntendaType.pergunta, color = colors.dataInk, modifier = Modifier.padding(top = 6.dp))
         }
         if (mito.resposta.isNotBlank()) {
-            Text(mito.resposta, style = MonitorType.body, color = colors.inverseBody, modifier = Modifier.padding(top = MonitorSpacing.sm))
+            Text(mito.resposta, style = MonitorType.body, color = colors.dataInk, modifier = Modifier.padding(top = MonitorSpacing.sm))
         }
     }
 }
