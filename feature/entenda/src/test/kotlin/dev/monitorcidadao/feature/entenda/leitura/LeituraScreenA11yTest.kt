@@ -83,10 +83,10 @@ class LeituraScreenA11yTest {
     }
 
     @Test
-    fun `fontes sao botoes Abre fora do app e o rodape traz a data por extenso`() {
+    fun `fontes sao botoes com o texto primeiro e Abre fora do app no fim (D-33) e o rodape traz a data por extenso`() {
         setContent()
-        no(LeituraTags.fonte(1), "Abre fora do app: Constituição Federal", "android.widget.Button")
-        no(LeituraTags.fonte(2), "Abre fora do app: Lei de Acesso à Informação (Lei 12.527/2011)")
+        no(LeituraTags.fonte(1), "Constituição Federal. Abre fora do app", "android.widget.Button")
+        no(LeituraTags.fonte(2), "Lei de Acesso à Informação (Lei 12.527/2011). Abre fora do app")
         rule.onNodeWithTag(LeituraTags.fonte(1)).assertHeightIsAtLeast(48.dp).performClick()
         assertEquals(listOf<Action>(Action.TocouFonte("https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm")), acoes)
         no(LeituraTags.ATUALIZADO, "Atualizado em 12 de março de 2027")
@@ -119,6 +119,6 @@ class LeituraScreenA11yTest {
         val largura = rule.onRoot().fetchSemanticsNode().boundsInRoot.width
         listOf(LeituraTags.TITULO, LeituraTags.fonte(1), LeituraTags.fonte(2), LeituraTags.ATUALIZADO)
             .forEach { assertTrue("$it dentro da largura", rule.onNodeWithTag(it).fetchSemanticsNode().boundsInRoot.right <= largura + 0.5f) }
-        no(LeituraTags.fonte(2), "Abre fora do app: Lei de Acesso à Informação (Lei 12.527/2011)")
+        no(LeituraTags.fonte(2), "Lei de Acesso à Informação (Lei 12.527/2011). Abre fora do app")
     }
 }

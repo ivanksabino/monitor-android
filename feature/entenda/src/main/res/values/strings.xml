@@ -49,6 +49,7 @@
     <string name="leitura_carregando">Carregando a leitura</string>
     <string name="leitura_erro">Não foi possível carregar a leitura.</string>
     <string name="leitura_fonte">Fonte:</string>
-    <string name="leitura_abre_fora">Abre fora do app: %1$s</string>
+    <!-- D-33: texto visível primeiro, aviso no fim. -->
+    <string name="leitura_abre_fora">%1$s. Abre fora do app</string>
     <string name="leitura_atualizado_em">Atualizado em %1$s</string>
 </resources>

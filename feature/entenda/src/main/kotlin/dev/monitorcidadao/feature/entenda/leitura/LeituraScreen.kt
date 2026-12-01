@@ -94,7 +94,7 @@ fun LeituraRoute(viewModel: LeituraViewModel) {
 
 /**
  * Voltar visível (primeiro foco, a11y §1, como Post e Bancada), título h1, seções h2 com parágrafos e itens, e o
- * rodapé "Fonte:" com os links externos ("Abre fora do app: …") e "Atualizado em …". Texto em `body`, quebra de linha
+ * rodapé "Fonte:" com os links externos ("… . Abre fora do app", D-33) e "Atualizado em …". Texto em `body`, quebra de linha
  * natural (sem corte nem rolagem horizontal em fonte 200%).
  */
 @Composable
@@ -155,7 +155,7 @@ private fun Bloco(bloco: BlocoLeitura) {
     }
 }
 
-/** "Fonte:" + um botão por link externo ("Abre fora do app: Constituição Federal") e "Atualizado em 12 de março de 2027". */
+/** "Fonte:" + um botão por link externo ("Constituição Federal. Abre fora do app", D-33) e "Atualizado em 12 de março de 2027". */
 @Composable
 private fun Rodape(leitura: Leitura, send: (Action) -> Unit) {
     val colors = Monitor.colors
@@ -164,7 +164,8 @@ private fun Rodape(leitura: Leitura, send: (Action) -> Unit) {
         if (leitura.fontes.isNotEmpty()) {
             Text(stringResource(R.string.leitura_fonte), style = MonitorType.label, color = colors.ink)
             leitura.fontes.forEachIndexed { i, fonte ->
-                val falado = stringResource(R.string.leitura_abre_fora, fonte.texto)
+                // Sem ponto duplo quando o texto do servidor já termina em ponto.
+                val falado = stringResource(R.string.leitura_abre_fora, fonte.texto.trimEnd().trimEnd('.'))
                 val abrir = { send(Action.TocouFonte(fonte.url)) }
                 Row(
                     modifier = Modifier
