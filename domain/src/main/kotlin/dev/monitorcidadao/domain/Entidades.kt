@@ -37,31 +37,47 @@ data class PessoaResumo(
     val iniciais: String,
 )
 
-data class Mandato(val inicio: Int, val fim: Int, val numero: Int)
+/** [numero] (1º, 2º…) é `null` quando o servidor ainda não sabe (D-39). */
+data class Mandato(val inicio: Int, val fim: Int, val numero: Int? = null)
 
-/** Resumo do mandato no ano corrente (grade "Resumo" do Perfil). */
+/**
+ * Resumo do mandato no ano corrente (grade "Resumo" do Perfil). `null` = o servidor ainda não tem o dado (D-39):
+ * a tela esconde o card. Zero é um número de verdade e continua aparecendo.
+ */
 data class ResumoMandato(
-    val ano: Int,
-    val presencaPct: Int,
-    val projetosApresentados: Int,
-    val cota: Dinheiro,
-    val emendasIndicadas: Dinheiro,
-)
+    val ano: Int? = null,
+    val presencaPct: Int? = null,
+    val projetosApresentados: Int? = null,
+    val cota: Dinheiro? = null,
+    val emendasIndicadas: Dinheiro? = null,
+) {
+    /** Algum card para mostrar; o [ano] sozinho não conta (D-39). */
+    val temNumero: Boolean
+        get() = presencaPct != null || projetosApresentados != null || cota != null || emendasIndicadas != null
+}
 
 /** Patrimônio declarado ao TSE num ano de eleição. */
 data class Patrimonio(val ano: Int, val valor: Dinheiro)
 
-/** Painel "Em números" do Perfil. */
+/** Painel "Em números" do Perfil. `null` (ou lista vazia) = o servidor ainda não tem o dado (D-39). */
 data class NumerosMandato(
     /** Últimas sessões, da mais antiga para a mais recente (`true` = presente). */
-    val presencaUltimas: List<Boolean>,
-    val cota: Dinheiro,
-    val emendasPagas: Dinheiro,
-    val emendasIndicadas: Dinheiro,
-    val patrimonioTse: Patrimonio,
-    val votouComPartidoPct: Int,
-    val fontes: List<String>,
+    val presencaUltimas: List<Boolean> = emptyList(),
+    val cota: Dinheiro? = null,
+    val emendasPagas: Dinheiro? = null,
+    /** Só complementa a linha das pagas ("pagas / indicadas"): sem [emendasPagas] não há linha. */
+    val emendasIndicadas: Dinheiro? = null,
+    val patrimonioTse: Patrimonio? = null,
+    val votouComPartidoPct: Int? = null,
+    val fontes: List<String> = emptyList(),
 ) {
+    /** Alguma linha chave/valor para mostrar. */
+    val temLinha: Boolean
+        get() = cota != null || emendasPagas != null || patrimonioTse != null || votouComPartidoPct != null
+
+    /** A grade de presença ou alguma linha; as [fontes] sozinhas não contam (D-39). */
+    val temNumero: Boolean get() = presencaUltimas.isNotEmpty() || temLinha
+
     val presencas: Int get() = presencaUltimas.count { it }
 
     /** Posições (1-based, da mais antiga) das sessões com falta. Ex.: `[6, 15]`. */
@@ -78,8 +94,8 @@ data class Pessoa(
     val iniciais: String,
     val emExercicio: Boolean,
     val mandato: Mandato,
-    val resumo: ResumoMandato,
-    val numeros: NumerosMandato,
+    val resumo: ResumoMandato = ResumoMandato(),
+    val numeros: NumerosMandato = NumerosMandato(),
     val atualizadoEm: OffsetDateTime,
 ) {
     fun paraResumo(): PessoaResumo = PessoaResumo(id, nome, cargo, partido, uf, iniciais)

@@ -75,6 +75,7 @@ object PerfilTags {
     const val SEGMENTO_RESUMO = "perfil_segmento_resumo"
     const val SEGMENTO_NUMEROS = "perfil_segmento_numeros"
     const val PRESENCA = "perfil_presenca"
+    const val NUMEROS_INDISPONIVEIS = "perfil_numeros_indisponiveis"
     const val LISTA = "perfil_lista"
     const val CARREGANDO = "perfil_carregando"
     const val ERRO_TENTAR = "perfil_erro_tentar"

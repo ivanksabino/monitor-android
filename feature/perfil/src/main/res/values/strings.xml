@@ -27,6 +27,8 @@
 
     <!-- Resumo -->
     <string name="perfil_resumo_titulo">Resumo do mandato em %1$d</string>
+    <!-- Sem o ano (o servidor ainda não tem, D-39) os textos ficam sem ele. -->
+    <string name="perfil_resumo_titulo_sem_ano">Resumo do mandato</string>
     <string name="perfil_stat_presenca_legenda">de presença</string>
     <string name="perfil_stat_presenca_a11y">%1$s de presença</string>
     <plurals name="perfil_stat_projetos_legenda">
@@ -39,17 +41,25 @@
     </plurals>
     <string name="perfil_stat_cota_legenda">da cota em %1$d</string>
     <string name="perfil_stat_cota_a11y">%1$s da cota em %2$d</string>
+    <string name="perfil_stat_cota_legenda_sem_ano">da cota</string>
+    <string name="perfil_stat_cota_a11y_sem_ano">%1$s da cota</string>
     <string name="perfil_stat_emendas_legenda">em emendas indicadas</string>
     <string name="perfil_stat_emendas_a11y">%1$s em emendas indicadas</string>
+
+    <!-- Segmento sem nenhum número (D-39) -->
+    <string name="perfil_numeros_indisponiveis">Ainda não temos estes números.</string>
 
     <!-- Em números (chaves técnicas no visual, texto humano para o leitor) -->
     <string name="perfil_numeros_titulo">Números do mandato</string>
     <string name="perfil_numeros_presenca_overline">Presença · últimas %1$d sessões</string>
     <string name="perfil_numeros_cota_chave" translatable="false">cota_%1$d</string>
     <string name="perfil_numeros_cota_a11y">Cota parlamentar em %1$d: %2$s</string>
+    <string name="perfil_numeros_cota_chave_sem_ano" translatable="false">cota</string>
+    <string name="perfil_numeros_cota_a11y_sem_ano">Cota parlamentar: %1$s</string>
     <string name="perfil_numeros_emendas_chave" translatable="false">emendas_pagas</string>
     <string name="perfil_numeros_emendas_valor">%1$s / %2$s</string>
     <string name="perfil_numeros_emendas_a11y">Emendas pagas: %1$s de %2$s indicados</string>
+    <string name="perfil_numeros_emendas_a11y_so_pagas">Emendas pagas: %1$s</string>
     <string name="perfil_numeros_patrimonio_chave" translatable="false">patrimonio_tse_%1$d</string>
     <string name="perfil_numeros_patrimonio_a11y">Patrimônio declarado ao TSE em %1$d: %2$s</string>
     <string name="perfil_numeros_votou_chave" translatable="false">votou_com_partido</string>

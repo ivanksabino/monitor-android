@@ -1,5 +1,12 @@
 package dev.monitorcidadao.data.repository.mapping
 
+import dev.monitorcidadao.data.api.dto.PatrimonioDto
+import dev.monitorcidadao.data.api.dto.NumerosDto
+import dev.monitorcidadao.data.api.dto.ResumoDto
+import dev.monitorcidadao.domain.Patrimonio
+import dev.monitorcidadao.domain.NumerosMandato
+import dev.monitorcidadao.domain.ResumoMandato
+import org.junit.jupiter.api.Assertions.assertNull
 import dev.monitorcidadao.core.network.NetworkJson
 import dev.monitorcidadao.core.testing.Fixtures
 import dev.monitorcidadao.data.api.dto.PaginaPostsDto
@@ -33,8 +40,8 @@ class MapeamentoFixturesTest {
         assertEquals(Cargo.DeputadaFederal, ana.cargo)
         assertEquals(Dinheiro(11_234_018), ana.resumo.cota)
         assertEquals(Dinheiro(840_000_000), ana.resumo.emendasIndicadas)
-        assertEquals(Dinheiro(124_000_000), ana.numeros.patrimonioTse.valor)
-        assertEquals(2026, ana.numeros.patrimonioTse.ano)
+        assertEquals(Dinheiro(124_000_000), ana.numeros.patrimonioTse?.valor)
+        assertEquals(2026, ana.numeros.patrimonioTse?.ano)
         assertEquals(18, ana.numeros.presencas)
         assertEquals(listOf(6, 15), ana.numeros.faltas)
         assertEquals(OffsetDateTime.of(2027, 3, 12, 18, 40, 0, 0, ZoneOffset.ofHours(-3)), ana.atualizadoEm)
@@ -107,4 +114,39 @@ class MapeamentoFixturesTest {
     private fun pessoa(id: String) = decode<PessoaDto>("pessoa_$id.json").paraDominio()
 
     private inline fun <reified T> decode(nome: String): T = NetworkJson.decodeFromString(Fixtures.read(nome))
+
+    // --- D-39: número que o servidor ainda não tem ---
+
+    @Test
+    fun `tudo ausente vira nulo no dominio e atravessa o banco`() {
+        val dto = decode<PessoaDto>("pessoa_cam-1001.json")
+        val ana = dto.copy(mandato = dto.mandato.copy(numero = null), resumo = null, numeros = null).paraDominio()
+
+        assertNull(ana.mandato.numero)
+        assertEquals(ResumoMandato(), ana.resumo)
+        assertEquals(NumerosMandato(), ana.numeros)
+        assertEquals(ana, ana.paraEntidade(salvoEm = 1).paraDominioOuNull())
+    }
+
+    @Test
+    fun `parte ausente fica nula, zero continua zero e o banco preserva a diferenca`() {
+        val ana = decode<PessoaDto>("pessoa_cam-1001.json").copy(
+            resumo = ResumoDto(ano = 2027, presencaPct = 0, cotaCentavos = 0),
+            numeros = NumerosDto(cotaCentavos = 0, votouComPartidoPct = 0),
+        ).paraDominio()
+
+        assertEquals(ResumoMandato(ano = 2027, presencaPct = 0, cota = Dinheiro(0)), ana.resumo)
+        assertEquals(NumerosMandato(cota = Dinheiro(0), votouComPartidoPct = 0), ana.numeros)
+        assertEquals(ana, ana.paraEntidade(salvoEm = 1).paraDominioOuNull())
+    }
+
+    @Test
+    fun `patrimonio sem o ano ou sem o valor nao e dado`() {
+        val dto = decode<PessoaDto>("pessoa_cam-1001.json")
+        fun patrimonio(p: PatrimonioDto) = dto.copy(numeros = NumerosDto(patrimonioTse = p)).paraDominio().numeros.patrimonioTse
+
+        assertNull(patrimonio(PatrimonioDto(ano = 2026)))
+        assertNull(patrimonio(PatrimonioDto(centavos = 10)))
+        assertEquals(Patrimonio(2026, Dinheiro(0)), patrimonio(PatrimonioDto(2026, 0)))
+    }
 }

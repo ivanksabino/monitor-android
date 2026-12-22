@@ -176,14 +176,15 @@ internal fun PerfilCabecalho(pessoa: Pessoa, state: State, send: (Action) -> Uni
 }
 
 @Composable
-private fun chipsDeStatus(pessoa: Pessoa): List<ChipModel> = listOf(
+private fun chipsDeStatus(pessoa: Pessoa): List<ChipModel> = listOfNotNull(
     if (pessoa.emExercicio) {
         ChipModel(stringResource(R.string.perfil_status_em_exercicio), ChipTone.Accent)
     } else {
         ChipModel(stringResource(R.string.perfil_status_fora_de_exercicio))
     },
     ChipModel(stringResource(R.string.perfil_status_mandato, pessoa.mandato.inicio, pessoa.mandato.fim)),
-    ChipModel(stringResource(R.string.perfil_status_numero_mandato, pessoa.mandato.numero)),
+    // Sem o número do mandato o chip some, no visual e na fala do grupo (D-39).
+    pessoa.mandato.numero?.let { ChipModel(stringResource(R.string.perfil_status_numero_mandato, it)) },
 )
 
 /** Seguir (toggle, label fixo) e Alertas lado a lado; em fonte de acessibilidade, um embaixo do outro. */

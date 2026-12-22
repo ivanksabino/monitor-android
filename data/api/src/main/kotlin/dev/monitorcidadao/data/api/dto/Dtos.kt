@@ -21,37 +21,40 @@ data class PessoaResumoDto(
 @Serializable
 data class SeguindoDto(@SerialName("itens") val itens: List<PessoaResumoDto> = emptyList())
 
+/** [numero] pode faltar (D-39): o servidor ainda não sabe qual é o mandato. */
 @Serializable
 data class MandatoDto(
     @SerialName("inicio") val inicio: Int,
     @SerialName("fim") val fim: Int,
-    @SerialName("numero") val numero: Int,
+    @SerialName("numero") val numero: Int? = null,
 )
 
+/** Todo campo pode faltar ou vir `null` (D-39): o servidor ainda não tem o dado. Nunca é zero. */
 @Serializable
 data class ResumoDto(
-    @SerialName("ano") val ano: Int,
-    @SerialName("presenca_pct") val presencaPct: Int,
-    @SerialName("projetos_apresentados") val projetosApresentados: Int,
-    @SerialName("cota_centavos") val cotaCentavos: Long,
-    @SerialName("emendas_indicadas_centavos") val emendasIndicadasCentavos: Long,
+    @SerialName("ano") val ano: Int? = null,
+    @SerialName("presenca_pct") val presencaPct: Int? = null,
+    @SerialName("projetos_apresentados") val projetosApresentados: Int? = null,
+    @SerialName("cota_centavos") val cotaCentavos: Long? = null,
+    @SerialName("emendas_indicadas_centavos") val emendasIndicadasCentavos: Long? = null,
 )
 
 @Serializable
 data class PatrimonioDto(
-    @SerialName("ano") val ano: Int,
-    @SerialName("centavos") val centavos: Long,
+    @SerialName("ano") val ano: Int? = null,
+    @SerialName("centavos") val centavos: Long? = null,
 )
 
+/** Todo campo pode faltar ou vir `null` (D-39), como em [ResumoDto]. */
 @Serializable
 data class NumerosDto(
-    @SerialName("presenca_ultimas") val presencaUltimas: List<Boolean> = emptyList(),
-    @SerialName("cota_centavos") val cotaCentavos: Long,
-    @SerialName("emendas_pagas_centavos") val emendasPagasCentavos: Long,
-    @SerialName("emendas_indicadas_centavos") val emendasIndicadasCentavos: Long,
-    @SerialName("patrimonio_tse") val patrimonioTse: PatrimonioDto,
-    @SerialName("votou_com_partido_pct") val votouComPartidoPct: Int,
-    @SerialName("fontes") val fontes: List<String> = emptyList(),
+    @SerialName("presenca_ultimas") val presencaUltimas: List<Boolean>? = null,
+    @SerialName("cota_centavos") val cotaCentavos: Long? = null,
+    @SerialName("emendas_pagas_centavos") val emendasPagasCentavos: Long? = null,
+    @SerialName("emendas_indicadas_centavos") val emendasIndicadasCentavos: Long? = null,
+    @SerialName("patrimonio_tse") val patrimonioTse: PatrimonioDto? = null,
+    @SerialName("votou_com_partido_pct") val votouComPartidoPct: Int? = null,
+    @SerialName("fontes") val fontes: List<String>? = null,
 )
 
 /** `GET /v1/pessoas/{id}`. */
@@ -65,8 +68,8 @@ data class PessoaDto(
     @SerialName("iniciais") val iniciais: String,
     @SerialName("em_exercicio") val emExercicio: Boolean,
     @SerialName("mandato") val mandato: MandatoDto,
-    @SerialName("resumo") val resumo: ResumoDto,
-    @SerialName("numeros") val numeros: NumerosDto,
+    @SerialName("resumo") val resumo: ResumoDto? = null,
+    @SerialName("numeros") val numeros: NumerosDto? = null,
     @SerialName("atualizado_em") val atualizadoEm: String,
 )
 

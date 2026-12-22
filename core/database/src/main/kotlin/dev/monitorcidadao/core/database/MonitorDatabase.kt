@@ -54,7 +54,7 @@ abstract class MonitorDatabase : RoomDatabase() {
     abstract fun limpezaDao(): LimpezaDao
 
     companion object {
-        const val VERSAO = 4
+        const val VERSAO = 5
 
         fun create(context: Context): MonitorDatabase =
             Room.databaseBuilder(context.applicationContext, MonitorDatabase::class.java, DatabaseConfig.NAME)
@@ -72,7 +72,7 @@ abstract class MonitorDatabase : RoomDatabase() {
  * `MIGRATION_<de>_<para>` (SQL explícito, testado contra o JSON exportado da versão anterior).
  * Sem `fallbackToDestructiveMigration`: `seguido` e `fila_envio` são dados do usuário, não cache.
  * Versão 1 = esquema inicial; 2 = tabela `dinheiro` (seção Dinheiro do Perfil); 3 = tabela `bancada` (Explorar);
- * 4 = tabela `conteudo` (Entenda).
+ * 4 = tabela `conteudo` (Entenda); 5 = números da `pessoa` aceitam nulo (D-39).
  * Migration publicada não se edita: mudança nova = versão nova.
  */
 object Migrations {
@@ -107,5 +107,36 @@ object Migrations {
         }
     }
 
-    val todas: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
+    /**
+     * Números da `pessoa` aceitam nulo (D-39). O SQLite não tira `NOT NULL` de uma coluna: a tabela é recriada e as
+     * linhas são copiadas, então o perfil salvo antes da mudança continua legível (inclusive offline).
+     */
+    val MIGRATION_4_5 = object : Migration(4, 5) {
+        private val colunas = "`id`, `nome`, `cargo`, `partido`, `uf`, `iniciais`, `em_exercicio`, `mandato_inicio`, " +
+            "`mandato_fim`, `mandato_numero`, `resumo_ano`, `resumo_presenca_pct`, `resumo_projetos_apresentados`, " +
+            "`resumo_cota_centavos`, `resumo_emendas_indicadas_centavos`, `numeros_presenca_ultimas`, " +
+            "`numeros_cota_centavos`, `numeros_emendas_pagas_centavos`, `numeros_emendas_indicadas_centavos`, " +
+            "`numeros_patrimonio_tse_ano`, `numeros_patrimonio_tse_centavos`, `numeros_votou_com_partido_pct`, " +
+            "`numeros_fontes`, `atualizado_em`, `salvo_em`"
+
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL(
+                "CREATE TABLE `pessoa_nova` (`id` TEXT NOT NULL, `nome` TEXT NOT NULL, `cargo` TEXT NOT NULL, " +
+                    "`partido` TEXT NOT NULL, `uf` TEXT NOT NULL, `iniciais` TEXT NOT NULL, `em_exercicio` INTEGER NOT NULL, " +
+                    "`mandato_inicio` INTEGER NOT NULL, `mandato_fim` INTEGER NOT NULL, `mandato_numero` INTEGER, " +
+                    "`resumo_ano` INTEGER, `resumo_presenca_pct` INTEGER, `resumo_projetos_apresentados` INTEGER, " +
+                    "`resumo_cota_centavos` INTEGER, `resumo_emendas_indicadas_centavos` INTEGER, " +
+                    "`numeros_presenca_ultimas` TEXT NOT NULL, `numeros_cota_centavos` INTEGER, " +
+                    "`numeros_emendas_pagas_centavos` INTEGER, `numeros_emendas_indicadas_centavos` INTEGER, " +
+                    "`numeros_patrimonio_tse_ano` INTEGER, `numeros_patrimonio_tse_centavos` INTEGER, " +
+                    "`numeros_votou_com_partido_pct` INTEGER, `numeros_fontes` TEXT NOT NULL, " +
+                    "`atualizado_em` TEXT NOT NULL, `salvo_em` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+            )
+            db.execSQL("INSERT INTO `pessoa_nova` ($colunas) SELECT $colunas FROM `pessoa`")
+            db.execSQL("DROP TABLE `pessoa`")
+            db.execSQL("ALTER TABLE `pessoa_nova` RENAME TO `pessoa`")
+        }
+    }
+
+    val todas: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
 }

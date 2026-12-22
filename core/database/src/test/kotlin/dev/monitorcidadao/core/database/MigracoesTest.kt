@@ -1,5 +1,9 @@
 package dev.monitorcidadao.core.database
 
+import dev.monitorcidadao.core.database.entity.NumerosColunas
+import dev.monitorcidadao.core.database.entity.ResumoColunas
+import dev.monitorcidadao.core.database.entity.MandatoColunas
+import dev.monitorcidadao.core.database.entity.PessoaEntity
 import android.content.ContentValues
 import android.database.sqlite.SQLiteDatabase
 import androidx.room.Room
@@ -224,5 +228,64 @@ class MigracoesTest {
         db.conteudoDao().apagarAntigos(limite = 10L)
         assertNull(db.conteudoDao().ler("/v1/entenda/leituras/quem-resolve"))
         assertEquals(20L, db.conteudoDao().ler("/v1/entenda")?.salvoEm)
+    }
+
+    /** D-39: o perfil salvo antes da mudança abre igual (inclusive offline) e o novo aceita número nulo. */
+    @Test
+    fun `4 para 5 mantem o perfil salvo e passa a aceitar numero nulo`() = runTest {
+        criarNaVersao(4) {
+            insertOrThrow(
+                "pessoa",
+                null,
+                ContentValues().apply {
+                    put("id", "cam-1001")
+                    put("nome", "Ana Ribeiro")
+                    put("cargo", "deputada_federal")
+                    put("partido", "PEX")
+                    put("uf", "PB")
+                    put("iniciais", "AR")
+                    put("em_exercicio", 1)
+                    put("mandato_inicio", 2027)
+                    put("mandato_fim", 2031)
+                    put("mandato_numero", 1)
+                    put("resumo_ano", 2027)
+                    put("resumo_presenca_pct", 92)
+                    put("resumo_projetos_apresentados", 0)
+                    put("resumo_cota_centavos", 11_234_018L)
+                    put("resumo_emendas_indicadas_centavos", 840_000_000L)
+                    put("numeros_presenca_ultimas", "101")
+                    put("numeros_cota_centavos", 1L)
+                    put("numeros_emendas_pagas_centavos", 2L)
+                    put("numeros_emendas_indicadas_centavos", 3L)
+                    put("numeros_patrimonio_tse_ano", 2026)
+                    put("numeros_patrimonio_tse_centavos", 4L)
+                    put("numeros_votou_com_partido_pct", 94)
+                    put("numeros_fontes", "[\"TSE\"]")
+                    put("atualizado_em", "2027-03-12T18:40:00-03:00")
+                    put("salvo_em", 7L)
+                },
+            )
+        }
+
+        val dao = abrirAtual().pessoaDao()
+
+        val antiga = PessoaEntity(
+            id = "cam-1001", nome = "Ana Ribeiro", cargo = "deputada_federal", partido = "PEX", uf = "PB", iniciais = "AR",
+            emExercicio = true,
+            mandato = MandatoColunas(2027, 2031, 1),
+            resumo = ResumoColunas(2027, 92, 0, 11_234_018, 840_000_000),
+            numeros = NumerosColunas(listOf(true, false, true), 1, 2, 3, 2026, 4, 94, listOf("TSE")),
+            atualizadoEm = "2027-03-12T18:40:00-03:00",
+            salvoEm = 7,
+        )
+        assertEquals(antiga, dao.observar("cam-1001").first())
+
+        val semNumeros = antiga.copy(
+            mandato = MandatoColunas(2027, 2031, null),
+            resumo = ResumoColunas(null, null, null, null, null),
+            numeros = NumerosColunas(emptyList(), null, null, null, null, null, null, emptyList()),
+        )
+        dao.salvar(semNumeros)
+        assertEquals(semNumeros, dao.observar("cam-1001").first())
     }
 }

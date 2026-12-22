@@ -11,7 +11,6 @@ import dev.monitorcidadao.domain.Cargo
 import dev.monitorcidadao.domain.Dinheiro
 import dev.monitorcidadao.domain.Mandato
 import dev.monitorcidadao.domain.NumerosMandato
-import dev.monitorcidadao.domain.Patrimonio
 import dev.monitorcidadao.domain.Pessoa
 import dev.monitorcidadao.domain.PessoaId
 import dev.monitorcidadao.domain.PessoaResumo
@@ -41,16 +40,16 @@ fun Pessoa.paraEntidade(salvoEm: Long) = PessoaEntity(
         ano = resumo.ano,
         presencaPct = resumo.presencaPct,
         projetosApresentados = resumo.projetosApresentados,
-        cotaCentavos = resumo.cota.centavos,
-        emendasIndicadasCentavos = resumo.emendasIndicadas.centavos,
+        cotaCentavos = resumo.cota?.centavos,
+        emendasIndicadasCentavos = resumo.emendasIndicadas?.centavos,
     ),
     numeros = NumerosColunas(
         presencaUltimas = numeros.presencaUltimas,
-        cotaCentavos = numeros.cota.centavos,
-        emendasPagasCentavos = numeros.emendasPagas.centavos,
-        emendasIndicadasCentavos = numeros.emendasIndicadas.centavos,
-        patrimonioTseAno = numeros.patrimonioTse.ano,
-        patrimonioTseCentavos = numeros.patrimonioTse.valor.centavos,
+        cotaCentavos = numeros.cota?.centavos,
+        emendasPagasCentavos = numeros.emendasPagas?.centavos,
+        emendasIndicadasCentavos = numeros.emendasIndicadas?.centavos,
+        patrimonioTseAno = numeros.patrimonioTse?.ano,
+        patrimonioTseCentavos = numeros.patrimonioTse?.valor?.centavos,
         votouComPartidoPct = numeros.votouComPartidoPct,
         fontes = numeros.fontes,
     ),
@@ -74,15 +73,15 @@ fun PessoaEntity.paraDominioOuNull(): Pessoa? {
             ano = resumo.ano,
             presencaPct = resumo.presencaPct,
             projetosApresentados = resumo.projetosApresentados,
-            cota = Dinheiro(resumo.cotaCentavos),
-            emendasIndicadas = Dinheiro(resumo.emendasIndicadasCentavos),
+            cota = resumo.cotaCentavos?.let(::Dinheiro),
+            emendasIndicadas = resumo.emendasIndicadasCentavos?.let(::Dinheiro),
         ),
         numeros = NumerosMandato(
             presencaUltimas = numeros.presencaUltimas,
-            cota = Dinheiro(numeros.cotaCentavos),
-            emendasPagas = Dinheiro(numeros.emendasPagasCentavos),
-            emendasIndicadas = Dinheiro(numeros.emendasIndicadasCentavos),
-            patrimonioTse = Patrimonio(numeros.patrimonioTseAno, Dinheiro(numeros.patrimonioTseCentavos)),
+            cota = numeros.cotaCentavos?.let(::Dinheiro),
+            emendasPagas = numeros.emendasPagasCentavos?.let(::Dinheiro),
+            emendasIndicadas = numeros.emendasIndicadasCentavos?.let(::Dinheiro),
+            patrimonioTse = patrimonioOuNull(numeros.patrimonioTseAno, numeros.patrimonioTseCentavos),
             votouComPartidoPct = numeros.votouComPartidoPct,
             fontes = numeros.fontes,
         ),

@@ -1,10 +1,12 @@
 package dev.monitorcidadao.data.repository.mapping
 
 import dev.monitorcidadao.data.api.dto.BlocoDto
+import dev.monitorcidadao.data.api.dto.NumerosDto
 import dev.monitorcidadao.data.api.dto.PaginaPostsDto
 import dev.monitorcidadao.data.api.dto.PessoaDto
 import dev.monitorcidadao.data.api.dto.PessoaResumoDto
 import dev.monitorcidadao.data.api.dto.PostDto
+import dev.monitorcidadao.data.api.dto.ResumoDto
 import dev.monitorcidadao.domain.AppError
 import dev.monitorcidadao.domain.AppException
 import dev.monitorcidadao.domain.Cargo
@@ -28,6 +30,7 @@ import java.time.format.DateTimeParseException
 // - tipo de post desconhecido → PostTipo.Desconhecido (card genérico);
 // - bloco desconhecido ou malformado → descartado;
 // - post com id vazio ou data inválida → descartado (a página continua);
+// - número que o servidor ainda não tem (ausente ou null) → null, nunca zero (D-39);
 // - perfil com cargo desconhecido ou data inválida → DadosInvalidos (não há tela sem esses campos).
 
 /** @throws AppException com [AppError.DadosInvalidos] quando o perfil não fecha com o contrato. */
@@ -40,24 +43,32 @@ fun PessoaDto.paraDominio(): Pessoa = Pessoa(
     iniciais = iniciais,
     emExercicio = emExercicio,
     mandato = Mandato(mandato.inicio, mandato.fim, mandato.numero),
-    resumo = ResumoMandato(
-        ano = resumo.ano,
-        presencaPct = resumo.presencaPct,
-        projetosApresentados = resumo.projetosApresentados,
-        cota = Dinheiro(resumo.cotaCentavos),
-        emendasIndicadas = Dinheiro(resumo.emendasIndicadasCentavos),
-    ),
-    numeros = NumerosMandato(
-        presencaUltimas = numeros.presencaUltimas,
-        cota = Dinheiro(numeros.cotaCentavos),
-        emendasPagas = Dinheiro(numeros.emendasPagasCentavos),
-        emendasIndicadas = Dinheiro(numeros.emendasIndicadasCentavos),
-        patrimonioTse = Patrimonio(numeros.patrimonioTse.ano, Dinheiro(numeros.patrimonioTse.centavos)),
-        votouComPartidoPct = numeros.votouComPartidoPct,
-        fontes = numeros.fontes,
-    ),
+    resumo = resumo?.paraDominio() ?: ResumoMandato(),
+    numeros = numeros?.paraDominio() ?: NumerosMandato(),
     atualizadoEm = dataIso(atualizadoEm) ?: throw AppException(AppError.DadosInvalidos),
 )
+
+private fun ResumoDto.paraDominio() = ResumoMandato(
+    ano = ano,
+    presencaPct = presencaPct,
+    projetosApresentados = projetosApresentados,
+    cota = cotaCentavos?.let(::Dinheiro),
+    emendasIndicadas = emendasIndicadasCentavos?.let(::Dinheiro),
+)
+
+private fun NumerosDto.paraDominio() = NumerosMandato(
+    presencaUltimas = presencaUltimas.orEmpty(),
+    cota = cotaCentavos?.let(::Dinheiro),
+    emendasPagas = emendasPagasCentavos?.let(::Dinheiro),
+    emendasIndicadas = emendasIndicadasCentavos?.let(::Dinheiro),
+    patrimonioTse = patrimonioOuNull(patrimonioTse?.ano, patrimonioTse?.centavos),
+    votouComPartidoPct = votouComPartidoPct,
+    fontes = fontes.orEmpty(),
+)
+
+/** O patrimônio só faz sentido com o ano da declaração e o valor: faltando um, não há dado. */
+internal fun patrimonioOuNull(ano: Int?, centavos: Long?): Patrimonio? =
+    if (ano != null && centavos != null) Patrimonio(ano, Dinheiro(centavos)) else null
 
 /** `null` quando o cargo é desconhecido (o item é pulado na lista). */
 fun PessoaResumoDto.paraDominioOuNull(): PessoaResumo? =

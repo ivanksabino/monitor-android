@@ -30,49 +30,31 @@ import dev.monitorcidadao.core.designsystem.component.VisuallyHiddenHeading
 import dev.monitorcidadao.core.designsystem.format.quantidadePlural
 import dev.monitorcidadao.core.designsystem.format.rememberMonitorFormat
 import dev.monitorcidadao.core.designsystem.layout.AdaptiveGrid
+import dev.monitorcidadao.domain.NumerosMandato
 import dev.monitorcidadao.domain.Pessoa
+import dev.monitorcidadao.domain.ResumoMandato
 
 @Immutable
 private data class StatItem(val chave: String, val valor: String, val legenda: String, val falado: String)
 
+/** Linha chave/valor do card Em números, já formatada. */
+@Immutable
+private data class LinhaDeDado(val chave: String, val valor: String, val falado: String)
+
 /**
  * Resumo: grade 2×2 (1 coluna em fonte de acessibilidade). Cada card é UM elemento com texto humano
  * ("112 mil reais da cota em 2027"). Título h2 só para o leitor ("Resumo do mandato em 2027").
+ * Número que o servidor ainda não tem não vira card; sem nenhum, só o aviso (D-39).
  */
 @Composable
 internal fun ResumoGrade(pessoa: Pessoa) {
-    val format = rememberMonitorFormat()
     val r = pessoa.resumo
-    val presenca = format.percentual(r.presencaPct)
-    val projetos = r.projetosApresentados
-    val itens = listOf(
-        StatItem(
-            chave = "presenca",
-            valor = presenca,
-            legenda = stringResource(R.string.perfil_stat_presenca_legenda),
-            falado = stringResource(R.string.perfil_stat_presenca_a11y, presenca),
-        ),
-        StatItem(
-            chave = "projetos",
-            valor = projetos.toString(),
-            legenda = pluralStringResource(R.plurals.perfil_stat_projetos_legenda, quantidadePlural(projetos)),
-            falado = pluralStringResource(R.plurals.perfil_stat_projetos_a11y, quantidadePlural(projetos), projetos),
-        ),
-        StatItem(
-            chave = "cota",
-            valor = format.moedaCompacta(r.cota.centavos),
-            legenda = stringResource(R.string.perfil_stat_cota_legenda, r.ano),
-            falado = stringResource(R.string.perfil_stat_cota_a11y, format.moedaPorExtenso(r.cota.centavos), r.ano),
-        ),
-        StatItem(
-            chave = "emendas",
-            valor = format.moedaCompacta(r.emendasIndicadas.centavos),
-            legenda = stringResource(R.string.perfil_stat_emendas_legenda),
-            falado = stringResource(R.string.perfil_stat_emendas_a11y, format.moedaPorExtenso(r.emendasIndicadas.centavos)),
-        ),
-    )
+    if (!r.temNumero) return NumerosIndisponiveis()
+    val itens = itensDoResumo(r)
     Column(Modifier.fillMaxWidth().padding(horizontal = MonitorSpacing.md).padding(top = MonitorSpacing.sm)) {
-        VisuallyHiddenHeading(stringResource(R.string.perfil_resumo_titulo, r.ano))
+        VisuallyHiddenHeading(
+            r.ano?.let { stringResource(R.string.perfil_resumo_titulo, it) } ?: stringResource(R.string.perfil_resumo_titulo_sem_ano),
+        )
         AdaptiveGrid(items = itens) { item, modifier ->
             StatCard(
                 value = item.valor,
@@ -84,20 +66,84 @@ internal fun ResumoGrade(pessoa: Pessoa) {
     }
 }
 
+@Composable
+private fun itensDoResumo(r: ResumoMandato): List<StatItem> {
+    val format = rememberMonitorFormat()
+    return listOfNotNull(
+        r.presencaPct?.let {
+            val presenca = format.percentual(it)
+            StatItem(
+                chave = "presenca",
+                valor = presenca,
+                legenda = stringResource(R.string.perfil_stat_presenca_legenda),
+                falado = stringResource(R.string.perfil_stat_presenca_a11y, presenca),
+            )
+        },
+        r.projetosApresentados?.let { projetos ->
+            StatItem(
+                chave = "projetos",
+                valor = projetos.toString(),
+                legenda = pluralStringResource(R.plurals.perfil_stat_projetos_legenda, quantidadePlural(projetos)),
+                falado = pluralStringResource(R.plurals.perfil_stat_projetos_a11y, quantidadePlural(projetos), projetos),
+            )
+        },
+        r.cota?.let { cota ->
+            val ano = r.ano
+            val porExtenso = format.moedaPorExtenso(cota.centavos)
+            StatItem(
+                chave = "cota",
+                valor = format.moedaCompacta(cota.centavos),
+                legenda = if (ano != null) {
+                    stringResource(R.string.perfil_stat_cota_legenda, ano)
+                } else {
+                    stringResource(R.string.perfil_stat_cota_legenda_sem_ano)
+                },
+                falado = if (ano != null) {
+                    stringResource(R.string.perfil_stat_cota_a11y, porExtenso, ano)
+                } else {
+                    stringResource(R.string.perfil_stat_cota_a11y_sem_ano, porExtenso)
+                },
+            )
+        },
+        r.emendasIndicadas?.let { emendas ->
+            StatItem(
+                chave = "emendas",
+                valor = format.moedaCompacta(emendas.centavos),
+                legenda = stringResource(R.string.perfil_stat_emendas_legenda),
+                falado = stringResource(R.string.perfil_stat_emendas_a11y, format.moedaPorExtenso(emendas.centavos)),
+            )
+        },
+    )
+}
+
+/** Segmento sem nenhum número (D-39): só este texto, UMA parada do leitor, sem título nem anúncio. */
+@Composable
+private fun NumerosIndisponiveis() {
+    Text(
+        text = stringResource(R.string.perfil_numeros_indisponiveis),
+        style = MonitorType.body,
+        color = Monitor.colors.body,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = MonitorSpacing.lg)
+            .padding(top = MonitorSpacing.md)
+            .testTag(PerfilTags.NUMEROS_INDISPONIVEIS),
+    )
+}
+
 /**
  * Em números: card escuro, fonte mono. h2 só para o leitor ("Números do mandato", no mesmo nível do h2
  * do Resumo, D-15); o overline da presença é visual (não é cabeçalho: a grade já fala "Presente em 18 das
  * últimas 20 sessões…", como no iOS); a grade é UMA imagem com resumo; cada linha chave/valor é UM
- * elemento com o nome humano da chave técnica.
+ * elemento com o nome humano da chave técnica. O que o servidor ainda não tem não é desenhado (D-39).
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun EmNumerosCard(pessoa: Pessoa) {
+    val n = pessoa.numeros
+    if (!n.temNumero) return NumerosIndisponiveis()
     val colors = Monitor.colors
     val format = rememberMonitorFormat()
-    val n = pessoa.numeros
-    val ano = pessoa.resumo.ano
-    val sessoes = n.presencaUltimas.size
+    val temPresenca = n.presencaUltimas.isNotEmpty()
     Column(Modifier.fillMaxWidth()) {
         VisuallyHiddenHeading(
             stringResource(R.string.perfil_numeros_titulo),
@@ -112,54 +158,22 @@ internal fun EmNumerosCard(pessoa: Pessoa) {
                 .background(colors.dataBg)
                 .padding(MonitorSpacing.lg),
         ) {
-            FlowRow(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalArrangement = Arrangement.spacedBy(MonitorSpacing.xs),
-            ) {
-                // Overline e placar "18/20" são visuais: o resumo falado da grade já diz os dois (D-15).
-                Text(
-                    text = stringResource(R.string.perfil_numeros_presenca_overline, sessoes).uppercase(format.locale),
-                    style = MonitorType.overline,
-                    color = colors.dataMuted,
-                    modifier = Modifier.padding(end = MonitorSpacing.md).decorative(),
-                )
-                Text(format.placarPresenca(n.presencaUltimas), style = MonitorType.data, color = colors.dataInk, modifier = Modifier.decorative())
-            }
-            PresenceGrid(n.presencaUltimas, Modifier.padding(top = 10.dp).testTag(PerfilTags.PRESENCA))
-            Column(Modifier.padding(top = 14.dp), verticalArrangement = Arrangement.spacedBy(MonitorSpacing.sm)) {
-                DataRow(
-                    chave = stringResource(R.string.perfil_numeros_cota_chave, ano),
-                    valor = format.moedaCompleta(n.cota.centavos),
-                    accessibilityLabel = stringResource(R.string.perfil_numeros_cota_a11y, ano, format.moedaPorExtenso(n.cota.centavos)),
-                )
-                DataRow(
-                    chave = stringResource(R.string.perfil_numeros_emendas_chave),
-                    valor = stringResource(
-                        R.string.perfil_numeros_emendas_valor,
-                        format.moedaCompacta(n.emendasPagas.centavos),
-                        format.moedaCompacta(n.emendasIndicadas.centavos),
-                    ),
-                    accessibilityLabel = stringResource(
-                        R.string.perfil_numeros_emendas_a11y,
-                        format.moedaPorExtenso(n.emendasPagas.centavos),
-                        format.moedaPorExtenso(n.emendasIndicadas.centavos),
-                    ),
-                )
-                DataRow(
-                    chave = stringResource(R.string.perfil_numeros_patrimonio_chave, n.patrimonioTse.ano),
-                    valor = format.moedaCompleta(n.patrimonioTse.valor.centavos),
-                    accessibilityLabel = stringResource(
-                        R.string.perfil_numeros_patrimonio_a11y,
-                        n.patrimonioTse.ano,
-                        format.moedaPorExtenso(n.patrimonioTse.valor.centavos),
-                    ),
-                )
-                DataRow(
-                    chave = stringResource(R.string.perfil_numeros_votou_chave),
-                    valor = format.percentual(n.votouComPartidoPct),
-                    accessibilityLabel = stringResource(R.string.perfil_numeros_votou_a11y, format.percentual(n.votouComPartidoPct)),
-                )
+            if (temPresenca) Presenca(n.presencaUltimas)
+            if (n.temLinha) {
+                Column(
+                    modifier = Modifier.padding(top = if (temPresenca) 14.dp else 0.dp),
+                    verticalArrangement = Arrangement.spacedBy(MonitorSpacing.sm),
+                ) {
+                    linhasDosNumeros(n, pessoa.resumo.ano).forEachIndexed { i, linha ->
+                        DataRow(
+                            chave = linha.chave,
+                            valor = linha.valor,
+                            accessibilityLabel = linha.falado,
+                            // Sem a presença em cima, a primeira linha não tem do que se separar.
+                            showDivider = temPresenca || i > 0,
+                        )
+                    }
+                }
             }
             if (n.fontes.isNotEmpty()) {
                 val visual = n.fontes.joinToString(stringResource(R.string.perfil_numeros_fontes_separador)) { it.lowercase(format.locale) }
@@ -174,4 +188,94 @@ internal fun EmNumerosCard(pessoa: Pessoa) {
             }
         }
     }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun Presenca(sessoes: List<Boolean>) {
+    val colors = Monitor.colors
+    val format = rememberMonitorFormat()
+    FlowRow(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalArrangement = Arrangement.spacedBy(MonitorSpacing.xs),
+    ) {
+        // Overline e placar "18/20" são visuais: o resumo falado da grade já diz os dois (D-15).
+        Text(
+            text = stringResource(R.string.perfil_numeros_presenca_overline, sessoes.size).uppercase(format.locale),
+            style = MonitorType.overline,
+            color = colors.dataMuted,
+            modifier = Modifier.padding(end = MonitorSpacing.md).decorative(),
+        )
+        Text(format.placarPresenca(sessoes), style = MonitorType.data, color = colors.dataInk, modifier = Modifier.decorative())
+    }
+    PresenceGrid(sessoes, Modifier.padding(top = 10.dp).testTag(PerfilTags.PRESENCA))
+}
+
+/** [ano] é o do resumo (a cota é do ano corrente do mandato); sem ele a chave fica só `cota`. */
+@Composable
+private fun linhasDosNumeros(n: NumerosMandato, ano: Int?): List<LinhaDeDado> {
+    val format = rememberMonitorFormat()
+    return listOfNotNull(
+        n.cota?.let { cota ->
+            val porExtenso = format.moedaPorExtenso(cota.centavos)
+            LinhaDeDado(
+                chave = if (ano != null) {
+                    stringResource(R.string.perfil_numeros_cota_chave, ano)
+                } else {
+                    stringResource(R.string.perfil_numeros_cota_chave_sem_ano)
+                },
+                valor = format.moedaCompleta(cota.centavos),
+                falado = if (ano != null) {
+                    stringResource(R.string.perfil_numeros_cota_a11y, ano, porExtenso)
+                } else {
+                    stringResource(R.string.perfil_numeros_cota_a11y_sem_ano, porExtenso)
+                },
+            )
+        },
+        n.emendasPagas?.let { pagas ->
+            val indicadas = n.emendasIndicadas
+            val chave = stringResource(R.string.perfil_numeros_emendas_chave)
+            if (indicadas != null) {
+                LinhaDeDado(
+                    chave = chave,
+                    valor = stringResource(
+                        R.string.perfil_numeros_emendas_valor,
+                        format.moedaCompacta(pagas.centavos),
+                        format.moedaCompacta(indicadas.centavos),
+                    ),
+                    falado = stringResource(
+                        R.string.perfil_numeros_emendas_a11y,
+                        format.moedaPorExtenso(pagas.centavos),
+                        format.moedaPorExtenso(indicadas.centavos),
+                    ),
+                )
+            } else {
+                LinhaDeDado(
+                    chave = chave,
+                    valor = format.moedaCompacta(pagas.centavos),
+                    falado = stringResource(R.string.perfil_numeros_emendas_a11y_so_pagas, format.moedaPorExtenso(pagas.centavos)),
+                )
+            }
+        },
+        n.patrimonioTse?.let { patrimonio ->
+            LinhaDeDado(
+                chave = stringResource(R.string.perfil_numeros_patrimonio_chave, patrimonio.ano),
+                valor = format.moedaCompleta(patrimonio.valor.centavos),
+                falado = stringResource(
+                    R.string.perfil_numeros_patrimonio_a11y,
+                    patrimonio.ano,
+                    format.moedaPorExtenso(patrimonio.valor.centavos),
+                ),
+            )
+        },
+        n.votouComPartidoPct?.let {
+            val pct = format.percentual(it)
+            LinhaDeDado(
+                chave = stringResource(R.string.perfil_numeros_votou_chave),
+                valor = pct,
+                falado = stringResource(R.string.perfil_numeros_votou_a11y, pct),
+            )
+        },
+    )
 }

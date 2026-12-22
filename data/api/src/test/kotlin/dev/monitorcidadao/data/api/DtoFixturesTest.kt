@@ -1,5 +1,8 @@
 package dev.monitorcidadao.data.api
 
+import dev.monitorcidadao.data.api.dto.PatrimonioDto
+import dev.monitorcidadao.data.api.dto.NumerosDto
+import dev.monitorcidadao.data.api.dto.ResumoDto
 import dev.monitorcidadao.core.network.NetworkJson
 import dev.monitorcidadao.core.testing.Fixtures
 import dev.monitorcidadao.data.api.dto.BlocoDto
@@ -33,8 +36,8 @@ class DtoFixturesTest {
         val pessoa = decode<PessoaDto>("pessoa_$id.json")
 
         assertEquals(id, pessoa.id)
-        assertEquals(20, pessoa.numeros.presencaUltimas.size)
-        assertEquals(pessoa.resumo.cotaCentavos, pessoa.numeros.cotaCentavos)
+        assertEquals(20, pessoa.numeros?.presencaUltimas?.size)
+        assertEquals(pessoa.resumo!!.cotaCentavos!!, pessoa.numeros!!.cotaCentavos)
         assertTrue(pessoa.atualizadoEm.startsWith("2027-"))
     }
 
@@ -133,4 +136,36 @@ class DtoFixturesTest {
     }
 
     private inline fun <reified T> decode(nome: String): T = NetworkJson.decodeFromString(Fixtures.read(nome))
+
+    /** D-39: a API real responde assim, sem `resumo`, `numeros` nem `mandato.numero`. */
+    @Test
+    fun `pessoa sem resumo, numeros e numero do mandato decodifica`() {
+        val ausente = NetworkJson.decodeFromString<PessoaDto>(pessoaJson("""{"inicio":2027,"fim":2031}"""))
+        val nulo = NetworkJson.decodeFromString<PessoaDto>(
+            pessoaJson("""{"inicio":2027,"fim":2031,"numero":null}""", ""","resumo":null,"numeros":null"""),
+        )
+
+        assertEquals(ausente, nulo)
+        assertNull(ausente.mandato.numero)
+        assertNull(ausente.resumo)
+        assertNull(ausente.numeros)
+    }
+
+    @Test
+    fun `cada campo de resumo e numeros pode faltar ou vir nulo e zero continua zero`() {
+        val parcial = NetworkJson.decodeFromString<PessoaDto>(
+            pessoaJson(
+                """{"inicio":2027,"fim":2031,"numero":1}""",
+                ""","resumo":{"ano":2027,"presenca_pct":null,"projetos_apresentados":0},
+                   "numeros":{"presenca_ultimas":null,"cota_centavos":0,"patrimonio_tse":{"ano":2026},"fontes":null}""",
+            ),
+        )
+
+        assertEquals(ResumoDto(ano = 2027, projetosApresentados = 0), parcial.resumo)
+        assertEquals(NumerosDto(cotaCentavos = 0, patrimonioTse = PatrimonioDto(ano = 2026)), parcial.numeros)
+    }
+
+    private fun pessoaJson(mandato: String, extra: String = "") =
+        """{"id":"cam-1","nome":"Ana Ribeiro","cargo":"deputada_federal","partido":"PEX","uf":"PB","iniciais":"AR",
+            "em_exercicio":true,"mandato":$mandato$extra,"atualizado_em":"2027-03-12T18:40:00-03:00"}"""
 }
