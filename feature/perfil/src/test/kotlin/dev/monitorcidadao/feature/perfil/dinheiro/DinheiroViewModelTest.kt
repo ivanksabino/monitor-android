@@ -122,8 +122,65 @@ class DinheiroViewModelTest {
         val vm = viewModel().aberto()
 
         assertEquals(StatusDinheiro.Conteudo, vm.state.value.status)
-        assertTrue(vm.state.value.dinheiro!!.cota.vazia)
+        assertTrue(vm.state.value.dinheiro!!.cota!!.vazia)
         assertNull(vm.state.value.mesSelecionado)
+    }
+
+    // --- Bloco ausente (D-41) e CPF (D-42) ---
+
+    @Test
+    fun `sem cota a secao e conteudo, sem mes selecionado, e tocar em mes ou notas nao faz nada`() = runTest(main.dispatcher) {
+        repo.revalidarCom = { AmostrasDinheiro.dinheiro(cota = null) }
+        val vm = viewModel().aberto()
+
+        assertEquals(StatusDinheiro.Conteudo, vm.state.value.status)
+        assertNull(vm.state.value.mesSelecionado)
+        assertNull(vm.state.value.mesDetalhe)
+        vm.efeitos.test {
+            vm.send(Action.TocouMes(marco))
+            vm.send(Action.TocouVerNotas)
+            expectNoEvents()
+        }
+        assertTrue(analytics.events.isEmpty())
+    }
+
+    @Test
+    fun `tres ausentes ou mistura de ausentes e vazios e o estado Vazio`() = runTest(main.dispatcher) {
+        val semDado = AmostrasDinheiro.vazio()
+        listOf(
+            semDado.copy(cota = null, emendas = null, patrimonio = null),
+            semDado.copy(cota = null),
+            semDado.copy(emendas = null, patrimonio = null),
+        ).forEach { d ->
+            repo.revalidarCom = { d }
+            assertEquals(StatusDinheiro.Vazio, viewModel().aberto().state.value.status)
+        }
+    }
+
+    @Test
+    fun `cota que some na revalidacao limpa o mes escolhido`() = runTest(main.dispatcher) {
+        val vm = viewModel().aberto()
+        repo.revalidarCom = { AmostrasDinheiro.dinheiro(cota = null) }
+
+        vm.send(Action.PuxouParaAtualizar)
+
+        assertNull(vm.state.value.mesSelecionado)
+        assertEquals(StatusDinheiro.Conteudo, vm.state.value.status)
+    }
+
+    @Test
+    fun `nenhum evento de analytics leva o CPF do fornecedor`() = runTest(main.dispatcher) {
+        repo.revalidarCom = { AmostrasDinheiro.parcial() }
+        val vm = viewModel().aberto()
+        vm.send(Action.TocouMes(marco))
+        vm.send(Action.TocouVerNotas)
+        repo.revalidarCom = { throw AppException(AppError.SemConexao) }
+        vm.send(Action.PuxouParaAtualizar)
+
+        assertEquals(3, analytics.events.size)
+        analytics.events.forEach { evento ->
+            assertFalse(AmostrasDinheiro.CPF in "$evento ${evento.name} ${evento.params}")
+        }
     }
 
     // --- Erro e Tentar de novo ---

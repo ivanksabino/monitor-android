@@ -124,6 +124,9 @@
     </plurals>
     <string name="dinheiro_fornecedor_detalhe">%1$s · %2$s</string>
     <string name="dinheiro_fornecedor_a11y">%1$s, %2$s, %3$s, %4$s</string>
+    <!-- D-42: só em pessoa física, como a fonte publicou -->
+    <string name="dinheiro_fornecedor_cpf">CPF %1$s</string>
+    <string name="dinheiro_fornecedor_cpf_a11y">%1$s, %2$s, %3$s, %4$s, %5$s</string>
     <plurals name="dinheiro_ver_notas_camara">
         <item quantity="one">Ver a %1$d nota na Câmara</item>
         <item quantity="other">Ver as %1$d notas na Câmara</item>

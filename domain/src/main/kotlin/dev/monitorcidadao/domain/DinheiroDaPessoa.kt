@@ -57,7 +57,15 @@ data class MesCota(val mes: AnoMes, val valor: Dinheiro, val maiorItem: String?,
 data class CategoriaGasto(val id: String, val nome: String, val valor: Dinheiro)
 
 /** Quem mais recebeu da cota. */
-data class Fornecedor(val id: String, val nome: String, val categoria: String, val notas: Int, val valor: Dinheiro)
+data class Fornecedor(
+    val id: String,
+    val nome: String,
+    val categoria: String,
+    val notas: Int,
+    val valor: Dinheiro,
+    /** Só em pessoa física, como a fonte publicou (D-42). Nunca vai para analytics nem log. */
+    val cpf: String? = null,
+)
 
 /** Cota parlamentar do ano. */
 data class Cota(
@@ -129,17 +137,31 @@ data class FonteDado(val cobre: String, val nome: String, val frequencia: Freque
     }
 }
 
-/** Seção Dinheiro de uma pessoa no ano corrente do mandato (`Dinheiro` do contrato). */
+/**
+ * Seção Dinheiro de uma pessoa no ano corrente do mandato (`Dinheiro` do contrato). Bloco `null` = o servidor ainda
+ * não tem o dado e o bloco some da tela; bloco presente e vazio mostra o texto de vazio (D-41).
+ */
 data class DinheiroDaPessoa(
     val pessoaId: PessoaId,
     val ano: Int,
     val casa: Casa,
-    val cota: Cota,
-    val emendas: Emendas,
-    val patrimonio: PatrimonioDeclarado,
+    val cota: Cota?,
+    val emendas: Emendas?,
+    val patrimonio: PatrimonioDeclarado?,
     val fontes: List<FonteDado>,
     val atualizadoEm: OffsetDateTime,
 ) {
-    /** Estado vazio da seção: cota sem meses, nada indicado em emendas e nenhuma declaração. */
-    val vazio: Boolean get() = cota.vazia && emendas.vazia && patrimonio.vazio
+    /** Estado vazio da seção: nenhum bloco com dado, seja por estar vazio ou ausente. */
+    val vazio: Boolean get() = cota?.vazia != false && emendas?.vazia != false && patrimonio?.vazio != false
+
+    /** As [fontes] sem as que cobrem um bloco ausente. */
+    val fontesDosBlocos: List<FonteDado>
+        get() = fontes.filter {
+            when (it.cobre) {
+                "cota" -> cota != null
+                "emendas" -> emendas != null
+                "patrimonio" -> patrimonio != null
+                else -> true
+            }
+        }
 }

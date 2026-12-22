@@ -48,8 +48,8 @@ class DinheiroRepositoryTest {
     fun `revalidado vai para o banco e o fluxo observado recebe`() = runTest {
         repo.observarDinheiro(ana).test {
             assertNull(awaitItem())
-            assertEquals(214, repo.revalidarDinheiro(ana).cota.notasTotal)
-            assertEquals(10, awaitItem()!!.cota.meses.size)
+            assertEquals(214, repo.revalidarDinheiro(ana).cota?.notasTotal)
+            assertEquals(10, awaitItem()!!.cota?.meses?.size)
             cancelAndIgnoreRemainingEvents()
         }
         assertEquals(listOf("GET /v1/pessoas/cam-1001/dinheiro"), rotas.pedidos)

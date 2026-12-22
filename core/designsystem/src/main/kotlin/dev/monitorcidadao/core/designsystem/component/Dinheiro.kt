@@ -115,7 +115,7 @@ data class Proportion(val fraction: Float, val fill: ProportionBarDefaults.Fill)
 /**
  * Linha nome → valor (categoria, fornecedor, município). **Uma parada por linha**, na ordem rótulo → descrição →
  * valor (a11y §9) em [accessibilityLabel]. A barra de proporção dentro dela é decorativa. Em fonte de
- * acessibilidade o valor desce para baixo do nome (a11y §13).
+ * acessibilidade o valor desce para baixo do nome (a11y §13). [secondaryDetail]: linha própria abaixo de [detail].
  */
 @Composable
 fun ValueRow(
@@ -127,6 +127,7 @@ fun ValueRow(
     detail: String? = null,
     proportion: Proportion? = null,
     showsDivider: Boolean = false,
+    secondaryDetail: String? = null,
 ) {
     val colors = Monitor.colors
     Column(
@@ -141,6 +142,7 @@ fun ValueRow(
             Column(m) {
                 Text(title, style = if (titleBold) RowTextBold else RowText, color = colors.ink)
                 if (detail != null) Text(detail, style = RowText, color = colors.muted)
+                if (secondaryDetail != null) Text(secondaryDetail, style = RowText, color = colors.muted)
             }
         }
         val valor: @Composable () -> Unit = { Text(value, style = RowTextBold, color = colors.ink) }

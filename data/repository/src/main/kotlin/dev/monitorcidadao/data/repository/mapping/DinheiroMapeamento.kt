@@ -2,7 +2,10 @@ package dev.monitorcidadao.data.repository.mapping
 
 import dev.monitorcidadao.core.database.entity.DinheiroEntity
 import dev.monitorcidadao.core.network.NetworkJson
+import dev.monitorcidadao.data.api.dto.CotaDto
 import dev.monitorcidadao.data.api.dto.DinheiroDto
+import dev.monitorcidadao.data.api.dto.EmendasDto
+import dev.monitorcidadao.data.api.dto.PatrimonioDeclaradoDto
 import dev.monitorcidadao.domain.AnoMes
 import dev.monitorcidadao.domain.AppError
 import dev.monitorcidadao.domain.AppException
@@ -26,6 +29,7 @@ import kotlinx.serialization.SerializationException
 // - `casa` desconhecida → Câmara; `frequencia` desconhecida → só o nome da fonte;
 // - categoria com `id` desconhecido → entra igual (mostra o `nome`);
 // - mês fora de `AAAA-MM` ou fonte com data inválida → descartado (o resto continua);
+// - bloco ausente ou `null` → `null` no domínio, nunca um bloco vazio (D-41);
 // - documento sem `atualizado_em` válido → DadosInvalidos (o aviso de cache depende dele).
 
 /** @throws AppException com [AppError.DadosInvalidos] quando o documento não fecha com o contrato. */
@@ -37,34 +41,42 @@ fun DinheiroDto.paraDominioOuNull(): DinheiroDaPessoa? {
         pessoaId = PessoaId(pessoaId),
         ano = ano,
         casa = Casa.from(casa),
-        cota = Cota(
-            total = Dinheiro(cota.totalCentavos),
-            mediaMensal = Dinheiro(cota.mediaMensalCentavos),
-            meses = cota.meses.mapNotNull { m ->
-                AnoMes.de(m.mes)?.let { MesCota(it, Dinheiro(m.centavos), m.maiorItem?.ifBlank { null }, m.nota?.ifBlank { null }) }
-            }.sortedBy { it.mes },
-            categorias = cota.categorias.map { CategoriaGasto(it.id, it.nome, Dinheiro(it.centavos)) },
-            fornecedores = cota.fornecedores.map { Fornecedor(it.id, it.nome, it.categoria, it.notas, Dinheiro(it.centavos)) },
-            notasTotal = cota.notasTotal,
-            notasUrl = cota.notasUrl?.takeIf { it.startsWith("https://") || it.startsWith("http://") },
-        ),
-        emendas = Emendas(
-            indicadas = Dinheiro(emendas.indicadasCentavos),
-            pagas = Dinheiro(emendas.pagasCentavos),
-            pagoPct = emendas.pagoPct.coerceIn(0, 100),
-            porMunicipio = emendas.porMunicipio.map { EmendaMunicipio(it.ibge, it.municipio, it.area, Dinheiro(it.pagasCentavos)) },
-            outros = emendas.outros?.let { OutrosMunicipios(it.municipios, Dinheiro(it.pagasCentavos)) },
-        ),
-        patrimonio = PatrimonioDeclarado(
-            declaracoes = patrimonio.declaracoes.map { DeclaracaoBens(it.eleicao, Dinheiro(it.centavos)) }.sortedBy { it.eleicao },
-            variacaoPct = patrimonio.variacaoPct,
-        ),
+        cota = cota?.paraDominio(),
+        emendas = emendas?.paraDominio(),
+        patrimonio = patrimonio?.paraDominio(),
         fontes = fontes.mapNotNull { f ->
             dataIso(f.atualizadoEm)?.let { FonteDado(f.cobre, f.nome, FonteDado.Frequencia.de(f.frequencia), it) }
         },
         atualizadoEm = atualizado,
     )
 }
+
+private fun CotaDto.paraDominio() = Cota(
+    total = Dinheiro(totalCentavos),
+    mediaMensal = Dinheiro(mediaMensalCentavos),
+    meses = meses.mapNotNull { m ->
+        AnoMes.de(m.mes)?.let { MesCota(it, Dinheiro(m.centavos), m.maiorItem?.ifBlank { null }, m.nota?.ifBlank { null }) }
+    }.sortedBy { it.mes },
+    categorias = categorias.map { CategoriaGasto(it.id, it.nome, Dinheiro(it.centavos)) },
+    fornecedores = fornecedores.map {
+        Fornecedor(it.id, it.nome, it.categoria, it.notas, Dinheiro(it.centavos), it.cpf?.ifBlank { null })
+    },
+    notasTotal = notasTotal,
+    notasUrl = notasUrl?.takeIf { it.startsWith("https://") || it.startsWith("http://") },
+)
+
+private fun EmendasDto.paraDominio() = Emendas(
+    indicadas = Dinheiro(indicadasCentavos),
+    pagas = Dinheiro(pagasCentavos),
+    pagoPct = pagoPct.coerceIn(0, 100),
+    porMunicipio = porMunicipio.map { EmendaMunicipio(it.ibge, it.municipio, it.area, Dinheiro(it.pagasCentavos)) },
+    outros = outros?.let { OutrosMunicipios(it.municipios, Dinheiro(it.pagasCentavos)) },
+)
+
+private fun PatrimonioDeclaradoDto.paraDominio() = PatrimonioDeclarado(
+    declaracoes = declaracoes.map { DeclaracaoBens(it.eleicao, Dinheiro(it.centavos)) }.sortedBy { it.eleicao },
+    variacaoPct = variacaoPct,
+)
 
 /** O cache guarda o documento do contrato (o mesmo JSON que a API devolve). */
 fun DinheiroDto.paraEntidade() = DinheiroEntity(

@@ -124,8 +124,8 @@ class DinheiroTextos(private val res: Resources, private val format: MonitorForm
 
     // --- Para onde foi / Quem mais recebeu / Emendas (linhas) ---
 
-    /** Uma linha de [dev.monitorcidadao.core.designsystem.component.ValueRow]. */
-    data class Linha(val id: String, val titulo: String, val detalhe: String?, val valor: String, val label: String, val fracao: Float?)
+    /** Uma linha de [dev.monitorcidadao.core.designsystem.component.ValueRow]. [cpf]: "CPF 111.222.333-00" (D-42). */
+    data class Linha(val id: String, val titulo: String, val detalhe: String?, val valor: String, val label: String, val fracao: Float?, val cpf: String? = null)
 
     val tituloCategorias: String get() = s(R.string.dinheiro_categorias_titulo)
 
@@ -147,13 +147,20 @@ class DinheiroTextos(private val res: Resources, private val format: MonitorForm
 
     fun fornecedores(cota: Cota): List<Linha> = cota.fornecedores.map { f ->
         val notas = notas(f.notas)
+        val categoria = f.categoria.lowercase(format.locale)
+        val cpf = f.cpf?.let { s(R.string.dinheiro_fornecedor_cpf, it) }
         Linha(
             id = f.id,
             titulo = f.nome,
             detalhe = s(R.string.dinheiro_fornecedor_detalhe, f.categoria, notas),
             valor = visual(f.valor),
-            label = s(R.string.dinheiro_fornecedor_a11y, f.nome, f.categoria.lowercase(format.locale), notas, falado(f.valor)),
+            label = if (cpf == null) {
+                s(R.string.dinheiro_fornecedor_a11y, f.nome, categoria, notas, falado(f.valor))
+            } else {
+                s(R.string.dinheiro_fornecedor_cpf_a11y, f.nome, cpf, categoria, notas, falado(f.valor))
+            },
             fracao = null,
+            cpf = cpf,
         )
     }
 

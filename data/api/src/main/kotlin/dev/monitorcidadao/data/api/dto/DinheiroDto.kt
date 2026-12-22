@@ -29,6 +29,8 @@ data class FornecedorDto(
     @SerialName("categoria") val categoria: String = "",
     @SerialName("notas") val notas: Int = 0,
     @SerialName("centavos") val centavos: Long,
+    /** Só em pessoa física (D-42). */
+    @SerialName("cpf") val cpf: String? = null,
 )
 
 @Serializable
@@ -85,15 +87,15 @@ data class FonteDadoDto(
     @SerialName("atualizado_em") val atualizadoEm: String,
 )
 
-/** `GET /v1/pessoas/{id}/dinheiro`. Bloco vazio não é `null` (listas vazias e totais 0). */
+/** `GET /v1/pessoas/{id}/dinheiro`. Bloco `null` = ausente (D-41); bloco vazio tem listas vazias e totais 0. */
 @Serializable
 data class DinheiroDto(
     @SerialName("pessoa_id") val pessoaId: String,
     @SerialName("ano") val ano: Int,
     @SerialName("casa") val casa: String = "",
-    @SerialName("cota") val cota: CotaDto = CotaDto(),
-    @SerialName("emendas") val emendas: EmendasDto = EmendasDto(),
-    @SerialName("patrimonio") val patrimonio: PatrimonioDeclaradoDto = PatrimonioDeclaradoDto(),
+    @SerialName("cota") val cota: CotaDto? = null,
+    @SerialName("emendas") val emendas: EmendasDto? = null,
+    @SerialName("patrimonio") val patrimonio: PatrimonioDeclaradoDto? = null,
     @SerialName("fontes") val fontes: List<FonteDadoDto> = emptyList(),
     @SerialName("atualizado_em") val atualizadoEm: String,
 )

@@ -94,11 +94,22 @@ object AmostrasDinheiro {
     fun dinheiro(
         id: PessoaId = Amostras.anaId,
         casa: Casa = Casa.Camara,
-        cota: Cota = cota(),
-        emendas: Emendas = emendas(),
-        patrimonio: PatrimonioDeclarado = patrimonio(),
+        cota: Cota? = cota(),
+        emendas: Emendas? = emendas(),
+        patrimonio: PatrimonioDeclarado? = patrimonio(),
         atualizadoEm: String = "2027-11-19T06:00:00-03:00",
     ) = DinheiroDaPessoa(id, 2027, casa, cota, emendas, patrimonio, fontes, OffsetDateTime.parse(atualizadoEm))
+
+    /** Como `fixtures/dinheiro_cam-1001_parcial.json`: sem `emendas` e com um fornecedor pessoa física (D-41, D-42). */
+    fun parcial(): DinheiroDaPessoa {
+        val joana = Fornecedor("forn-cam-1001-02", "Joana Teles Prado", "Divulgação", 9, Dinheiro(1_819_738), cpf = CPF)
+        return dinheiro(
+            cota = cota().let { c -> c.copy(fornecedores = c.fornecedores.map { if (it.id == joana.id) joana else it }) },
+            emendas = null,
+        ).copy(fontes = fontes.filter { it.cobre != "emendas" })
+    }
+
+    const val CPF = "111.222.333-00"
 
     /** Os três blocos vazios (estado vazio da seção). */
     fun vazio(id: PessoaId = Amostras.anaId) =

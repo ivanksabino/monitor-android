@@ -4,6 +4,7 @@ import android.view.accessibility.AccessibilityNodeInfo
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -76,12 +77,13 @@ class DinheiroSecaoA11yTest {
         dinheiro: State? = conteudo,
         perfilState: PerfilViewModel.State = perfil,
         fontScale: Float = 1f,
+        escala: () -> Float = { fontScale },
         leitorAtivo: Boolean = false,
         focar: () -> Int = { 0 },
     ) = rule.setContent {
         MonitorTheme(darkTheme = false, reduceMotion = true, screenReaderEnabled = leitorAtivo, announcer = A11yAnnouncer.None) {
             val base = LocalDensity.current
-            CompositionLocalProvider(LocalDensity provides Density(base.density, fontScale)) {
+            CompositionLocalProvider(LocalDensity provides Density(base.density, escala())) {
                 // Como na raiz do app (MonitorApp): testTag vira resource-id para o Trail/uiautomator (a11y §17).
                 Box(Modifier.semantics { testTagsAsResourceId = true }) {
                     PerfilScreen(
@@ -310,6 +312,75 @@ class DinheiroSecaoA11yTest {
     fun `patrimonio sem declaracoes tem a frase propria`() {
         setContent(conteudo.copy(dinheiro = AmostrasDinheiro.dinheiro(patrimonio = AmostrasDinheiro.patrimonio(emptyList(), null))))
         rule.onNodeWithTag(DinheiroTags.PATRIMONIO_VAZIO).assert(hasText("Nenhuma declaração de bens encontrada no TSE."))
+    }
+
+    // --- Bloco ausente (D-41) e CPF do fornecedor (D-42) ---
+
+    private val cabecalhoDaTela = listOf("Ana Ribeiro", "Resumo do mandato em 2027", "Dinheiro")
+
+    private fun naoExistem(vararg tags: String) = tags.forEach { rule.onNodeWithTag(it).assertDoesNotExist() }
+
+    @Test
+    fun `parcial - emendas somem inteiras, com a fonte delas, e o resto fica`() {
+        setContent(conteudo.copy(dinheiro = AmostrasDinheiro.parcial()))
+
+        assertEquals(
+            cabecalhoDaTela + listOf("Cota parlamentar em 2027", "Para onde foi", "Quem mais recebeu", "Patrimônio declarado"),
+            titulos(),
+        )
+        naoExistem(DinheiroTags.EMENDAS_TITULO, DinheiroTags.EMENDAS_VAZIO, DinheiroTags.EMENDAS_INDICADAS, DinheiroTags.EMENDAS_PROGRESSO)
+        rule.onNodeWithTag(DinheiroTags.COMO_LER).assertExists()
+        no(DinheiroTags.FONTES, "Fontes: Câmara dos Deputados (cota, atualizada em 19 de novembro de 2027) e TSE (patrimônio, a cada eleição)")
+    }
+
+    @Test
+    fun `cota ausente leva junto categorias, fornecedores e Como ler`() {
+        setContent(conteudo.copy(dinheiro = AmostrasDinheiro.dinheiro(cota = null), mesSelecionado = null))
+
+        assertEquals(cabecalhoDaTela + listOf("Emendas", "Patrimônio declarado"), titulos())
+        naoExistem(DinheiroTags.COTA_VAZIO, DinheiroTags.COTA_TOTAL, DinheiroTags.VER_NOTAS, DinheiroTags.COMO_LER)
+        no(DinheiroTags.FONTES, "Fontes: Portal da Transparência (emendas, semanal) e TSE (patrimônio, a cada eleição)")
+    }
+
+    @Test
+    fun `patrimonio ausente some, e emendas presentes e vazias mantem a frase`() {
+        setContent(conteudo.copy(dinheiro = AmostrasDinheiro.dinheiro(emendas = AmostrasDinheiro.emendas(0), patrimonio = null)))
+
+        naoExistem(DinheiroTags.PATRIMONIO_TITULO, DinheiroTags.PATRIMONIO_VAZIO, DinheiroTags.PATRIMONIO_NOTA)
+        rule.onNodeWithTag(DinheiroTags.EMENDAS_VAZIO).assert(hasText("Nenhuma emenda indicada em 2027."))
+    }
+
+    @Test
+    fun `cota presente e vazia mantem a frase e o Como ler`() {
+        setContent(State(StatusDinheiro.Conteudo, AmostrasDinheiro.dinheiro(cota = AmostrasDinheiro.cota(meses = emptyList()), emendas = null)))
+
+        rule.onNodeWithTag(DinheiroTags.COTA_VAZIO).assertExists()
+        rule.onNodeWithTag(DinheiroTags.COMO_LER).assertExists()
+        naoExistem(DinheiroTags.EMENDAS_TITULO)
+    }
+
+    @Test
+    fun `os tres ausentes mostram so a frase de vazio`() {
+        setContent(State(StatusDinheiro.Vazio, AmostrasDinheiro.dinheiro(cota = null, emendas = null, patrimonio = null)))
+
+        assertEquals(cabecalhoDaTela, titulos())
+        rule.onNodeWithTag(DinheiroTags.VAZIO).assert(hasText("Ainda não há dados de dinheiro desta pessoa em 2027."))
+        naoExistem(DinheiroTags.COMO_LER, DinheiroTags.FONTES)
+    }
+
+    @Test
+    fun `fornecedor com CPF continua uma parada so, tambem em fonte 200 por cento`() {
+        var escala by mutableFloatStateOf(1f)
+        setContent(conteudo.copy(dinheiro = AmostrasDinheiro.parcial()), escala = { escala })
+
+        val comCpf = "Joana Teles Prado, CPF 111.222.333-00, divulgação, 9 notas, 18,2 mil reais"
+        no(DinheiroTags.fornecedor("forn-cam-1001-02"), comCpf)
+        no(DinheiroTags.fornecedor("forn-cam-1001-01"), "Agência Voa Mais Ltda, passagens, 31 notas, 29,7 mil reais")
+        rule.onAllNodesWithText("CPF 111.222.333-00").assertCountEquals(0) // visível, mas sem parada própria
+
+        escala = 2f
+        rule.waitForIdle()
+        no(DinheiroTags.fornecedor("forn-cam-1001-02"), comCpf)
     }
 
     @Test

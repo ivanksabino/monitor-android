@@ -45,7 +45,7 @@ class DinheiroViewModel(
         data object Carregando : StatusDinheiro
         data object Conteudo : StatusDinheiro
 
-        /** Cota sem meses, nada indicado em emendas e nenhuma declaração. */
+        /** Nenhum bloco com dado: vazios, ausentes ou a mistura dos dois (D-41). */
         data object Vazio : StatusDinheiro
 
         /** Falha sem nada salvo: mensagem + "Tentar de novo". Continua aqui enquanto tenta de novo. */
@@ -188,7 +188,7 @@ class DinheiroViewModel(
         val vinhaDoErro = _state.value.status is StatusDinheiro.Erro
         _state.update { atual ->
             val erroRevalidacao = if (doCache) atual.erroRevalidacao else null
-            val meses = dinheiro.cota.meses.map { it.mes }
+            val meses = dinheiro.cota?.meses.orEmpty().map { it.mes }
             atual.copy(
                 dinheiro = dinheiro,
                 doCache = doCache,

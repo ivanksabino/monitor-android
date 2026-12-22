@@ -77,6 +77,18 @@ class DinheiroTextosTest {
         assertEquals("Outro 1 município, 400 mil reais pagos", textos.municipios(umMunicipio).single().label)
     }
 
+    /** D-42: nome, CPF, categoria, notas, valor. */
+    @Test
+    fun `fornecedor com e sem CPF`() {
+        val linhas = textos.fornecedores(AmostrasDinheiro.parcial().cota!!)
+
+        assertEquals("CPF 111.222.333-00", linhas[1].cpf)
+        assertEquals("Divulgação · 9 notas", linhas[1].detalhe)
+        assertEquals("Joana Teles Prado, CPF 111.222.333-00, divulgação, 9 notas, 18,2 mil reais", linhas[1].label)
+        assertNull(linhas[0].cpf)
+        assertEquals("Agência Voa Mais Ltda, passagens, 31 notas, 29,7 mil reais", linhas[0].label)
+    }
+
     @Test
     fun `legenda das emendas em 0, meio e 100 por cento`() {
         val e = AmostrasDinheiro.emendas()

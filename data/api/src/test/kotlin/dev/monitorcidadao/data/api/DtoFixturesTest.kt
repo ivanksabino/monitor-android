@@ -102,7 +102,7 @@ class DtoFixturesTest {
         assertEquals(3, d.fontes.size)
         assertTrue(d.atualizadoEm.startsWith("2027-11-19"))
         // Regra do contrato: pagas = soma dos municípios + outros.
-        assertEquals(d.emendas.pagasCentavos, d.emendas.porMunicipio.sumOf { it.pagasCentavos } + (d.emendas.outros?.pagasCentavos ?: 0))
+        assertEquals(d.emendas!!.pagasCentavos, d.emendas!!.porMunicipio.sumOf { it.pagasCentavos } + (d.emendas!!.outros?.pagasCentavos ?: 0))
     }
 
     @Test
@@ -117,22 +117,49 @@ class DtoFixturesTest {
              "fontes":[],"atualizado_em":"2027-11-19T06:00:00-03:00"}
             """.trimIndent(),
         )
-        assertEquals("cripto", d.cota.categorias.single().id)
-        assertNull(d.cota.notasUrl)
-        assertNull(d.cota.meses.single().maiorItem)
-        assertNull(d.emendas.outros)
-        assertNull(d.patrimonio.variacaoPct)
+        assertEquals("cripto", d.cota!!.categorias.single().id)
+        assertNull(d.cota!!.notasUrl)
+        assertNull(d.cota!!.meses.single().maiorItem)
+        assertNull(d.emendas!!.outros)
+        assertNull(d.patrimonio!!.variacaoPct)
     }
 
     @Test
     fun `fixture vazia tem os tres blocos vazios e senadora tem uma declaracao`() {
         val vazio = decode<DinheiroDto>("dinheiro_cam-1001_vazio.json")
-        assertTrue(vazio.cota.meses.isEmpty() && vazio.emendas.indicadasCentavos == 0L && vazio.patrimonio.declaracoes.isEmpty())
+        assertTrue(vazio.cota!!.meses.isEmpty() && vazio.emendas!!.indicadasCentavos == 0L && vazio.patrimonio!!.declaracoes.isEmpty())
         val senadora = decode<DinheiroDto>("dinheiro_sen-2001.json")
         assertEquals("senado", senadora.casa)
-        assertEquals(listOf(2026), senadora.patrimonio.declaracoes.map { it.eleicao })
-        assertNull(senadora.patrimonio.variacaoPct)
-        assertEquals(-4, decode<DinheiroDto>("dinheiro_cam-1002.json").patrimonio.variacaoPct)
+        assertEquals(listOf(2026), senadora.patrimonio!!.declaracoes.map { it.eleicao })
+        assertNull(senadora.patrimonio!!.variacaoPct)
+        assertEquals(-4, decode<DinheiroDto>("dinheiro_cam-1002.json").patrimonio!!.variacaoPct)
+    }
+
+    /** D-41 e D-42: a parcial vem sem `emendas` e com um fornecedor pessoa física. */
+    @Test
+    fun `fixture parcial decodifica sem emendas e com o cpf so na pessoa fisica`() {
+        val d = decode<DinheiroDto>("dinheiro_cam-1001_parcial.json")
+
+        assertNull(d.emendas)
+        assertEquals(10, d.cota!!.meses.size)
+        assertEquals(2, d.patrimonio!!.declaracoes.size)
+        assertEquals(listOf("cota", "patrimonio"), d.fontes.map { it.cobre })
+        assertEquals(listOf(null, "111.222.333-00", null), d.cota!!.fornecedores.map { it.cpf })
+    }
+
+    @Test
+    fun `bloco ausente e bloco null sao a mesma coisa, e bloco presente e vazio continua presente`() {
+        fun documento(blocos: String) = NetworkJson.decodeFromString<DinheiroDto>(
+            """{"pessoa_id":"x","ano":2027,"casa":"camara",$blocos"fontes":[],"atualizado_em":"2027-11-19T06:00:00-03:00"}""",
+        )
+        val ausente = documento("")
+        assertEquals(ausente, documento(""""cota":null,"emendas":null,"patrimonio":null,"""))
+        assertNull(ausente.cota)
+        assertNull(ausente.emendas)
+        assertNull(ausente.patrimonio)
+
+        val vazio = documento(""""cota":{"meses":[]},"emendas":{"indicadas_centavos":0},"patrimonio":{"declaracoes":[]},""")
+        assertTrue(vazio.cota != null && vazio.emendas != null && vazio.patrimonio != null)
     }
 
     private inline fun <reified T> decode(nome: String): T = NetworkJson.decodeFromString(Fixtures.read(nome))

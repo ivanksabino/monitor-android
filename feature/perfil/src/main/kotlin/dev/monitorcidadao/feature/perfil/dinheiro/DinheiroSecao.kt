@@ -57,7 +57,11 @@ import dev.monitorcidadao.core.designsystem.component.VisuallyHiddenHeading
 import dev.monitorcidadao.core.designsystem.icon.MonitorIcons
 import dev.monitorcidadao.core.designsystem.layout.AdaptiveGrid
 import dev.monitorcidadao.domain.Cargo
+import dev.monitorcidadao.domain.Casa
+import dev.monitorcidadao.domain.Cota
 import dev.monitorcidadao.domain.DinheiroDaPessoa
+import dev.monitorcidadao.domain.Emendas
+import dev.monitorcidadao.domain.PatrimonioDeclarado
 import dev.monitorcidadao.feature.perfil.R
 import dev.monitorcidadao.feature.perfil.dinheiro.DinheiroViewModel.Action
 import dev.monitorcidadao.feature.perfil.dinheiro.DinheiroViewModel.State
@@ -126,14 +130,17 @@ internal fun LazyListScope.secaoDinheiro(
             if (status == StatusDinheiro.Vazio) {
                 item(key = "dinheiro_vazio") { Vazio(d) }
             } else {
-                item(key = "dinheiro_cota") { CardCota(d, s, send) }
-                if (!d.cota.vazia) {
-                    item(key = "dinheiro_categorias") { CardCategorias(d) }
-                    item(key = "dinheiro_fornecedores") { CardFornecedores(d, send) }
+                // D-41: bloco ausente some inteiro; presente e vazio mostra o card com o texto de vazio.
+                d.cota?.let { cota ->
+                    item(key = "dinheiro_cota") { CardCota(d, cota, s, send) }
+                    if (!cota.vazia) {
+                        item(key = "dinheiro_categorias") { CardCategorias(cota) }
+                        item(key = "dinheiro_fornecedores") { CardFornecedores(cota, d.casa, send) }
+                    }
                 }
-                item(key = "dinheiro_emendas") { CardEmendas(d) }
-                item(key = "dinheiro_patrimonio") { CardPatrimonio(d, cargo) }
-                item(key = "dinheiro_como_ler") { ComoLer(d) }
+                d.emendas?.let { item(key = "dinheiro_emendas") { CardEmendas(d, it) } }
+                d.patrimonio?.let { item(key = "dinheiro_patrimonio") { CardPatrimonio(it, cargo) } }
+                if (d.cota != null) item(key = "dinheiro_como_ler") { ComoLer(d) }
             }
             item(key = "dinheiro_fontes") { Fontes(d) }
         }
@@ -254,10 +261,9 @@ private fun AvisoCache(d: DinheiroDaPessoa) {
 }
 
 @Composable
-private fun CardCota(d: DinheiroDaPessoa, s: State, send: (Action) -> Unit) {
+private fun CardCota(d: DinheiroDaPessoa, cota: Cota, s: State, send: (Action) -> Unit) {
     val colors = Monitor.colors
     val textos = rememberDinheiroTextos()
-    val cota = d.cota
     Card(Modifier.padding(top = MonitorSpacing.xs)) {
         // Overline visual em caixa alta; para o leitor é o h3 "Cota parlamentar em 2027".
         SectionHeader(textos.tituloCota(d.ano), HeadingLevel.Overline, Modifier.testTag(DinheiroTags.COTA_TITULO))
@@ -305,12 +311,12 @@ private fun CardCota(d: DinheiroDaPessoa, s: State, send: (Action) -> Unit) {
 }
 
 @Composable
-private fun CardCategorias(d: DinheiroDaPessoa) {
+private fun CardCategorias(cota: Cota) {
     val textos = rememberDinheiroTextos()
     Card {
         SectionHeader(textos.tituloCategorias, HeadingLevel.H3, Modifier.testTag(DinheiroTags.CATEGORIAS_TITULO))
         Column(Modifier.padding(top = 10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            textos.categorias(d.cota).forEachIndexed { i, linha ->
+            textos.categorias(cota).forEachIndexed { i, linha ->
                 ValueRow(
                     title = linha.titulo,
                     value = linha.valor,
@@ -328,16 +334,17 @@ private fun CardCategorias(d: DinheiroDaPessoa) {
 }
 
 @Composable
-private fun CardFornecedores(d: DinheiroDaPessoa, send: (Action) -> Unit) {
+private fun CardFornecedores(cota: Cota, casa: Casa, send: (Action) -> Unit) {
     val textos = rememberDinheiroTextos()
     Card {
         SectionHeader(textos.tituloFornecedores, HeadingLevel.H3, Modifier.testTag(DinheiroTags.FORNECEDORES_TITULO))
         Column(Modifier.padding(top = MonitorSpacing.sm)) {
-            textos.fornecedores(d.cota).forEachIndexed { i, linha ->
+            textos.fornecedores(cota).forEachIndexed { i, linha ->
                 ValueRow(
                     title = linha.titulo,
                     titleBold = true,
                     detail = linha.detalhe,
+                    secondaryDetail = linha.cpf,
                     value = linha.valor,
                     accessibilityLabel = linha.label,
                     showsDivider = i > 0,
@@ -345,9 +352,9 @@ private fun CardFornecedores(d: DinheiroDaPessoa, send: (Action) -> Unit) {
                 )
             }
         }
-        if (d.cota.notasUrl != null) {
+        if (cota.notasUrl != null) {
             ExternalLinkRow(
-                title = textos.verNotas(d.cota.notasTotal, d.casa),
+                title = textos.verNotas(cota.notasTotal, casa),
                 onClick = { send(Action.TocouVerNotas) },
                 modifier = Modifier.testTag(DinheiroTags.VER_NOTAS),
             )
@@ -356,10 +363,9 @@ private fun CardFornecedores(d: DinheiroDaPessoa, send: (Action) -> Unit) {
 }
 
 @Composable
-private fun CardEmendas(d: DinheiroDaPessoa) {
+private fun CardEmendas(d: DinheiroDaPessoa, e: Emendas) {
     val colors = Monitor.colors
     val textos = rememberDinheiroTextos()
-    val e = d.emendas
     Card {
         SectionHeader(textos.tituloEmendas, HeadingLevel.H3, Modifier.testTag(DinheiroTags.EMENDAS_TITULO))
         if (e.vazia) {
@@ -435,10 +441,9 @@ private fun RotuloValor(rotulo: String, valor: String, modifier: Modifier) {
 }
 
 @Composable
-private fun CardPatrimonio(d: DinheiroDaPessoa, cargo: Cargo) {
+private fun CardPatrimonio(p: PatrimonioDeclarado, cargo: Cargo) {
     val colors = Monitor.colors
     val textos = rememberDinheiroTextos()
-    val p = d.patrimonio
     Card {
         SectionHeader(textos.tituloPatrimonio, HeadingLevel.H3, Modifier.testTag(DinheiroTags.PATRIMONIO_TITULO))
         if (p.vazio) {
@@ -480,15 +485,16 @@ private fun ComoLer(d: DinheiroDaPessoa) {
 /** Fontes: UM elemento, datas por extenso (D-25) e sem os "·" falados. */
 @Composable
 private fun Fontes(d: DinheiroDaPessoa) {
-    if (d.fontes.isEmpty()) return
+    val fontes = d.fontesDosBlocos
+    if (fontes.isEmpty()) return
     val textos = rememberDinheiroTextos()
     Text(
-        textos.fontes(d.fontes),
+        textos.fontes(fontes),
         style = MonitorType.caption,
         color = Monitor.colors.muted,
         modifier = Modifier
             .padding(MonitorSpacing.lg)
             .testTag(DinheiroTags.FONTES)
-            .a11yElement(textos.fontesFaladas(d.fontes)),
+            .a11yElement(textos.fontesFaladas(fontes)),
     )
 }

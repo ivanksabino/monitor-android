@@ -91,7 +91,7 @@ class EndpointsTest {
 
         assertEquals("/v1/pessoas/sen-2001/dinheiro", server.takeRequest().target)
         assertEquals("senado", dinheiro.casa)
-        assertEquals(2, dinheiro.cota.fornecedores.size)
+        assertEquals(2, dinheiro.cota!!.fornecedores.size)
     }
 
     @Test
