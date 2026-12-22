@@ -6,7 +6,7 @@ import java.text.Normalizer
 /** O que a fixture responde para uma rota do contrato (api.md). */
 sealed interface FixtureResponse {
     /**
-     * [alternativa]: arquivo servido quando [file] não existe (variante `vazio` da seção Dinheiro, `busca__vazio.json`).
+     * [alternativa]: arquivo servido quando [file] não existe (variantes `vazio` e `parcial` da seção Dinheiro, `busca__vazio.json`).
      * [corpoSeAusente]: JSON servido quando nenhum dos dois existe (bancada de UF sem arquivo, api.md § Explorar).
      */
     data class Json(val file: String, val alternativa: String? = null, val corpoSeAusente: String? = null) : FixtureResponse
@@ -23,6 +23,9 @@ sealed interface FixtureResponse {
 enum class VarianteDinheiro(val chave: String) {
     /** Serve `dinheiro_{id}_vazio.json` (se não existir, o arquivo normal). */
     Vazio("vazio"),
+
+    /** Serve `dinheiro_{id}_parcial.json` (se não existir, o arquivo normal): sem `emendas` e com CPF (D-41, D-42). */
+    Parcial("parcial"),
 
     /** A primeira chamada da rota no processo responde 503; as seguintes, o arquivo normal. */
     Falha1("falha_1"),
@@ -56,10 +59,10 @@ object FixtureRouter {
         return when {
             method == "GET" && dinheiro.matches(path) -> {
                 val id = dinheiro.find(path)!!.groupValues[1]
-                if (varianteDinheiro == VarianteDinheiro.Vazio) {
-                    FixtureResponse.Json("dinheiro_${id}_vazio.json", alternativa = "dinheiro_$id.json")
-                } else {
-                    FixtureResponse.Json("dinheiro_$id.json")
+                when (varianteDinheiro) {
+                    VarianteDinheiro.Vazio, VarianteDinheiro.Parcial ->
+                        FixtureResponse.Json("dinheiro_${id}_${varianteDinheiro.chave}.json", alternativa = "dinheiro_$id.json")
+                    VarianteDinheiro.Falha1, null -> FixtureResponse.Json("dinheiro_$id.json")
                 }
             }
             method == "GET" && path == "/v1/seguindo" -> FixtureResponse.Json("seguindo.json")

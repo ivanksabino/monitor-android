@@ -9,7 +9,7 @@ import dev.monitorcidadao.core.featureflags.FeatureFlag
  * - `fixtures_falha` (`--ez fixtures_falha true`): toda chamada das fixtures responde 503;
  * - `fixtures_latencia_ms` (`--es`/`--ei fixtures_latencia_ms 0`): latência fixa em vez de 400–900 ms;
  * - `fixtures` (`--ez fixtures false`): desliga as fixtures (vai à rede de verdade);
- * - `fixtures_dinheiro` (`--es fixtures_dinheiro vazio|falha_1`): variante da rota da seção Dinheiro (D-31);
+ * - `fixtures_dinheiro` (`--es fixtures_dinheiro vazio|parcial|falha_1`): variante da rota da seção Dinheiro (D-31);
  * - `api_base` (`--es api_base http://10.0.2.2:8080`): as rotas vão para essa URL em vez das fixtures (D-40);
  * - `ff_<flag>` (`--ez ff_alertas false`): sobrescreve a feature flag de chave `<flag>`.
  *
@@ -19,7 +19,7 @@ internal data class ExtrasDeDebug(
     val fixtures: Boolean? = null,
     val fixturesFalha: Boolean? = null,
     val fixturesLatenciaMs: Long? = null,
-    /** `vazio` | `falha_1` (outro valor é ignorado). Texto, para o `:app` não depender das fixtures no Release. */
+    /** `vazio` | `parcial` | `falha_1` (outro valor é ignorado). Texto, para o `:app` não depender das fixtures no Release. */
     val fixturesDinheiro: String? = null,
     /** URL da API real; quem valida é o `BuildNetwork` do Debug. */
     val apiBase: String? = null,
@@ -32,7 +32,7 @@ internal data class ExtrasDeDebug(
         const val FIXTURES_FALHA = "fixtures_falha"
         const val FIXTURES_LATENCIA_MS = "fixtures_latencia_ms"
         const val FIXTURES_DINHEIRO = "fixtures_dinheiro"
-        private val VALORES_DINHEIRO = setOf("vazio", "falha_1")
+        private val VALORES_DINHEIRO = setOf("vazio", "parcial", "falha_1")
         const val API_BASE = "api_base"
         const val PREFIXO_FLAG = "ff_"
 

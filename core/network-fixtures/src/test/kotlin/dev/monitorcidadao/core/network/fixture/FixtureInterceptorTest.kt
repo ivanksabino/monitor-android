@@ -50,6 +50,10 @@ class FixtureInterceptorTest {
                 FixtureRouter.route("GET", "$base/v1/pessoas/cam-1001/dinheiro".toHttpUrl(), VarianteDinheiro.Vazio),
             )
             assertEquals(
+                FixtureResponse.Json("dinheiro_cam-1001_parcial.json", alternativa = "dinheiro_cam-1001.json"),
+                FixtureRouter.route("GET", "$base/v1/pessoas/cam-1001/dinheiro".toHttpUrl(), VarianteDinheiro.Parcial),
+            )
+            assertEquals(
                 FixtureResponse.Json("dinheiro_sen-2001.json"),
                 FixtureRouter.route("GET", "$base/v1/pessoas/sen-2001/dinheiro".toHttpUrl(), VarianteDinheiro.Falha1),
             )
@@ -62,6 +66,7 @@ class FixtureInterceptorTest {
         @Test
         fun `chave fixtures_dinheiro com os valores do iOS`() {
             assertEquals(VarianteDinheiro.Vazio, VarianteDinheiro.de("vazio"))
+            assertEquals(VarianteDinheiro.Parcial, VarianteDinheiro.de("parcial"))
             assertEquals(VarianteDinheiro.Falha1, VarianteDinheiro.de("falha_1"))
             assertNull(VarianteDinheiro.de("outra"))
             assertNull(VarianteDinheiro.de(null))
@@ -70,6 +75,7 @@ class FixtureInterceptorTest {
         @Test
         fun `todo arquivo apontado pelas rotas existe nas fixtures`() {
             assertTrue(Fixtures.readOrNull("dinheiro_cam-1001_vazio.json") != null)
+            assertTrue(Fixtures.readOrNull("dinheiro_cam-1001_parcial.json") != null)
             listOf("cam-1001", "cam-1002", "sen-2001").forEach { id ->
                 listOf("pessoa_$id.json", "dinheiro_$id.json", "posts_${id}_p1.json", "posts_${id}_p2.json", "posts_${id}_p3.json")
                     .forEach { assertTrue(Fixtures.readOrNull(it) != null, "fixture $it") }
@@ -112,7 +118,7 @@ class FixtureInterceptorTest {
     }
 
     @Serializable
-    data class DinheiroEco(val pessoa_id: String, val cota: JsonObject)
+    data class DinheiroEco(val pessoa_id: String, val cota: JsonObject, val emendas: JsonObject? = null)
 
     private fun dinheiroEndpoint(id: String) = HttpEndpoint("/v1/pessoas/$id/dinheiro", DinheiroEco.serializer())
 
@@ -129,6 +135,16 @@ class FixtureInterceptorTest {
         assertEquals("[]", vazio.cota["meses"].toString())
         val semVariante = client().send(dinheiroEndpoint("cam-1002"))
         assertTrue(semVariante.cota["meses"].toString().contains("2027-10"))
+    }
+
+    @Test
+    fun `variante parcial serve o arquivo _parcial e cai no normal quando ele nao existe`() = runBlocking {
+        settings.dinheiro = VarianteDinheiro.Parcial
+        val parcial = client().send(dinheiroEndpoint("cam-1001"))
+        assertNull(parcial.emendas)
+        assertTrue(parcial.cota["fornecedores"].toString().contains("cpf"))
+        val normal = client().send(dinheiroEndpoint("cam-1002"))
+        assertTrue(normal.emendas != null)
     }
 
     @Test
