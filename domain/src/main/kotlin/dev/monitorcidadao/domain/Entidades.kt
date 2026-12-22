@@ -61,7 +61,7 @@ data class Patrimonio(val ano: Int, val valor: Dinheiro)
 
 /** Painel "Em números" do Perfil. `null` (ou lista vazia) = o servidor ainda não tem o dado (D-39). */
 data class NumerosMandato(
-    /** Últimas sessões, da mais antiga para a mais recente (`true` = presente). */
+    /** Até os 20 últimos dias com sessão, do mais antigo para o mais recente (D-46; `true` = presente). */
     val presencaUltimas: List<Boolean> = emptyList(),
     val cota: Dinheiro? = null,
     val emendasPagas: Dinheiro? = null,
@@ -80,7 +80,7 @@ data class NumerosMandato(
 
     val presencas: Int get() = presencaUltimas.count { it }
 
-    /** Posições (1-based, da mais antiga) das sessões com falta. Ex.: `[6, 15]`. */
+    /** Posições (1-based, do mais antigo) dos dias ausentes. Ex.: `[6, 15]`. */
     val faltas: List<Int> get() = presencaUltimas.withIndex().filterNot { it.value }.map { it.index + 1 }
 }
 

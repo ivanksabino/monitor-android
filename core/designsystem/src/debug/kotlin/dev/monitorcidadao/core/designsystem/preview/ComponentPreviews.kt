@@ -156,7 +156,7 @@ private fun EmNumerosPreview() = PreviewSurface {
         Modifier.fillMaxWidth().clip(RoundedCornerShape(MonitorRadius.lg)).background(Monitor.colors.dataBg).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(MonitorSpacing.sm),
     ) {
-        SectionHeader("Presença · últimas 20 sessões", HeadingLevel.Overline, color = Monitor.colors.dataMuted)
+        SectionHeader("Presença · últimos 20 dias com sessão", HeadingLevel.Overline, color = Monitor.colors.dataMuted)
         PresenceGrid(presencas)
         DataRow("cota_2027", format.moedaCompleta(11_234_018), "Cota parlamentar em 2027: ${format.moedaPorExtenso(11_234_018)}")
         DataRow("votou_com_partido", format.percentual(94), "Votou com o partido: 94%")

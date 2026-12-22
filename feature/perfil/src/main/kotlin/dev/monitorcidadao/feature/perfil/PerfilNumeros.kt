@@ -133,8 +133,8 @@ private fun NumerosIndisponiveis() {
 
 /**
  * Em números: card escuro, fonte mono. h2 só para o leitor ("Números do mandato", no mesmo nível do h2
- * do Resumo, D-15); o overline da presença é visual (não é cabeçalho: a grade já fala "Presente em 18 das
- * últimas 20 sessões…", como no iOS); a grade é UMA imagem com resumo; cada linha chave/valor é UM
+ * do Resumo, D-15); o overline da presença é visual (não é cabeçalho: a grade já fala "Presente em 18 dos
+ * últimos 20 dias com sessão…", como no iOS); a grade é UMA imagem com resumo; cada linha chave/valor é UM
  * elemento com o nome humano da chave técnica. O que o servidor ainda não tem não é desenhado (D-39).
  */
 @Composable
@@ -192,7 +192,7 @@ internal fun EmNumerosCard(pessoa: Pessoa) {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun Presenca(sessoes: List<Boolean>) {
+private fun Presenca(dias: List<Boolean>) {
     val colors = Monitor.colors
     val format = rememberMonitorFormat()
     FlowRow(
@@ -202,14 +202,14 @@ private fun Presenca(sessoes: List<Boolean>) {
     ) {
         // Overline e placar "18/20" são visuais: o resumo falado da grade já diz os dois (D-15).
         Text(
-            text = stringResource(R.string.perfil_numeros_presenca_overline, sessoes.size).uppercase(format.locale),
+            text = pluralStringResource(R.plurals.perfil_numeros_presenca_overline, dias.size, dias.size).uppercase(format.locale),
             style = MonitorType.overline,
             color = colors.dataMuted,
             modifier = Modifier.padding(end = MonitorSpacing.md).decorative(),
         )
-        Text(format.placarPresenca(sessoes), style = MonitorType.data, color = colors.dataInk, modifier = Modifier.decorative())
+        Text(format.placarPresenca(dias), style = MonitorType.data, color = colors.dataInk, modifier = Modifier.decorative())
     }
-    PresenceGrid(sessoes, Modifier.padding(top = 10.dp).testTag(PerfilTags.PRESENCA))
+    PresenceGrid(dias, Modifier.padding(top = 10.dp).testTag(PerfilTags.PRESENCA))
 }
 
 /** [ano] é o do resumo (a cota é do ano corrente do mandato); sem ele a chave fica só `cota`. */

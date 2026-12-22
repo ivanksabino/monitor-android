@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Design System. Locale base do app: pt-BR. Prefixo ds_ para não colidir com strings das features. -->
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Locale dos números e datas: acompanha a tradução das strings, não o aparelho. -->
     <string name="ds_locale_tag" translatable="false">pt-BR</string>
 
@@ -34,13 +34,24 @@
     </plurals>
 
     <!-- Presença -->
-    <plurals name="ds_presenca_resumo">
-        <item quantity="one">Presente em %1$d de %2$d sessão</item>
-        <item quantity="other">Presente em %1$d das últimas %2$d sessões</item>
+    <!-- Conta dias com sessão, nunca "faltou": parte das ausências é justificada (D-46) -->
+    <string name="ds_presenca_parcial">Presente em %1$d dos últimos %2$d dias com sessão; %3$s</string>
+    <plurals name="ds_presenca_todos" tools:ignore="ImpliedQuantity">
+        <item quantity="one">Presente no último dia com sessão</item>
+        <item quantity="other">Presente em todos os últimos %1$d dias com sessão</item>
     </plurals>
-    <string name="ds_presenca_sem_dados">Nenhuma sessão registrada</string>
-    <string name="ds_presenca_faltas">%1$s; faltou %2$s</string>
-    <string name="ds_presenca_ordinal">na %1$dª</string>
+    <plurals name="ds_presenca_nenhum" tools:ignore="ImpliedQuantity">
+        <item quantity="one">Ausente no último dia com sessão</item>
+        <item quantity="other">Ausente em todos os últimos %1$d dias com sessão</item>
+    </plurals>
+    <string name="ds_presenca_sem_dados">Nenhum dia com sessão registrado</string>
+    <!-- "ausente no 6º e no 15º" -->
+    <string name="ds_presenca_ausente_lista">ausente %1$s</string>
+    <string name="ds_presenca_ordinal">no %1$dº</string>
+    <plurals name="ds_presenca_ausente_contagem">
+        <item quantity="one">ausente em %1$d dia</item>
+        <item quantity="other">ausente em %1$d dias</item>
+    </plurals>
     <string name="ds_presenca_placar_visual">%1$d/%2$d</string>
 
     <!-- Listas faladas: "a, b e c" -->

@@ -20,11 +20,13 @@ import dev.monitorcidadao.domain.ResumoMandato
 import dev.monitorcidadao.feature.perfil.PerfilViewModel.Segmento
 import dev.monitorcidadao.feature.perfil.PerfilViewModel.State
 import dev.monitorcidadao.feature.perfil.a11y.noDeAcessibilidade
+import java.util.Locale
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
 /** D-39: número que o servidor ainda não tem some da tela e da árvore; zero continua sendo zero. */
@@ -153,10 +155,28 @@ class NumerosAusentesA11yTest {
         assertEquals(
             listOf(
                 "Números do mandato",
-                "Presente em 18 das últimas 20 sessões; faltou na 6ª e na 15ª",
+                "Presente em 18 dos últimos 20 dias com sessão; ausente no 6º e no 15º",
                 "Fontes: TSE",
             ),
             paradasDoSegmento(),
         )
+    }
+
+    /** D-46: o overline é decorativo (fora da árvore), então o texto é conferido no recurso. */
+    @Test
+    fun `titulo visual da presenca fala em dias com sessao`() {
+        val recursos = RuntimeEnvironment.getApplication().resources
+        fun titulo(dias: Int) = recursos
+            .getQuantityString(R.plurals.perfil_numeros_presenca_overline, dias, dias)
+            .uppercase(Locale.forLanguageTag("pt-BR"))
+
+        assertEquals("PRESENÇA · ÚLTIMOS 20 DIAS COM SESSÃO", titulo(20))
+        assertEquals("PRESENÇA · ÚLTIMO DIA COM SESSÃO", titulo(1))
+    }
+
+    @Test
+    fun `Em numeros com um dia so fala o ultimo dia com sessao`() {
+        abrir(ana.copy(numeros = NumerosMandato(presencaUltimas = listOf(false))), Segmento.EmNumeros)
+        assertEquals(listOf("Números do mandato", "Ausente no último dia com sessão"), paradasDoSegmento())
     }
 }

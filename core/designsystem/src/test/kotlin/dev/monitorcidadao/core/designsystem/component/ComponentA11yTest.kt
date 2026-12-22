@@ -154,18 +154,18 @@ class ComponentA11yTest {
         setContent {
             androidx.compose.foundation.layout.Column {
                 SectionHeader("Ana Ribeiro", HeadingLevel.H1)
-                SectionHeader("Presença · últimas 20 sessões", HeadingLevel.Overline)
+                SectionHeader("Presença · últimos 20 dias com sessão", HeadingLevel.Overline)
             }
         }
         rule.onNodeWithText("Ana Ribeiro").assert(isHeading())
-        rule.onNodeWithContentDescription("Presença · últimas 20 sessões").assert(isHeading())
-        rule.onNodeWithText("PRESENÇA · ÚLTIMAS 20 SESSÕES").assertDoesNotExist()
+        rule.onNodeWithContentDescription("Presença · últimos 20 dias com sessão").assert(isHeading())
+        rule.onNodeWithText("PRESENÇA · ÚLTIMOS 20 DIAS COM SESSÃO").assertDoesNotExist()
     }
 
     @Test
     fun `PresenceGrid e uma imagem com resumo em texto`() {
         setContent { PresenceGrid(List(20) { it != 5 && it != 14 }) }
-        rule.onNodeWithContentDescription("Presente em 18 das últimas 20 sessões; faltou na 6ª e na 15ª")
+        rule.onNodeWithContentDescription("Presente em 18 dos últimos 20 dias com sessão; ausente no 6º e no 15º")
             .assert(hasRole(Role.Image))
     }
 

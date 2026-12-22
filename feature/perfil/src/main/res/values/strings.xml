@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Feature Perfil (tela 01). Locale base do app: pt-BR. -->
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Capa -->
     <string name="perfil_voltar">Voltar</string>
     <string name="perfil_compartilhar_a11y">Compartilhar perfil de %1$s</string>
@@ -51,7 +51,11 @@
 
     <!-- Em números (chaves técnicas no visual, texto humano para o leitor) -->
     <string name="perfil_numeros_titulo">Números do mandato</string>
-    <string name="perfil_numeros_presenca_overline">Presença · últimas %1$d sessões</string>
+    <!-- Dias com sessão, não sessões (D-46); a tela mostra em caixa alta -->
+    <plurals name="perfil_numeros_presenca_overline" tools:ignore="ImpliedQuantity">
+        <item quantity="one">Presença · último dia com sessão</item>
+        <item quantity="other">Presença · últimos %1$d dias com sessão</item>
+    </plurals>
     <string name="perfil_numeros_cota_chave" translatable="false">cota_%1$d</string>
     <string name="perfil_numeros_cota_a11y">Cota parlamentar em %1$d: %2$s</string>
     <string name="perfil_numeros_cota_chave_sem_ano" translatable="false">cota</string>

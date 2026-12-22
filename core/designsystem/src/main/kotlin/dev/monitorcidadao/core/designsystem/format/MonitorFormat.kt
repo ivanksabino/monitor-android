@@ -137,15 +137,30 @@ class MonitorFormat(private val resources: Resources) {
     fun placarPresenca(presencas: List<Boolean>): String =
         resources.getString(R.string.ds_presenca_placar_visual, presencas.count { it }, presencas.size)
 
-    /** "Presente em 18 das últimas 20 sessões; faltou na 6ª e na 15ª" (resumo da grade de presença). */
+    /**
+     * Resumo falado da grade de presença, em dias com sessão (D-46):
+     * "Presente em 18 dos últimos 20 dias com sessão; ausente no 6º e no 15º".
+     * Acima de [LIMITE_AUSENCIAS_LISTADAS] diz quantos dias, não quais: "ausente em 7 dias".
+     * [presencas]: do dia mais antigo para o mais recente (`true` = presente).
+     */
     fun resumoPresenca(presencas: List<Boolean>): String {
         if (presencas.isEmpty()) return resources.getString(R.string.ds_presenca_sem_dados)
-        val presentes = presencas.count { it }
-        val base = resources.getQuantityString(R.plurals.ds_presenca_resumo, presencas.size, presentes, presencas.size)
-        val faltas = presencas.withIndex().filterNot { it.value }
-            .map { resources.getString(R.string.ds_presenca_ordinal, it.index + 1) }
-        return if (faltas.isEmpty()) base else resources.getString(R.string.ds_presenca_faltas, base, listaFalada(faltas))
+        val total = presencas.size
+        val ausencias = presencas.withIndex().filterNot { it.value }.map { it.index + 1 }
+        return when (ausencias.size) {
+            0 -> resources.getQuantityString(R.plurals.ds_presenca_todos, total, total)
+            total -> resources.getQuantityString(R.plurals.ds_presenca_nenhum, total, total)
+            else -> resources.getString(R.string.ds_presenca_parcial, total - ausencias.size, total, ausenciasFaladas(ausencias))
+        }
     }
+
+    private fun ausenciasFaladas(posicoes: List<Int>): String =
+        if (posicoes.size <= LIMITE_AUSENCIAS_LISTADAS) {
+            val dias = posicoes.map { resources.getString(R.string.ds_presenca_ordinal, it) }
+            resources.getString(R.string.ds_presenca_ausente_lista, listaFalada(dias))
+        } else {
+            resources.getQuantityString(R.plurals.ds_presenca_ausente_contagem, posicoes.size, posicoes.size)
+        }
 
     /** "a", "a e b", "a, b e c". */
     fun listaFalada(itens: List<String>): String = when (itens.size) {
@@ -203,6 +218,9 @@ class MonitorFormat(private val resources: Resources) {
     private fun decimal(pattern: String) = DecimalFormat(pattern, symbols).apply { roundingMode = RoundingMode.HALF_UP }
 
     private companion object {
+        /** Acima disso, o resumo da presença diz quantos dias, não quais: a frase fica longa para ouvir (como no iOS). */
+        const val LIMITE_AUSENCIAS_LISTADAS = 5
+
         /** R$ 100 mil, em centavos: daqui para cima o destaque do post fica compacto. */
         const val LIMITE_DESTAQUE_COMPACTO = 10_000_000L
     }

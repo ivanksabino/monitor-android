@@ -78,7 +78,7 @@ internal object ExplorarType {
  * Linha de pessoa (bancada, busca e lista completa): avatar de iniciais 44 (decorativo) + nome + subtítulo + à direita
  * a presença em serifa ("92%") e o rótulo ("presença"). A linha inteira é UM botão com [falado]
  * ("Ana Ribeiro, Deputada federal, PEX, 92% de presença"); id, nome e papel no mesmo nó (BUG-006). Mínimo 64 dp.
- * Sem presença (pessoa sem sessões), só nome e cargo.
+ * Sem presença (pessoa sem dias com sessão), só nome e cargo.
  */
 @Composable
 internal fun PessoaLinha(

@@ -112,7 +112,7 @@ class PerfilScreenA11yTest {
         // D-15: h2 "Números do mandato" como o protótipo; o overline da presença não é cabeçalho.
         assertEquals(listOf("Ana Ribeiro", "Números do mandato", "Posts"), t.take(3))
         assertTrue("overline não é cabeçalho: $t", t.none { it.orEmpty().contains("Presença", ignoreCase = true) })
-        rule.onAllNodesWithText("PRESENÇA · ÚLTIMAS 20 SESSÕES").assertCountEquals(0)
+        rule.onAllNodesWithText("PRESENÇA · ÚLTIMOS 20 DIAS COM SESSÃO").assertCountEquals(0)
         assertTrue("o h2 do Resumo some no outro segmento", "Resumo do mandato em 2027" !in t)
         rule.onNodeWithTag(PerfilTags.PRESENCA).assertExists()
         rule.onNodeWithTag(PerfilTags.stat("presenca")).assertDoesNotExist()

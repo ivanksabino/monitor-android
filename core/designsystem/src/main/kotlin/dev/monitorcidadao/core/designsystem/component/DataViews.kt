@@ -29,9 +29,9 @@ import dev.monitorcidadao.core.designsystem.format.rememberMonitorFormat
 private const val PRESENCE_COLUMNS = 10
 
 /**
- * Grade de presença (modo dados): preenchido = presente, só contorno = falta — a forma distingue,
+ * Grade de presença (modo dados): preenchido = presente, só contorno = ausente — a forma distingue,
  * não só a cor (a11y §14). UM elemento com papel de imagem e resumo em texto (a11y §7):
- * "Presente em 18 das últimas 20 sessões; faltou na 6ª e na 15ª".
+ * "Presente em 18 dos últimos 20 dias com sessão; ausente no 6º e no 15º".
  */
 @Composable
 fun PresenceGrid(presencas: List<Boolean>, modifier: Modifier = Modifier) {

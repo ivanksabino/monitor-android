@@ -71,8 +71,8 @@ class MonitorFormatTest {
     }
 
     @Test
-    fun `resumo de presenca sem sessoes tem frase propria`() {
-        assertEquals("Nenhuma sessão registrada", format.resumoPresenca(emptyList()))
+    fun `resumo de presenca sem dias com sessao tem frase propria`() {
+        assertEquals("Nenhum dia com sessão registrado", format.resumoPresenca(emptyList()))
     }
 
     @Test
@@ -124,17 +124,43 @@ class MonitorFormatTest {
     }
 
     @Test
-    fun `resumo da presenca cita as faltas por ordinal`() {
-        val presencas = List(20) { it != 5 && it != 14 }
+    fun `resumo da presenca cita os dias ausentes por ordinal`() {
         assertEquals(
-            "Presente em 18 das últimas 20 sessões; faltou na 6ª e na 15ª",
-            format.resumoPresenca(presencas),
+            "Presente em 18 dos últimos 20 dias com sessão; ausente no 6º e no 15º",
+            format.resumoPresenca(List(20) { it != 5 && it != 14 }),
         )
-        assertEquals("Presente em 20 das últimas 20 sessões", format.resumoPresenca(List(20) { true }))
         assertEquals(
-            "Presente em 17 das últimas 20 sessões; faltou na 1ª, na 2ª e na 3ª",
-            format.resumoPresenca(List(20) { it > 2 }),
+            "Presente em 1 dos últimos 2 dias com sessão; ausente no 1º",
+            format.resumoPresenca(listOf(false, true)),
         )
+    }
+
+    @Test
+    fun `resumo da presenca lista ate 5 ausencias e acima disso conta os dias`() {
+        assertEquals(
+            "Presente em 15 dos últimos 20 dias com sessão; ausente no 1º, no 2º, no 3º, no 4º e no 5º",
+            format.resumoPresenca(List(20) { it > 4 }),
+        )
+        assertEquals(
+            "Presente em 14 dos últimos 20 dias com sessão; ausente em 6 dias",
+            format.resumoPresenca(List(20) { it > 5 }),
+        )
+        assertEquals(
+            "Presente em 13 dos últimos 20 dias com sessão; ausente em 7 dias",
+            format.resumoPresenca(List(20) { it > 6 }),
+        )
+    }
+
+    @Test
+    fun `resumo da presenca com todos presentes ou todos ausentes`() {
+        assertEquals("Presente em todos os últimos 20 dias com sessão", format.resumoPresenca(List(20) { true }))
+        assertEquals("Ausente em todos os últimos 20 dias com sessão", format.resumoPresenca(List(20) { false }))
+    }
+
+    @Test
+    fun `resumo da presenca com um dia so`() {
+        assertEquals("Presente no último dia com sessão", format.resumoPresenca(listOf(true)))
+        assertEquals("Ausente no último dia com sessão", format.resumoPresenca(listOf(false)))
     }
 
     @Test
