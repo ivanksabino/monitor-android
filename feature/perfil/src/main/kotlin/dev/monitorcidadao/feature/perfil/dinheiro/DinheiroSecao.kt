@@ -348,7 +348,8 @@ private fun CardFornecedores(cota: Cota, casa: Casa, send: (Action) -> Unit) {
                     value = linha.valor,
                     accessibilityLabel = linha.label,
                     showsDivider = i > 0,
-                    modifier = Modifier.testTag(DinheiroTags.fornecedor(linha.id)).padding(vertical = 10.dp),
+                    verticalPadding = 10.dp,
+                    modifier = Modifier.testTag(DinheiroTags.fornecedor(linha.id)),
                 )
             }
         }
@@ -416,8 +417,8 @@ private fun CardEmendas(d: DinheiroDaPessoa, e: Emendas) {
                     accessibilityLabel = linha.label,
                     showsDivider = true,
                     modifier = Modifier
-                        .testTag(if (linha.id == DinheiroTextos.ID_OUTROS) DinheiroTags.EMENDAS_OUTROS else DinheiroTags.emenda(linha.id))
-                        .padding(vertical = MonitorSpacing.sm),
+                        .testTag(if (linha.id == DinheiroTextos.ID_OUTROS) DinheiroTags.EMENDAS_OUTROS else DinheiroTags.emenda(linha.id)),
+                    verticalPadding = MonitorSpacing.sm,
                 )
             }
         }

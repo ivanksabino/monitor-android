@@ -38,6 +38,7 @@ import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.monitorcidadao.core.designsystem.Monitor
@@ -128,6 +129,7 @@ fun ValueRow(
     proportion: Proportion? = null,
     showsDivider: Boolean = false,
     secondaryDetail: String? = null,
+    verticalPadding: Dp = 0.dp, // entre a divisória e o texto; por fora (no modifier) a divisória cola no título
 ) {
     val colors = Monitor.colors
     Column(
@@ -136,7 +138,8 @@ fun ValueRow(
             .drawBehind {
                 if (showsDivider) drawLine(colors.border, Offset(0f, 0f), Offset(size.width, 0f), 1.dp.toPx())
             }
-            .a11yElement(accessibilityLabel),
+            .a11yElement(accessibilityLabel)
+            .padding(vertical = verticalPadding),
     ) {
         val nome: @Composable (Modifier) -> Unit = { m ->
             Column(m) {
