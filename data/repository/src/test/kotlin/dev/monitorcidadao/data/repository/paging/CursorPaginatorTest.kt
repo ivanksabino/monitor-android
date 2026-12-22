@@ -283,6 +283,26 @@ class CursorPaginatorTest {
     }
 
     @Test
+    fun `itens vistos no meio do cache valem quando a rede encurta a lista`() = runTest {
+        val source = FakeSource(cache = Pagina((1..12).map(Int::toString), null))
+        source.segurar = CompletableDeferred()
+        val p = paginator(source)
+
+        val carga = launch { p.loadFirst() }
+        testScheduler.runCurrent()
+        // O 4 está no meio das 3 páginas salvas; o 5 some quando só a primeira volta da rede.
+        p.loadNextIfNeeded("4")
+        p.loadNextIfNeeded("5")
+        assertEquals(listOf<String?>(null), source.pedidos.map { it.first })
+
+        source.segurar!!.complete(Unit)
+        carga.join()
+        // A linha do 4 já está na tela e não avisa de novo: sem guardar o pedido, a lista travava aqui (CT-05).
+        assertEquals(listOf<String?>(null, "p2"), source.pedidos.map { it.first })
+        assertEquals(8, p.state.value.itens.size)
+    }
+
+    @Test
     fun `pedido adiado que deixou de estar perto do fim nao dispara nada`() = runTest {
         val source = FakeSource(
             paginas = mapOf(null to Pagina((1..10).map(Int::toString), "p2")),

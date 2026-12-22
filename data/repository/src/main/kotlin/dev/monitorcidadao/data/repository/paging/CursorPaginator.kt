@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import java.util.concurrent.ConcurrentHashMap
 
 /** De onde o [CursorPaginator] tira as páginas: o banco (cache) e a rede (que também grava no banco). */
 interface PageSource<Item> {
@@ -29,8 +30,9 @@ interface PageSource<Item> {
  * - `loadNextIfNeeded(id)`: pede a próxima quando o item de [id] está a [limiar] itens (ou menos) do fim;
  * - trava de página duplicada: uma carga por vez e cursor já consumido nunca é pedido de novo
  *   (servidor em loop vira fim de lista). Um `loadNextIfNeeded` que chega durante outra carga
- *   não dispara nada na hora, mas fica guardado e é reavaliado quando essa carga termina (ex.:
- *   chegou ao fim da lista do cache enquanto a revalidação ainda rodava);
+ *   não dispara nada na hora, mas fica guardado, mesmo longe do fim, e é reavaliado contra a lista
+ *   nova quando essa carga termina: a rede pode trocar as páginas salvas por só a primeira, e a
+ *   linha que já está na tela não avisa de novo (CT-05);
  * - dedup por id ([idOf]) ao juntar páginas;
  * - estados carregando / erro (primeira página ou rodapé) / fim; `retry()` repete o que falhou.
  */
@@ -46,8 +48,8 @@ class CursorPaginator<Item>(
     private var proximoCursor: String? = null
     private val cursoresConsumidos = mutableSetOf<String>()
 
-    /** Id do último item que pediu a próxima página enquanto outra carga segurava o [mutex]. */
-    @Volatile private var pedidoAdiado: Any? = null
+    /** Ids dos itens que apareceram enquanto outra carga segurava o [mutex]. */
+    private val pedidosAdiados: MutableSet<Any> = ConcurrentHashMap.newKeySet()
 
     override suspend fun loadFirst() = mutex.withLock {
         val atual = _state.value
@@ -63,27 +65,25 @@ class CursorPaginator<Item>(
             }
         }
         carregarPrimeira(forcarRede = false)
-        atenderPedidoAdiado()
+        atenderPedidosAdiados()
     }
 
     override suspend fun loadNextIfNeeded(id: Any) {
-        if (!precisaDaProxima(id)) return
         // Guarda antes do tryLock: se quem segura o lock terminar entre as duas linhas, ele já vê o pedido.
-        pedidoAdiado = id
-        if (!mutex.tryLock()) return // há uma carga em andamento: ela atende o pedido ao terminar
+        pedidosAdiados += id
+        if (!mutex.tryLock()) return // há uma carga em andamento: ela reavalia ao terminar
         try {
-            pedidoAdiado = null
-            if (precisaDaProxima(id)) carregarProxima(proximoCursor!!)
+            atenderPedidosAdiados()
         } finally {
             mutex.unlock()
         }
     }
 
-    /** Dentro do lock, ao fim de uma carga: o item que pediu continua perto do fim da lista nova? */
-    private suspend fun atenderPedidoAdiado() {
-        val id = pedidoAdiado ?: return
-        pedidoAdiado = null
-        if (precisaDaProxima(id)) carregarProxima(proximoCursor!!)
+    /** Dentro do lock: algum item que apareceu está perto do fim da lista atual? */
+    private suspend fun atenderPedidosAdiados() {
+        val ids = pedidosAdiados.toSet()
+        pedidosAdiados.removeAll(ids)
+        if (ids.any(::precisaDaProxima)) carregarProxima(proximoCursor!!)
     }
 
     override suspend fun refresh() = mutex.withLock {
@@ -92,7 +92,7 @@ class CursorPaginator<Item>(
             else it.copy(atualizando = true, erroRevalidacao = null)
         }
         carregarPrimeira(forcarRede = true)
-        atenderPedidoAdiado()
+        atenderPedidosAdiados()
     }
 
     override suspend fun retry() = mutex.withLock {
@@ -103,7 +103,7 @@ class CursorPaginator<Item>(
         } else {
             proximoCursor?.let { carregarProxima(it) }
         }
-        atenderPedidoAdiado()
+        atenderPedidosAdiados()
     }
 
     /** O item de [id] está a [limiar] itens (ou menos) do fim? Mesma conta do iOS (D-07). */
