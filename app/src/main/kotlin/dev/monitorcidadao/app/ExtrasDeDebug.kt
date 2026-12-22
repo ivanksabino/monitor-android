@@ -10,6 +10,7 @@ import dev.monitorcidadao.core.featureflags.FeatureFlag
  * - `fixtures_latencia_ms` (`--es`/`--ei fixtures_latencia_ms 0`): latência fixa em vez de 400–900 ms;
  * - `fixtures` (`--ez fixtures false`): desliga as fixtures (vai à rede de verdade);
  * - `fixtures_dinheiro` (`--es fixtures_dinheiro vazio|falha_1`): variante da rota da seção Dinheiro (D-31);
+ * - `api_base` (`--es api_base http://10.0.2.2:8080`): as rotas vão para essa URL em vez das fixtures (D-40);
  * - `ff_<flag>` (`--ez ff_alertas false`): sobrescreve a feature flag de chave `<flag>`.
  *
  * Booleano aceita `true/false`, `yes/no` e `1/0` (como string ou valor tipado).
@@ -20,6 +21,8 @@ internal data class ExtrasDeDebug(
     val fixturesLatenciaMs: Long? = null,
     /** `vazio` | `falha_1` (outro valor é ignorado). Texto, para o `:app` não depender das fixtures no Release. */
     val fixturesDinheiro: String? = null,
+    /** URL da API real; quem valida é o `BuildNetwork` do Debug. */
+    val apiBase: String? = null,
     val flags: Map<FeatureFlag, Boolean> = emptyMap(),
 ) {
     val vazio: Boolean get() = this == ExtrasDeDebug()
@@ -30,6 +33,7 @@ internal data class ExtrasDeDebug(
         const val FIXTURES_LATENCIA_MS = "fixtures_latencia_ms"
         const val FIXTURES_DINHEIRO = "fixtures_dinheiro"
         private val VALORES_DINHEIRO = setOf("vazio", "falha_1")
+        const val API_BASE = "api_base"
         const val PREFIXO_FLAG = "ff_"
 
         fun de(extras: Bundle?): ExtrasDeDebug {
@@ -43,6 +47,7 @@ internal data class ExtrasDeDebug(
             fixturesFalha = booleano(valores[FIXTURES_FALHA]),
             fixturesLatenciaMs = inteiro(valores[FIXTURES_LATENCIA_MS])?.coerceAtLeast(0),
             fixturesDinheiro = (valores[FIXTURES_DINHEIRO] as? String)?.trim()?.lowercase()?.takeIf { it in VALORES_DINHEIRO },
+            apiBase = (valores[API_BASE] as? String)?.trim()?.takeIf { it.isNotEmpty() },
             flags = valores.mapNotNull { (chave, valor) ->
                 if (!chave.startsWith(PREFIXO_FLAG)) return@mapNotNull null
                 val flag = FeatureFlag.fromKey(chave.removePrefix(PREFIXO_FLAG)) ?: return@mapNotNull null

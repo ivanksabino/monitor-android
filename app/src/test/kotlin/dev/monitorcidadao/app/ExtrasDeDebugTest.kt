@@ -58,6 +58,14 @@ class ExtrasDeDebugTest {
         assertTrue(ExtrasDeDebug.de(mapOf("fixtures_dinheiro" to "outra")).vazio)
     }
 
+    /** D-40: `--es api_base http://10.0.2.2:8080`. */
+    @Test
+    fun `le a URL da API real e ignora vazio ou outro tipo`() {
+        assertEquals(ExtrasDeDebug(apiBase = "http://10.0.2.2:8080"), ExtrasDeDebug.de(mapOf("api_base" to " http://10.0.2.2:8080 ")))
+        assertTrue(ExtrasDeDebug.de(mapOf("api_base" to " ")).vazio)
+        assertTrue(ExtrasDeDebug.de(mapOf("api_base" to 8080)).vazio)
+    }
+
     @Test
     fun `sem extras nada muda`() {
         assertTrue(ExtrasDeDebug.de(emptyMap()).vazio)
