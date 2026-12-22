@@ -572,7 +572,7 @@ private fun CartaoEntenda(send: (Action) -> Unit, modifier: Modifier = Modifier)
     }
 }
 
-/** Grade 2 colunas (1 em fonte de acessibilidade, pelo [AdaptiveGrid]); cada card UM botão "Saúde, 38 projetos andando". */
+/** Grade 2 colunas (1 em fonte de acessibilidade, pelo [AdaptiveGrid]); cada card UM botão "Saúde, em breve". */
 @Composable
 private fun Temas(send: (Action) -> Unit, modifier: Modifier = Modifier) {
     AdaptiveGrid(items = Tema.entries, modifier = modifier, spacing = MonitorSpacing.sm) { tema, itemModifier ->
@@ -584,8 +584,7 @@ private fun Temas(send: (Action) -> Unit, modifier: Modifier = Modifier) {
 private fun CartaoTema(tema: Tema, send: (Action) -> Unit, modifier: Modifier) {
     val colors = Monitor.colors
     val nome = stringResource(tema.nome)
-    val projetos = tema.projetosTexto()
-    val falado = stringResource(R.string.explorar_tema_falado, nome, projetos)
+    val falado = stringResource(R.string.explorar_tema_falado, nome)
     val cor = tema.cor()
     val shape = RoundedCornerShape(MonitorRadius.card)
     Column(
@@ -608,11 +607,11 @@ private fun CartaoTema(tema: Tema, send: (Action) -> Unit, modifier: Modifier) {
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         Text(nome, style = ExplorarType.tema, color = colors.ink)
-        Text(projetos, style = MonitorType.caption, color = colors.muted)
+        Text(stringResource(R.string.explorar_tema_em_breve), style = MonitorType.caption, color = colors.muted)
     }
 }
 
-/** Listas em card: cada linha UM botão "título. fonte, atualização"; chevron decorativo. */
+/** Listas em card: cada linha UM botão "título. fonte, em breve"; chevron decorativo. */
 @Composable
 private fun Listas(uf: UF, send: (Action) -> Unit, modifier: Modifier = Modifier) {
     val colors = Monitor.colors
@@ -623,7 +622,7 @@ private fun Listas(uf: UF, send: (Action) -> Unit, modifier: Modifier = Modifier
             if (i > 0) Divisoria()
             val titulo = stringResource(lista.titulo)
             val fonte = lista.fonte(uf)
-            val falado = stringResource(R.string.explorar_lista_falada, titulo, lista.fonte(uf, falada = true).joinToString(separadorFalado))
+            val falado = stringResource(R.string.explorar_lista_falada, titulo, fonte.joinToString(separadorFalado))
             Row(
                 modifier = Modifier
                     .testTag(ExplorarTags.lista(lista))

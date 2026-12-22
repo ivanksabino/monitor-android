@@ -381,7 +381,7 @@ class ExplorarViewModelTest {
         vm.send(Action.TocouTema("Saúde"))
         assertEquals(Route.EmBreve("Saúde"), router.current)
         router.pop()
-        vm.send(Action.TocouLista("Quem mais faltou em outubro"))
-        assertEquals(Route.EmBreve("Quem mais faltou em outubro"), router.current)
+        vm.send(Action.TocouLista("Quem mais faltou"))
+        assertEquals(Route.EmBreve("Quem mais faltou"), router.current)
     }
 }

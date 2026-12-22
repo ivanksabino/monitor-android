@@ -61,18 +61,15 @@
     <string name="explorar_tema_seguranca">Segurança</string>
     <string name="explorar_tema_meio_ambiente">Meio ambiente</string>
     <string name="explorar_tema_impostos">Impostos</string>
-    <plurals name="explorar_tema_projetos">
-        <item quantity="one">%1$d projeto andando</item>
-        <item quantity="other">%1$d projetos andando</item>
-    </plurals>
-    <!-- "Saúde, 38 projetos andando" -->
-    <string name="explorar_tema_falado">%1$s, %2$s</string>
+    <string name="explorar_tema_em_breve">Em breve</string>
+    <!-- "Saúde, em breve" -->
+    <string name="explorar_tema_falado">%1$s, em breve</string>
 
     <!-- Listas para fiscalizar -->
     <string name="explorar_listas_titulo">Listas para fiscalizar</string>
-    <string name="explorar_lista_faltas">Quem mais faltou em outubro</string>
-    <string name="explorar_lista_gastos">Maiores gastos da cota em 2027</string>
-    <string name="explorar_lista_projetos">Projetos que andaram nesta semana</string>
+    <string name="explorar_lista_faltas">Quem mais faltou</string>
+    <string name="explorar_lista_gastos">Maiores gastos da cota</string>
+    <string name="explorar_lista_projetos">Projetos que andaram na semana</string>
     <string name="explorar_lista_emendas">Para onde foram as emendas da bancada</string>
     <!-- Partes da linha de fonte; %1$s = UF com preposição ("da Paraíba") -->
     <string name="explorar_fonte_deputados_da_uf">Deputados %1$s</string>
@@ -80,15 +77,10 @@
     <string name="explorar_fonte_camara">Câmara</string>
     <string name="explorar_fonte_camara_e_senado">Câmara e Senado</string>
     <string name="explorar_fonte_portal_transparencia">Portal da Transparência</string>
-    <string name="explorar_fonte_atualizado_hoje">atualizado hoje</string>
-    <string name="explorar_fonte_atualizado_ontem">atualizado ontem</string>
-    <string name="explorar_fonte_atualizado_2h">atualizado há 2 h</string>
-    <!-- Falado sem abreviação (a11y §7) -->
-    <string name="explorar_fonte_atualizado_2h_falado">atualizado há 2 horas</string>
-    <string name="explorar_fonte_atualizado_segunda">atualizado na segunda</string>
+    <string name="explorar_fonte_em_breve">em breve</string>
     <string name="explorar_fonte_separador_visual">" · "</string>
     <string name="explorar_fonte_separador_falado">", "</string>
-    <!-- "Quem mais faltou em outubro. Deputados da Paraíba, Câmara, atualizado hoje" -->
+    <!-- "Quem mais faltou. Deputados da Paraíba, Câmara, em breve" -->
     <string name="explorar_lista_falada">%1$s. %2$s</string>
     <string name="explorar_listas_nota">As listas mostram o dado como saiu da fonte, sem nota nem selo de bom ou ruim. Cada número abre a origem.</string>
 

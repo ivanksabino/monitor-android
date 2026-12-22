@@ -24,6 +24,7 @@ import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -46,6 +47,7 @@ import dev.monitorcidadao.core.analytics.OrigemPerfilExplorar
 import dev.monitorcidadao.feature.explorar.ExplorarViewModel.State
 import dev.monitorcidadao.feature.explorar.a11y.noDeAcessibilidade
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -100,6 +102,11 @@ class ExplorarScreenA11yTest {
         classe?.let { assertEquals("papel de $tag", it, no.className?.toString()) }
         return no
     }
+
+    /** Textos desenhados dentro do botão: a árvore não mesclada ainda traz os filhos do `clearAndSetSemantics`. */
+    private fun textosVisiveis(tag: String): List<String> =
+        rule.onAllNodes(hasAnyAncestor(hasTestTag(tag)), useUnmergedTree = true).fetchSemanticsNodes()
+            .flatMap { it.config.getOrNull(SemanticsProperties.Text).orEmpty() }.map { it.text }
 
     private fun bounds(tag: String) = rule.onNodeWithTag(tag).fetchSemanticsNode().boundsInRoot
 
@@ -272,15 +279,15 @@ class ExplorarScreenA11yTest {
     }
 
     @Test
-    fun `temas sao 6 botoes com nome e projetos e abrem Em breve`() {
+    fun `temas sao 6 botoes com nome e em breve e abrem Em breve`() {
         setContent()
         val esperado = mapOf(
-            Tema.Saude to "Saúde, 38 projetos andando",
-            Tema.Educacao to "Educação, 27 projetos andando",
-            Tema.Transporte to "Transporte, 19 projetos andando",
-            Tema.Seguranca to "Segurança, 33 projetos andando",
-            Tema.MeioAmbiente to "Meio ambiente, 14 projetos andando",
-            Tema.Impostos to "Impostos, 22 projetos andando",
+            Tema.Saude to "Saúde, em breve",
+            Tema.Educacao to "Educação, em breve",
+            Tema.Transporte to "Transporte, em breve",
+            Tema.Seguranca to "Segurança, em breve",
+            Tema.MeioAmbiente to "Meio ambiente, em breve",
+            Tema.Impostos to "Impostos, em breve",
         )
         esperado.forEach { (tema, nome) -> no(ExplorarTags.tema(tema), nome, "android.widget.Button") }
         assertEquals("explorar_tema_meio_ambiente", ExplorarTags.tema(Tema.MeioAmbiente))
@@ -293,12 +300,12 @@ class ExplorarScreenA11yTest {
     @Test
     fun `listas falam titulo e fonte sem ponto medio, com a UF escolhida, e abrem Em breve`() {
         setContent(conteudo.copy(uf = UF.PE))
-        no(ExplorarTags.lista(ListaFiscalizar.Faltas), "Quem mais faltou em outubro. Deputados de Pernambuco, Câmara, atualizado hoje", "android.widget.Button")
-        no(ExplorarTags.lista(ListaFiscalizar.Gastos), "Maiores gastos da cota em 2027. Deputados de Pernambuco, Câmara, atualizado ontem")
-        no(ExplorarTags.lista(ListaFiscalizar.Projetos), "Projetos que andaram nesta semana. Câmara e Senado, atualizado há 2 horas")
+        no(ExplorarTags.lista(ListaFiscalizar.Faltas), "Quem mais faltou. Deputados de Pernambuco, Câmara, em breve", "android.widget.Button")
+        no(ExplorarTags.lista(ListaFiscalizar.Gastos), "Maiores gastos da cota. Deputados de Pernambuco, Câmara, em breve")
+        no(ExplorarTags.lista(ListaFiscalizar.Projetos), "Projetos que andaram na semana. Câmara e Senado, em breve")
         no(
             ExplorarTags.lista(ListaFiscalizar.Emendas),
-            "Para onde foram as emendas da bancada. Por município de Pernambuco, Portal da Transparência, atualizado na segunda",
+            "Para onde foram as emendas da bancada. Por município de Pernambuco, Portal da Transparência, em breve",
         )
         no(ExplorarTags.LISTAS_NOTA, "As listas mostram o dado como saiu da fonte, sem nota nem selo de bom ou ruim. Cada número abre a origem.")
         // Slugs dos ids iguais aos do iOS.
@@ -307,7 +314,36 @@ class ExplorarScreenA11yTest {
             ListaFiscalizar.entries.map(ExplorarTags::lista),
         )
         rule.onNodeWithTag(ExplorarTags.lista(ListaFiscalizar.Faltas)).assertHeightIsAtLeast(64.dp).performClick()
-        assertEquals(listOf<Action>(Action.TocouLista("Quem mais faltou em outubro")), acoes)
+        assertEquals(listOf<Action>(Action.TocouLista("Quem mais faltou")), acoes)
+    }
+
+    @Test
+    fun `temas e listas nao mostram nem falam numero ou data de atualizacao (D-43)`() {
+        setContent()
+        val visiveis = Tema.entries.associate { ExplorarTags.tema(it) to textosVisiveis(ExplorarTags.tema(it)) } +
+            ListaFiscalizar.entries.associate { ExplorarTags.lista(it) to textosVisiveis(ExplorarTags.lista(it)) }
+        assertEquals(
+            mapOf(
+                "explorar_tema_saude" to listOf("Saúde", "Em breve"),
+                "explorar_tema_educacao" to listOf("Educação", "Em breve"),
+                "explorar_tema_transporte" to listOf("Transporte", "Em breve"),
+                "explorar_tema_seguranca" to listOf("Segurança", "Em breve"),
+                "explorar_tema_meio_ambiente" to listOf("Meio ambiente", "Em breve"),
+                "explorar_tema_impostos" to listOf("Impostos", "Em breve"),
+                "explorar_lista_faltas_outubro" to listOf("Quem mais faltou", "Deputados da Paraíba · Câmara · em breve"),
+                "explorar_lista_gastos_cota" to listOf("Maiores gastos da cota", "Deputados da Paraíba · Câmara · em breve"),
+                "explorar_lista_projetos_semana" to listOf("Projetos que andaram na semana", "Câmara e Senado · em breve"),
+                "explorar_lista_emendas_bancada" to
+                    listOf("Para onde foram as emendas da bancada", "Por município da Paraíba · Portal da Transparência · em breve"),
+            ),
+            visiveis,
+        )
+        val ficticio = Regex("\\d|atualizad", RegexOption.IGNORE_CASE)
+        visiveis.forEach { (tag, textos) ->
+            val falado = rule.onNodeWithTag(tag).fetchSemanticsNode().falado().orEmpty()
+            assertTrue("$tag tem nome", falado.isNotEmpty())
+            (textos + falado).forEach { assertFalse("$tag: $it", ficticio.containsMatchIn(it)) }
+        }
     }
 
     // --- Busca ---
@@ -444,6 +480,6 @@ class ExplorarScreenA11yTest {
             listOf("Explorar", "Sua bancada em Brasília", "Deputados federais, 12 da Paraíba", "Por tema", "Listas para fiscalizar"),
             titulos(),
         )
-        no(ExplorarTags.tema(Tema.Impostos), "Impostos, 22 projetos andando")
+        no(ExplorarTags.tema(Tema.Impostos), "Impostos, em breve")
     }
 }
