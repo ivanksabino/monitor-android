@@ -49,11 +49,11 @@ data class ResumoMandato(
     val presencaPct: Int? = null,
     val projetosApresentados: Int? = null,
     val cota: Dinheiro? = null,
-    val emendasIndicadas: Dinheiro? = null,
+    val emendasEmpenhadas: Dinheiro? = null,
 ) {
     /** Algum card para mostrar; o [ano] sozinho não conta (D-39). */
     val temNumero: Boolean
-        get() = presencaPct != null || projetosApresentados != null || cota != null || emendasIndicadas != null
+        get() = presencaPct != null || projetosApresentados != null || cota != null || emendasEmpenhadas != null
 }
 
 /** Patrimônio declarado ao TSE num ano de eleição. */
@@ -65,8 +65,8 @@ data class NumerosMandato(
     val presencaUltimas: List<Boolean> = emptyList(),
     val cota: Dinheiro? = null,
     val emendasPagas: Dinheiro? = null,
-    /** Só complementa a linha das pagas ("pagas / indicadas"): sem [emendasPagas] não há linha. */
-    val emendasIndicadas: Dinheiro? = null,
+    /** Só complementa a linha das pagas ("pagas / empenhadas"): sem [emendasPagas] não há linha. */
+    val emendasEmpenhadas: Dinheiro? = null,
     val patrimonioTse: Patrimonio? = null,
     val votouComPartidoPct: Int? = null,
     val fontes: List<String> = emptyList(),

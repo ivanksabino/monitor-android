@@ -122,6 +122,18 @@ class NumerosAusentesA11yTest {
     }
 
     @Test
+    fun `emendas pagas de empenhadas numa linha so`() {
+        abrir(
+            ana.copy(numeros = NumerosMandato(emendasPagas = Dinheiro(310_000_000), emendasEmpenhadas = Dinheiro(840_000_000))),
+            Segmento.EmNumeros,
+        )
+        assertEquals(
+            listOf("Números do mandato", "Emendas pagas: 3,1 milhões de reais de 8,4 milhões de reais empenhados"),
+            paradasDoSegmento(),
+        )
+    }
+
+    @Test
     fun `Em numeros com parte das linhas nao deixa parada vazia`() {
         abrir(
             ana.copy(

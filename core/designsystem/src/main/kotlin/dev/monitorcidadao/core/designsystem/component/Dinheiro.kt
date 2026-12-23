@@ -73,7 +73,7 @@ object ProportionBarDefaults {
 /**
  * Barra de proporção (categoria da cota, progresso das emendas).
  * - **Decorativa** (`accessibilityLabel == null`): fora da árvore (a linha já fala o percentual).
- * - **Informativa**: UM elemento **imagem** ("37% das emendas indicadas já foram pagas").
+ * - **Informativa**: UM elemento **imagem** ("37% do valor empenhado em emendas já foi pago").
  * Cor nunca sozinha: o percentual também está no texto ao lado.
  */
 @Composable
@@ -114,7 +114,7 @@ fun ProportionBar(
 data class Proportion(val fraction: Float, val fill: ProportionBarDefaults.Fill)
 
 /**
- * Linha nome → valor (categoria, fornecedor, município). **Uma parada por linha**, na ordem rótulo → descrição →
+ * Linha nome → valor (categoria, fornecedor, destino). **Uma parada por linha**, na ordem rótulo → descrição →
  * valor (a11y §9) em [accessibilityLabel]. A barra de proporção dentro dela é decorativa. Em fonte de
  * acessibilidade o valor desce para baixo do nome (a11y §13). [secondaryDetail]: linha própria abaixo de [detail].
  */

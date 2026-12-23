@@ -36,7 +36,7 @@ data class ResumoDto(
     @SerialName("presenca_pct") val presencaPct: Int? = null,
     @SerialName("projetos_apresentados") val projetosApresentados: Int? = null,
     @SerialName("cota_centavos") val cotaCentavos: Long? = null,
-    @SerialName("emendas_indicadas_centavos") val emendasIndicadasCentavos: Long? = null,
+    @SerialName("emendas_empenhadas_centavos") val emendasEmpenhadasCentavos: Long? = null,
 )
 
 @Serializable
@@ -51,7 +51,7 @@ data class NumerosDto(
     @SerialName("presenca_ultimas") val presencaUltimas: List<Boolean>? = null,
     @SerialName("cota_centavos") val cotaCentavos: Long? = null,
     @SerialName("emendas_pagas_centavos") val emendasPagasCentavos: Long? = null,
-    @SerialName("emendas_indicadas_centavos") val emendasIndicadasCentavos: Long? = null,
+    @SerialName("emendas_empenhadas_centavos") val emendasEmpenhadasCentavos: Long? = null,
     @SerialName("patrimonio_tse") val patrimonioTse: PatrimonioDto? = null,
     @SerialName("votou_com_partido_pct") val votouComPartidoPct: Int? = null,
     @SerialName("fontes") val fontes: List<String>? = null,

@@ -45,26 +45,27 @@ data class CotaDto(
 )
 
 @Serializable
-data class EmendaMunicipioDto(
-    @SerialName("ibge") val ibge: String,
-    @SerialName("municipio") val municipio: String,
+data class EmendaDestinoDto(
+    @SerialName("uf") val uf: String? = null,
+    @SerialName("nome") val nome: String,
     @SerialName("area") val area: String = "",
     @SerialName("pagas_centavos") val pagasCentavos: Long,
 )
 
 @Serializable
-data class OutrosMunicipiosDto(
-    @SerialName("municipios") val municipios: Int,
+data class OutrosDestinosDto(
+    @SerialName("destinos") val destinos: Int,
     @SerialName("pagas_centavos") val pagasCentavos: Long,
 )
 
 @Serializable
 data class EmendasDto(
-    @SerialName("indicadas_centavos") val indicadasCentavos: Long = 0,
+    @SerialName("empenhadas_centavos") val empenhadasCentavos: Long = 0,
     @SerialName("pagas_centavos") val pagasCentavos: Long = 0,
     @SerialName("pago_pct") val pagoPct: Int = 0,
-    @SerialName("por_municipio") val porMunicipio: List<EmendaMunicipioDto> = emptyList(),
-    @SerialName("outros") val outros: OutrosMunicipiosDto? = null,
+    @SerialName("por_destino") val porDestino: List<EmendaDestinoDto> = emptyList(),
+    @SerialName("outros") val outros: OutrosDestinosDto? = null,
+    @SerialName("nota") val nota: String? = null,
 )
 
 @Serializable

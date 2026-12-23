@@ -172,18 +172,18 @@ class DinheiroTextos(private val res: Resources, private val format: MonitorForm
     )
 
     val tituloEmendas: String get() = s(R.string.dinheiro_emendas_titulo)
-    val indicouRotulo: String get() = s(R.string.dinheiro_emendas_indicou)
+    val empenhadoRotulo: String get() = s(R.string.dinheiro_emendas_empenhado)
     val pagoRotulo: String get() = s(R.string.dinheiro_emendas_pago)
     fun valorVisual(valor: Dinheiro) = visual(valor)
     fun emendasVazio(ano: Int) = s(R.string.dinheiro_emendas_vazio, ano)
 
-    /** D-22, valor primeiro: "8,4 milhões de reais, indicados em emendas". */
-    fun indicadasFalado(e: Emendas) = s(R.string.dinheiro_emendas_indicadas_a11y, falado(e.indicadas))
+    /** D-22, valor primeiro: "8,4 milhões de reais, empenhados em emendas". */
+    fun empenhadasFalado(e: Emendas) = s(R.string.dinheiro_emendas_empenhadas_a11y, falado(e.empenhadas))
 
     /** D-22: "3,1 milhões de reais, já pagos". */
     fun pagasFalado(e: Emendas) = s(R.string.dinheiro_emendas_pagas_a11y, falado(e.pagas))
 
-    /** "37% das emendas indicadas já foram pagas". */
+    /** "37% do valor empenhado em emendas já foi pago". */
     fun progressoFalado(e: Emendas) = s(R.string.dinheiro_emendas_progresso_a11y, e.pagoPct)
 
     /** "37% pago. O resto depende do governo federal liberar."; 0% e 100% com texto próprio. */
@@ -193,20 +193,20 @@ class DinheiroTextos(private val res: Resources, private val format: MonitorForm
         else -> s(R.string.dinheiro_emendas_legenda, e.pagoPct)
     }
 
-    /** Municípios (D-28: somam o **pago**) + "Outros N municípios". */
-    fun municipios(e: Emendas): List<Linha> {
-        val linhas = e.porMunicipio.map { m ->
+    /** Destinos (D-28: somam o **pago**) + "Outros N destinos". Id = posição: a UF pode repetir ou faltar (D-47). */
+    fun destinos(e: Emendas): List<Linha> {
+        val linhas = e.porDestino.mapIndexed { i, d ->
             Linha(
-                id = m.ibge,
-                titulo = s(R.string.dinheiro_emenda_titulo, m.municipio, m.area),
+                id = "${i + 1}",
+                titulo = s(R.string.dinheiro_emenda_titulo, d.nome, d.area),
                 detalhe = null,
-                valor = visual(m.pagas),
-                label = s(R.string.dinheiro_emenda_a11y, m.municipio, m.area, falado(m.pagas)),
+                valor = visual(d.pagas),
+                label = s(R.string.dinheiro_emenda_a11y, d.nome, d.area, falado(d.pagas)),
                 fracao = null,
             )
         }
         val outros = e.outros ?: return linhas
-        val titulo = res.getQuantityString(R.plurals.dinheiro_emendas_outros, quantidadePlural(outros.municipios), outros.municipios)
+        val titulo = res.getQuantityString(R.plurals.dinheiro_emendas_outros, quantidadePlural(outros.destinos), outros.destinos)
         return linhas + Linha(ID_OUTROS, titulo, null, visual(outros.pagas), s(R.string.dinheiro_emendas_outros_a11y, titulo, falado(outros.pagas)), null)
     }
 
@@ -279,7 +279,7 @@ class DinheiroTextos(private val res: Resources, private val format: MonitorForm
     fun fontesFaladas(fontes: List<FonteDado>) = s(R.string.dinheiro_fontes, format.listaFalada(fontes.map { fonte(it) }))
 
     companion object {
-        /** Id da linha "Outros N municípios" (testTag `dinheiro_emendas_outros`). */
+        /** Id da linha "Outros N destinos" (testTag `dinheiro_emendas_outros`). */
         const val ID_OUTROS = "outros"
 
         fun ehMasculino(cargo: Cargo): Boolean = when (cargo) {

@@ -87,22 +87,29 @@ data class Cota(
     fun mes(anoMes: AnoMes): MesCota? = meses.firstOrNull { it.mes == anoMes }
 }
 
-/** Valor pago de emendas num município. */
-data class EmendaMunicipio(val ibge: String, val municipio: String, val area: String, val pagas: Dinheiro)
+/**
+ * Valor pago de emendas num destino, que é estado + área (D-47): a mesma [uf] pode se repetir, então a identidade é a
+ * posição na lista. [uf] é `null` quando não é um estado ("Vários estados", "Nacional").
+ */
+data class EmendaDestino(val uf: String?, val nome: String, val area: String, val pagas: Dinheiro)
 
-/** Resto dos municípios ("Outros 11 municípios"). */
-data class OutrosMunicipios(val municipios: Int, val pagas: Dinheiro)
+/** Resto dos destinos ("Outros 2 destinos"). */
+data class OutrosDestinos(val destinos: Int, val pagas: Dinheiro)
 
-/** Emendas do ano: indicado × pago. [pagoPct] vem calculado do servidor (inteiro, meio para cima). */
+/**
+ * Emendas do ano: empenhado × pago. [pagoPct] vem calculado do servidor (inteiro, meio para cima).
+ * [nota] é o texto pronto do servidor sobre emenda reindicada; `null` = nada a dizer (D-47).
+ */
 data class Emendas(
-    val indicadas: Dinheiro,
+    val empenhadas: Dinheiro,
     val pagas: Dinheiro,
     val pagoPct: Int,
-    val porMunicipio: List<EmendaMunicipio>,
-    val outros: OutrosMunicipios?,
+    val porDestino: List<EmendaDestino>,
+    val outros: OutrosDestinos?,
+    val nota: String? = null,
 ) {
-    /** Bloco vazio: nada indicado. */
-    val vazia: Boolean get() = indicadas.centavos == 0L
+    /** Bloco vazio: nada empenhado. */
+    val vazia: Boolean get() = empenhadas.centavos == 0L
 }
 
 /** Bens declarados ao TSE numa eleição. */

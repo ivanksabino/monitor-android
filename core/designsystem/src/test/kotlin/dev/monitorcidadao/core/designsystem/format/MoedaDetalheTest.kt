@@ -61,7 +61,7 @@ class MoedaDetalheTest {
     }
 
     @Test
-    fun `municipios das emendas seguem a regra unica`() {
+    fun `destinos das emendas seguem a regra unica`() {
         caso(60_000_000, "R$ 600 mil", "600 mil reais")
         caso(40_000_000, "R$ 400 mil", "400 mil reais")
     }

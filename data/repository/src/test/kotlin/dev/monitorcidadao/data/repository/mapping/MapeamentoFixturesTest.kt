@@ -39,7 +39,7 @@ class MapeamentoFixturesTest {
         assertEquals(PessoaId("cam-1001"), ana.id)
         assertEquals(Cargo.DeputadaFederal, ana.cargo)
         assertEquals(Dinheiro(11_234_018), ana.resumo.cota)
-        assertEquals(Dinheiro(840_000_000), ana.resumo.emendasIndicadas)
+        assertEquals(Dinheiro(840_000_000), ana.resumo.emendasEmpenhadas)
         assertEquals(Dinheiro(124_000_000), ana.numeros.patrimonioTse?.valor)
         assertEquals(2026, ana.numeros.patrimonioTse?.ano)
         assertEquals(18, ana.numeros.presencas)

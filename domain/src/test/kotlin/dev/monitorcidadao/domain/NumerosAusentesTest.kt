@@ -22,7 +22,7 @@ class NumerosAusentesTest {
         assertTrue(ResumoMandato(presencaPct = 0).temNumero)
         assertTrue(ResumoMandato(projetosApresentados = 0).temNumero)
         assertTrue(ResumoMandato(cota = zero).temNumero)
-        assertTrue(ResumoMandato(emendasIndicadas = zero).temNumero)
+        assertTrue(ResumoMandato(emendasEmpenhadas = zero).temNumero)
         assertTrue(NumerosMandato(cota = zero).temNumero)
         assertTrue(NumerosMandato(emendasPagas = zero).temNumero)
         assertTrue(NumerosMandato(patrimonioTse = Patrimonio(2026, zero)).temNumero)
@@ -38,9 +38,9 @@ class NumerosAusentesTest {
         assertEquals(listOf(1), n.faltas)
     }
 
-    /** As indicadas só completam a linha das pagas: sozinhas não têm onde aparecer. */
+    /** As empenhadas só completam a linha das pagas: sozinhas não têm onde aparecer. */
     @Test
-    fun `emendas indicadas sem as pagas nao contam em numeros`() {
-        assertFalse(NumerosMandato(emendasIndicadas = Dinheiro(840_000_000)).temNumero)
+    fun `emendas empenhadas sem as pagas nao contam em numeros`() {
+        assertFalse(NumerosMandato(emendasEmpenhadas = Dinheiro(840_000_000)).temNumero)
     }
 }

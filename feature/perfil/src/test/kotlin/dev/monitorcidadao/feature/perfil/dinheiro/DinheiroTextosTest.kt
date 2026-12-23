@@ -9,7 +9,7 @@ import dev.monitorcidadao.domain.Emendas
 import dev.monitorcidadao.domain.FonteDado
 import dev.monitorcidadao.domain.Fornecedor
 import dev.monitorcidadao.domain.MesCota
-import dev.monitorcidadao.domain.OutrosMunicipios
+import dev.monitorcidadao.domain.OutrosDestinos
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -67,14 +67,29 @@ class DinheiroTextosTest {
     }
 
     @Test
-    fun `plural de notas e municipios`() {
+    fun `plural de notas e destinos`() {
         val umaNota = cota.copy(fornecedores = listOf(Fornecedor("f", "Loja Ltda", "Escritório", 1, Dinheiro(100_000))))
         assertEquals("Escritório · 1 nota", textos.fornecedores(umaNota).single().detalhe)
         assertEquals("Loja Ltda, escritório, 1 nota, 1 mil reais", textos.fornecedores(umaNota).single().label)
         assertEquals("Ver a 1 nota na Câmara", textos.verNotas(1, Casa.Camara))
         assertEquals("Ver as 176 notas no Senado", textos.verNotas(176, Casa.Senado))
-        val umMunicipio = Emendas(Dinheiro(1), Dinheiro(1), 50, emptyList(), OutrosMunicipios(1, Dinheiro(40_000_000)))
-        assertEquals("Outro 1 município, 400 mil reais pagos", textos.municipios(umMunicipio).single().label)
+        val umDestino = Emendas(Dinheiro(1), Dinheiro(1), 50, emptyList(), OutrosDestinos(1, Dinheiro(40_000_000)))
+        assertEquals("Outro destino", textos.destinos(umDestino).single().titulo)
+        assertEquals("Outro destino, 400 mil reais pagos", textos.destinos(umDestino).single().label)
+    }
+
+    /** D-47: a mesma UF em duas linhas; a identidade é a posição. */
+    @Test
+    fun `destinos com UF repetida e UF nula`() {
+        val linhas = textos.destinos(AmostrasDinheiro.emendas())
+
+        assertEquals(listOf("1", "2", "3", DinheiroTextos.ID_OUTROS), linhas.map { it.id })
+        assertEquals(
+            listOf("Paraíba · saúde", "Paraíba · educação", "Vários estados · assistência social", "Outros 2 destinos"),
+            linhas.map { it.titulo },
+        )
+        assertEquals("Paraíba, saúde, 2,4 milhões de reais pagos", linhas[0].label)
+        assertEquals("Vários estados, assistência social, 100 mil reais pagos", linhas[2].label)
     }
 
     /** D-42: nome, CPF, categoria, notas, valor. */

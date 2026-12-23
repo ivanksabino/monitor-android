@@ -126,13 +126,13 @@ class PostCardA11yTest {
                 blocos = listOf(
                     PostBloco.ValorDestaque(1_290_000, "gasto"),
                     PostBloco.ValorDestaque(11_234_018, "cota"),
-                    PostBloco.ValorDestaque(840_000_000, "em emendas indicadas"),
+                    PostBloco.ValorDestaque(840_000_000, "em emendas empenhadas"),
                 ),
             ),
         )
         rule.onNodeWithContentDescription("12.900 reais, gasto").assertExists()
         rule.onNodeWithContentDescription("112 mil reais, cota").assertExists()
-        rule.onNodeWithContentDescription("8,4 milhões de reais, em emendas indicadas").assertExists()
+        rule.onNodeWithContentDescription("8,4 milhões de reais, em emendas empenhadas").assertExists()
         rule.onNodeWithContentDescription("gasto: 12.900 reais").assertDoesNotExist()
     }
 

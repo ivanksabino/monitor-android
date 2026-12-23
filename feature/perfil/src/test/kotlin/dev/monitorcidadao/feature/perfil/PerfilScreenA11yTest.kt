@@ -250,7 +250,7 @@ class PerfilScreenA11yTest {
         rule.onNodeWithTag(PerfilTags.stat("presenca")).assert(hasContentDescription("92% de presença"))
         rule.onNodeWithTag(PerfilTags.stat("projetos")).assert(hasContentDescription("14 projetos apresentados"))
         rule.onNodeWithTag(PerfilTags.stat("cota")).assert(hasContentDescription("112 mil reais da cota em 2027"))
-        rule.onNodeWithTag(PerfilTags.stat("emendas")).assertExists()
+        rule.onNodeWithTag(PerfilTags.stat("emendas")).assert(hasContentDescription("8,4 milhões de reais em emendas empenhadas"))
     }
 
     // --- Abas ---

@@ -71,6 +71,52 @@ class MigracoesTest {
         }
     }
 
+    /** A mesma linha lida hoje: tudo igual, menos as emendas, que esperam a revalidação (D-47). */
+    private val antiga = PessoaEntity(
+        id = "cam-1001", nome = "Ana Ribeiro", cargo = "deputada_federal", partido = "PEX", uf = "PB", iniciais = "AR",
+        emExercicio = true,
+        mandato = MandatoColunas(2027, 2031, 1),
+        resumo = ResumoColunas(2027, 92, 0, 11_234_018, null),
+        numeros = NumerosColunas(listOf(true, false, true), 1, 2, null, 2026, 4, 94, listOf("TSE")),
+        atualizadoEm = "2027-03-12T18:40:00-03:00",
+        salvoEm = 7,
+    )
+
+    /** Linha de `pessoa` das versões 1 a 5, com as colunas de emendas indicadas. */
+    private fun SQLiteDatabase.inserirPessoaComIndicadas() {
+        insertOrThrow(
+            "pessoa",
+            null,
+            ContentValues().apply {
+                put("id", "cam-1001")
+                put("nome", "Ana Ribeiro")
+                put("cargo", "deputada_federal")
+                put("partido", "PEX")
+                put("uf", "PB")
+                put("iniciais", "AR")
+                put("em_exercicio", 1)
+                put("mandato_inicio", 2027)
+                put("mandato_fim", 2031)
+                put("mandato_numero", 1)
+                put("resumo_ano", 2027)
+                put("resumo_presenca_pct", 92)
+                put("resumo_projetos_apresentados", 0)
+                put("resumo_cota_centavos", 11_234_018L)
+                put("resumo_emendas_indicadas_centavos", 840_000_000L)
+                put("numeros_presenca_ultimas", "101")
+                put("numeros_cota_centavos", 1L)
+                put("numeros_emendas_pagas_centavos", 2L)
+                put("numeros_emendas_indicadas_centavos", 3L)
+                put("numeros_patrimonio_tse_ano", 2026)
+                put("numeros_patrimonio_tse_centavos", 4L)
+                put("numeros_votou_com_partido_pct", 94)
+                put("numeros_fontes", "[\"TSE\"]")
+                put("atualizado_em", "2027-03-12T18:40:00-03:00")
+                put("salvo_em", 7L)
+            },
+        )
+    }
+
     private fun abrirAtual(): MonitorDatabase =
         Room.databaseBuilder(context, MonitorDatabase::class.java, nome)
             .addMigrations(*Migrations.todas)
@@ -129,7 +175,7 @@ class MigracoesTest {
     }
 
     @Test
-    fun `2 para 3 cria a tabela bancada e mantem seguidos e dinheiro`() = runTest {
+    fun `2 para 3 cria a tabela bancada e mantem seguidos`() = runTest {
         criarNaVersao(2) {
             insert(
                 "seguido",
@@ -160,7 +206,8 @@ class MigracoesTest {
         val db = abrirAtual()
 
         assertEquals("Ana Ribeiro", db.seguidoDao().seguido("cam-1001")?.nome)
-        assertEquals(2027, db.dinheiroDao().observar("cam-1001").first()?.ano)
+        // O dinheiro é cache e sai na 5 para 6 (D-47); a tabela continua lá.
+        assertNull(db.dinheiroDao().observar("cam-1001").first())
         assertNull(db.bancadaDao().ler("PB", "camara"))
         db.bancadaDao().salvar(BancadaEntity("PB", "camara", 12, "[]", "p2", "2027-03-12T18:40:00-03:00", 1L))
         assertEquals(12, db.bancadaDao().ler("PB", "camara")?.total)
@@ -234,50 +281,11 @@ class MigracoesTest {
     @Test
     fun `4 para 5 mantem o perfil salvo e passa a aceitar numero nulo`() = runTest {
         criarNaVersao(4) {
-            insertOrThrow(
-                "pessoa",
-                null,
-                ContentValues().apply {
-                    put("id", "cam-1001")
-                    put("nome", "Ana Ribeiro")
-                    put("cargo", "deputada_federal")
-                    put("partido", "PEX")
-                    put("uf", "PB")
-                    put("iniciais", "AR")
-                    put("em_exercicio", 1)
-                    put("mandato_inicio", 2027)
-                    put("mandato_fim", 2031)
-                    put("mandato_numero", 1)
-                    put("resumo_ano", 2027)
-                    put("resumo_presenca_pct", 92)
-                    put("resumo_projetos_apresentados", 0)
-                    put("resumo_cota_centavos", 11_234_018L)
-                    put("resumo_emendas_indicadas_centavos", 840_000_000L)
-                    put("numeros_presenca_ultimas", "101")
-                    put("numeros_cota_centavos", 1L)
-                    put("numeros_emendas_pagas_centavos", 2L)
-                    put("numeros_emendas_indicadas_centavos", 3L)
-                    put("numeros_patrimonio_tse_ano", 2026)
-                    put("numeros_patrimonio_tse_centavos", 4L)
-                    put("numeros_votou_com_partido_pct", 94)
-                    put("numeros_fontes", "[\"TSE\"]")
-                    put("atualizado_em", "2027-03-12T18:40:00-03:00")
-                    put("salvo_em", 7L)
-                },
-            )
+            inserirPessoaComIndicadas()
         }
 
         val dao = abrirAtual().pessoaDao()
 
-        val antiga = PessoaEntity(
-            id = "cam-1001", nome = "Ana Ribeiro", cargo = "deputada_federal", partido = "PEX", uf = "PB", iniciais = "AR",
-            emExercicio = true,
-            mandato = MandatoColunas(2027, 2031, 1),
-            resumo = ResumoColunas(2027, 92, 0, 11_234_018, 840_000_000),
-            numeros = NumerosColunas(listOf(true, false, true), 1, 2, 3, 2026, 4, 94, listOf("TSE")),
-            atualizadoEm = "2027-03-12T18:40:00-03:00",
-            salvoEm = 7,
-        )
         assertEquals(antiga, dao.observar("cam-1001").first())
 
         val semNumeros = antiga.copy(
@@ -287,5 +295,72 @@ class MigracoesTest {
         )
         dao.salvar(semNumeros)
         assertEquals(semNumeros, dao.observar("cam-1001").first())
+    }
+
+    /** D-47: caches antigos saem ou ficam sem as emendas; o que é do usuário atravessa inteiro. */
+    @Test
+    fun `5 para 6 troca indicadas por empenhadas, limpa o dinheiro e mantem os dados do usuario`() = runTest {
+        criarNaVersao(5) {
+            inserirPessoaComIndicadas()
+            insertOrThrow(
+                "dinheiro",
+                null,
+                ContentValues().apply {
+                    put("pessoa_id", "cam-1001")
+                    put("ano", 2027)
+                    put("json", """{"emendas":{"indicadas_centavos":840000000,"por_municipio":[]}}""")
+                    put("atualizado_em", "2027-11-19T06:00:00-03:00")
+                },
+            )
+            insertOrThrow(
+                "seguido",
+                null,
+                ContentValues().apply {
+                    put("pessoa_id", "cam-1001")
+                    put("nome", "Ana Ribeiro")
+                    put("cargo", "deputada_federal")
+                    put("partido", "PEX")
+                    put("uf", "PB")
+                    put("iniciais", "AR")
+                    put("seguindo", 1)
+                    put("atualizado_em", 1L)
+                },
+            )
+            insertOrThrow(
+                "fila_envio",
+                null,
+                ContentValues().apply {
+                    put("pessoa_id", "sen-2001")
+                    put("seguir", 1)
+                    put("estado_no_servidor", 0)
+                    put("criado_em", 2L)
+                },
+            )
+            insertOrThrow("controle", null, ContentValues().apply { put("chave", "seguidos_importados"); put("valor", "1") })
+        }
+
+        val db = abrirAtual()
+
+        assertEquals(antiga, db.pessoaDao().observar("cam-1001").first())
+        assertNull(db.dinheiroDao().observar("cam-1001").first())
+        val seguido = db.seguidoDao().seguido("cam-1001")
+        assertEquals("Ana Ribeiro" to true, seguido?.nome to seguido?.seguindo)
+        listOf(
+            "SELECT pessoa_id || seguir || estado_no_servidor || criado_em FROM fila_envio" to "sen-2001102",
+            "SELECT chave || valor FROM controle" to "seguidos_importados1",
+        ).forEach { (sql, esperado) ->
+            db.openHelper.readableDatabase.query(sql).use {
+                assertTrue(sql, it.moveToFirst())
+                assertEquals(esperado, it.getString(0))
+                assertEquals(1, it.count)
+            }
+        }
+
+        val nova = antiga.copy(
+            resumo = antiga.resumo.copy(emendasEmpenhadasCentavos = 840_000_000),
+            numeros = antiga.numeros.copy(emendasEmpenhadasCentavos = 840_000_000),
+        )
+        db.pessoaDao().salvar(nova)
+        assertEquals(nova, db.pessoaDao().observar("cam-1001").first())
     }
 }

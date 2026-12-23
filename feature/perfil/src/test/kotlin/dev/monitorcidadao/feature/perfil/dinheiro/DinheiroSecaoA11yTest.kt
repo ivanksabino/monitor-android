@@ -179,9 +179,10 @@ class DinheiroSecaoA11yTest {
         no(DinheiroTags.categoria("passagens"), "Passagens aéreas, 48,1 mil reais, 43% da cota")
         no(DinheiroTags.categoria("outros"), "Outros, 6,2 mil reais, 6% da cota")
         no(DinheiroTags.fornecedor("forn-cam-1001-01"), "Agência Voa Mais Ltda, passagens, 31 notas, 29,7 mil reais")
-        no(DinheiroTags.emenda("2507507"), "João Pessoa, saúde, 1,2 milhão de reais pagos")
-        no(DinheiroTags.emenda("2510808"), "Patos, estradas, 600 mil reais pagos")
-        no(DinheiroTags.EMENDAS_OUTROS, "Outros 11 municípios, 400 mil reais pagos")
+        no(DinheiroTags.emenda("1"), "Paraíba, saúde, 2,4 milhões de reais pagos")
+        no(DinheiroTags.emenda("2"), "Paraíba, educação, 200 mil reais pagos")
+        no("dinheiro_emenda_3", "Vários estados, assistência social, 100 mil reais pagos")
+        no(DinheiroTags.EMENDAS_OUTROS, "Outros 2 destinos, 400 mil reais pagos")
         rule.onAllNodesWithText("Passagens aéreas").assertCountEquals(0)
         rule.onAllNodes(hasRole(Role.Image)).fetchSemanticsNodes().map { it.falado() }.let { imagens ->
             // Só o resumo do gráfico e o progresso das emendas são imagens (as barras de categoria são decorativas).
@@ -204,11 +205,32 @@ class DinheiroSecaoA11yTest {
     fun `emendas com destaques D-22, progresso como imagem e legenda`() {
         setContent()
 
-        no(DinheiroTags.EMENDAS_INDICADAS, "8,4 milhões de reais, indicados em emendas")
+        no(DinheiroTags.EMENDAS_EMPENHADAS, "8,4 milhões de reais, empenhados em emendas")
         no(DinheiroTags.EMENDAS_PAGAS, "3,1 milhões de reais, já pagos")
         rule.onNodeWithTag(DinheiroTags.EMENDAS_PROGRESSO).assert(hasRole(Role.Image))
-        no(DinheiroTags.EMENDAS_PROGRESSO, "37% das emendas indicadas já foram pagas")
+        no(DinheiroTags.EMENDAS_PROGRESSO, "37% do valor empenhado em emendas já foi pago")
         rule.onNodeWithTag(DinheiroTags.EMENDAS_LEGENDA).assert(hasText("37% pago. O resto depende do governo federal liberar."))
+        naoExistem(DinheiroTags.EMENDAS_NOTA)
+    }
+
+    @Test
+    fun `nota aparece tambem quando nada foi empenhado`() {
+        val emendas = AmostrasDinheiro.emendas(0).copy(nota = "Nota do servidor.")
+        setContent(conteudo.copy(dinheiro = AmostrasDinheiro.dinheiro(emendas = emendas)))
+
+        rule.onNodeWithTag(DinheiroTags.EMENDAS_VAZIO).assertExists()
+        rule.onNodeWithTag(DinheiroTags.EMENDAS_NOTA).assert(hasText("Nota do servidor."))
+    }
+
+    @Test
+    fun `nota das emendas e uma parada depois da lista`() {
+        val nota = "Inclui 1 emenda reindicada, de autoria original de Carlos Menezes."
+        setContent(conteudo.copy(dinheiro = AmostrasDinheiro.dinheiro(emendas = AmostrasDinheiro.emendas().copy(nota = nota))))
+
+        rule.onNodeWithTag("dinheiro_emendas_nota").assert(hasText(nota))
+        rule.onAllNodesWithText(nota).assertCountEquals(1)
+        val fimDaLista = rule.onNodeWithTag(DinheiroTags.EMENDAS_OUTROS).fetchSemanticsNode().boundsInRoot.bottom
+        assertTrue(rule.onNodeWithTag(DinheiroTags.EMENDAS_NOTA).fetchSemanticsNode().boundsInRoot.top >= fimDaLista)
     }
 
     @Test
@@ -293,7 +315,7 @@ class DinheiroSecaoA11yTest {
     fun `blocos vazios - cota sem meses some com categorias e fornecedores, emendas e patrimonio com frase`() {
         val d = AmostrasDinheiro.dinheiro(
             cota = AmostrasDinheiro.cota(meses = emptyList()),
-            emendas = AmostrasDinheiro.emendas(indicadas = 0),
+            emendas = AmostrasDinheiro.emendas(empenhadas = 0),
             patrimonio = AmostrasDinheiro.patrimonio(emptyList(), null),
         ).copy(patrimonio = AmostrasDinheiro.patrimonio())
         setContent(State(StatusDinheiro.Conteudo, d))
@@ -301,7 +323,7 @@ class DinheiroSecaoA11yTest {
         rule.onNodeWithTag(DinheiroTags.COTA_VAZIO).assert(hasText("Nenhum gasto da cota registrado em 2027 até agora."))
         rule.onNodeWithTag(DinheiroTags.CATEGORIAS_TITULO).assertDoesNotExist()
         rule.onNodeWithTag(DinheiroTags.FORNECEDORES_TITULO).assertDoesNotExist()
-        rule.onNodeWithTag(DinheiroTags.EMENDAS_VAZIO).assert(hasText("Nenhuma emenda indicada em 2027."))
+        rule.onNodeWithTag(DinheiroTags.EMENDAS_VAZIO).assert(hasText("Nenhuma emenda empenhada em 2027."))
         assertEquals(
             listOf("Ana Ribeiro", "Resumo do mandato em 2027", "Dinheiro", "Cota parlamentar em 2027", "Emendas", "Patrimônio declarado"),
             titulos(),
@@ -328,7 +350,7 @@ class DinheiroSecaoA11yTest {
             cabecalhoDaTela + listOf("Cota parlamentar em 2027", "Para onde foi", "Quem mais recebeu", "Patrimônio declarado"),
             titulos(),
         )
-        naoExistem(DinheiroTags.EMENDAS_TITULO, DinheiroTags.EMENDAS_VAZIO, DinheiroTags.EMENDAS_INDICADAS, DinheiroTags.EMENDAS_PROGRESSO)
+        naoExistem(DinheiroTags.EMENDAS_TITULO, DinheiroTags.EMENDAS_VAZIO, DinheiroTags.EMENDAS_EMPENHADAS, DinheiroTags.EMENDAS_PROGRESSO)
         rule.onNodeWithTag(DinheiroTags.COMO_LER).assertExists()
         no(DinheiroTags.FONTES, "Fontes: Câmara dos Deputados (cota, atualizada em 19 de novembro de 2027) e TSE (patrimônio, a cada eleição)")
     }
@@ -347,7 +369,7 @@ class DinheiroSecaoA11yTest {
         setContent(conteudo.copy(dinheiro = AmostrasDinheiro.dinheiro(emendas = AmostrasDinheiro.emendas(0), patrimonio = null)))
 
         naoExistem(DinheiroTags.PATRIMONIO_TITULO, DinheiroTags.PATRIMONIO_VAZIO, DinheiroTags.PATRIMONIO_NOTA)
-        rule.onNodeWithTag(DinheiroTags.EMENDAS_VAZIO).assert(hasText("Nenhuma emenda indicada em 2027."))
+        rule.onNodeWithTag(DinheiroTags.EMENDAS_VAZIO).assert(hasText("Nenhuma emenda empenhada em 2027."))
     }
 
     @Test
@@ -418,9 +440,9 @@ class DinheiroSecaoA11yTest {
         val t2022 = rule.onNodeWithTag(DinheiroTags.patrimonio(2022)).fetchSemanticsNode().boundsInRoot
         val t2026 = rule.onNodeWithTag(DinheiroTags.patrimonio(2026)).fetchSemanticsNode().boundsInRoot
         assertTrue("tiles empilhados", t2026.top >= t2022.bottom)
-        val indicou = rule.onNodeWithTag(DinheiroTags.EMENDAS_INDICADAS).fetchSemanticsNode().boundsInRoot
+        val empenhado = rule.onNodeWithTag(DinheiroTags.EMENDAS_EMPENHADAS).fetchSemanticsNode().boundsInRoot
         val pago = rule.onNodeWithTag(DinheiroTags.EMENDAS_PAGAS).fetchSemanticsNode().boundsInRoot
-        assertTrue("Indicou | Já pago empilha", pago.top >= indicou.bottom)
+        assertTrue("Empenhado | Já pago empilha", pago.top >= empenhado.bottom)
     }
 
     // --- Foco (exceção do a11y §1) ---

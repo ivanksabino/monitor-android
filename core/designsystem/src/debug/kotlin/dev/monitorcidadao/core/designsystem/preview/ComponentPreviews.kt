@@ -140,7 +140,7 @@ private fun ResumoPreview() = PreviewSurface {
         Triple("92%", "de presença", "92% de presença"),
         Triple("14", "projetos apresentados", "14 projetos apresentados"),
         Triple(format.moedaCompacta(11_234_018), "da cota em 2027", "${format.moedaPorExtenso(11_234_018)} da cota em 2027"),
-        Triple(format.moedaCompacta(840_000_000), "em emendas indicadas", "${format.moedaPorExtenso(840_000_000)} em emendas indicadas"),
+        Triple(format.moedaCompacta(840_000_000), "em emendas empenhadas", "${format.moedaPorExtenso(840_000_000)} em emendas empenhadas"),
     )
     Column(verticalArrangement = Arrangement.spacedBy(MonitorSpacing.sm)) {
         SectionHeader("Resumo do mandato em 2027", HeadingLevel.H2)

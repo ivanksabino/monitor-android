@@ -9,12 +9,12 @@ import dev.monitorcidadao.domain.Cota
 import dev.monitorcidadao.domain.DeclaracaoBens
 import dev.monitorcidadao.domain.Dinheiro
 import dev.monitorcidadao.domain.DinheiroDaPessoa
-import dev.monitorcidadao.domain.EmendaMunicipio
+import dev.monitorcidadao.domain.EmendaDestino
 import dev.monitorcidadao.domain.Emendas
 import dev.monitorcidadao.domain.FonteDado
 import dev.monitorcidadao.domain.Fornecedor
 import dev.monitorcidadao.domain.MesCota
-import dev.monitorcidadao.domain.OutrosMunicipios
+import dev.monitorcidadao.domain.OutrosDestinos
 import dev.monitorcidadao.domain.PatrimonioDeclarado
 import dev.monitorcidadao.domain.PessoaId
 import dev.monitorcidadao.domain.repository.DinheiroRepository
@@ -66,19 +66,19 @@ object AmostrasDinheiro {
         notasUrl = notasUrl.takeIf { meses.isNotEmpty() },
     )
 
-    fun emendas(indicadas: Long = 840_000_000) = if (indicadas == 0L) {
+    fun emendas(empenhadas: Long = 840_000_000) = if (empenhadas == 0L) {
         Emendas(Dinheiro(0), Dinheiro(0), 0, emptyList(), null)
     } else {
         Emendas(
-            indicadas = Dinheiro(indicadas),
+            empenhadas = Dinheiro(empenhadas),
             pagas = Dinheiro(310_000_000),
             pagoPct = 37,
-            porMunicipio = listOf(
-                EmendaMunicipio("2507507", "João Pessoa", "saúde", Dinheiro(120_000_000)),
-                EmendaMunicipio("2504009", "Campina Grande", "educação", Dinheiro(90_000_000)),
-                EmendaMunicipio("2510808", "Patos", "estradas", Dinheiro(60_000_000)),
+            porDestino = listOf(
+                EmendaDestino("PB", "Paraíba", "saúde", Dinheiro(240_000_000)),
+                EmendaDestino("PB", "Paraíba", "educação", Dinheiro(20_000_000)),
+                EmendaDestino(null, "Vários estados", "assistência social", Dinheiro(10_000_000)),
             ),
-            outros = OutrosMunicipios(11, Dinheiro(40_000_000)),
+            outros = OutrosDestinos(2, Dinheiro(40_000_000)),
         )
     }
 

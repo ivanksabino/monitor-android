@@ -38,6 +38,7 @@ class DtoFixturesTest {
         assertEquals(id, pessoa.id)
         assertEquals(20, pessoa.numeros?.presencaUltimas?.size)
         assertEquals(pessoa.resumo!!.cotaCentavos!!, pessoa.numeros!!.cotaCentavos)
+        assertEquals(pessoa.resumo!!.emendasEmpenhadasCentavos!!, pessoa.numeros!!.emendasEmpenhadasCentavos)
         assertTrue(pessoa.atualizadoEm.startsWith("2027-"))
     }
 
@@ -101,8 +102,8 @@ class DtoFixturesTest {
         assertEquals(2027, d.ano)
         assertEquals(3, d.fontes.size)
         assertTrue(d.atualizadoEm.startsWith("2027-11-19"))
-        // Regra do contrato: pagas = soma dos municípios + outros.
-        assertEquals(d.emendas!!.pagasCentavos, d.emendas!!.porMunicipio.sumOf { it.pagasCentavos } + (d.emendas!!.outros?.pagasCentavos ?: 0))
+        // Regra do contrato: pagas = soma dos destinos + outros.
+        assertEquals(d.emendas!!.pagasCentavos, d.emendas!!.porDestino.sumOf { it.pagasCentavos } + (d.emendas!!.outros?.pagasCentavos ?: 0))
     }
 
     @Test
@@ -112,7 +113,7 @@ class DtoFixturesTest {
             {"pessoa_id":"x","ano":2027,"casa":"assembleia","campo_novo":{"a":1},
              "cota":{"total_centavos":100,"media_mensal_centavos":100,"meses":[{"mes":"2027-01","centavos":100,"maior_item":null,"nota":null,"extra":true}],
                      "categorias":[{"id":"cripto","nome":"Ativos digitais","centavos":100}],"fornecedores":[],"notas_total":1,"notas_url":null},
-             "emendas":{"indicadas_centavos":0,"pagas_centavos":0,"pago_pct":0,"por_municipio":[],"outros":null},
+             "emendas":{"empenhadas_centavos":0,"pagas_centavos":0,"pago_pct":0,"por_destino":[],"outros":null},
              "patrimonio":{"declaracoes":[],"variacao_pct":null},
              "fontes":[],"atualizado_em":"2027-11-19T06:00:00-03:00"}
             """.trimIndent(),
@@ -127,12 +128,27 @@ class DtoFixturesTest {
     @Test
     fun `fixture vazia tem os tres blocos vazios e senadora tem uma declaracao`() {
         val vazio = decode<DinheiroDto>("dinheiro_cam-1001_vazio.json")
-        assertTrue(vazio.cota!!.meses.isEmpty() && vazio.emendas!!.indicadasCentavos == 0L && vazio.patrimonio!!.declaracoes.isEmpty())
+        assertTrue(vazio.cota!!.meses.isEmpty() && vazio.emendas!!.empenhadasCentavos == 0L && vazio.patrimonio!!.declaracoes.isEmpty())
         val senadora = decode<DinheiroDto>("dinheiro_sen-2001.json")
         assertEquals("senado", senadora.casa)
         assertEquals(listOf(2026), senadora.patrimonio!!.declaracoes.map { it.eleicao })
         assertNull(senadora.patrimonio!!.variacaoPct)
         assertEquals(-4, decode<DinheiroDto>("dinheiro_cam-1002.json").patrimonio!!.variacaoPct)
+    }
+
+    /** D-47: destino = estado + área, então a UF repete e pode faltar; a nota só vem com emenda reindicada. */
+    @Test
+    fun `emendas por destino com UF repetida, UF nula e nota`() {
+        val ana = decode<DinheiroDto>("dinheiro_cam-1001.json").emendas!!
+        assertEquals(840_000_000, ana.empenhadasCentavos)
+        assertEquals(listOf("PB" to "saúde", "PB" to "educação", null to "assistência social"), ana.porDestino.map { it.uf to it.area })
+        assertEquals("Vários estados", ana.porDestino.last().nome)
+        assertEquals(2, ana.outros!!.destinos)
+        assertNull(ana.nota)
+        assertEquals(
+            "Inclui 1 emenda reindicada, de autoria original de Carlos Menezes.",
+            decode<DinheiroDto>("dinheiro_sen-2001.json").emendas!!.nota,
+        )
     }
 
     /** D-41 e D-42: a parcial vem sem `emendas` e com um fornecedor pessoa física. */
@@ -158,7 +174,7 @@ class DtoFixturesTest {
         assertNull(ausente.emendas)
         assertNull(ausente.patrimonio)
 
-        val vazio = documento(""""cota":{"meses":[]},"emendas":{"indicadas_centavos":0},"patrimonio":{"declaracoes":[]},""")
+        val vazio = documento(""""cota":{"meses":[]},"emendas":{"empenhadas_centavos":0},"patrimonio":{"declaracoes":[]},""")
         assertTrue(vazio.cota != null && vazio.emendas != null && vazio.patrimonio != null)
     }
 

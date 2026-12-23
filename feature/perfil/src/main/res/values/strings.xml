@@ -43,8 +43,8 @@
     <string name="perfil_stat_cota_a11y">%1$s da cota em %2$d</string>
     <string name="perfil_stat_cota_legenda_sem_ano">da cota</string>
     <string name="perfil_stat_cota_a11y_sem_ano">%1$s da cota</string>
-    <string name="perfil_stat_emendas_legenda">em emendas indicadas</string>
-    <string name="perfil_stat_emendas_a11y">%1$s em emendas indicadas</string>
+    <string name="perfil_stat_emendas_legenda">em emendas empenhadas</string>
+    <string name="perfil_stat_emendas_a11y">%1$s em emendas empenhadas</string>
 
     <!-- Segmento sem nenhum número (D-39) -->
     <string name="perfil_numeros_indisponiveis">Ainda não temos estes números.</string>
@@ -62,7 +62,7 @@
     <string name="perfil_numeros_cota_a11y_sem_ano">Cota parlamentar: %1$s</string>
     <string name="perfil_numeros_emendas_chave" translatable="false">emendas_pagas</string>
     <string name="perfil_numeros_emendas_valor">%1$s / %2$s</string>
-    <string name="perfil_numeros_emendas_a11y">Emendas pagas: %1$s de %2$s indicados</string>
+    <string name="perfil_numeros_emendas_a11y">Emendas pagas: %1$s de %2$s empenhados</string>
     <string name="perfil_numeros_emendas_a11y_so_pagas">Emendas pagas: %1$s</string>
     <string name="perfil_numeros_patrimonio_chave" translatable="false">patrimonio_tse_%1$d</string>
     <string name="perfil_numeros_patrimonio_a11y">Patrimônio declarado ao TSE em %1$d: %2$s</string>
@@ -140,22 +140,22 @@
         <item quantity="other">Ver as %1$d notas no Senado</item>
     </plurals>
     <string name="dinheiro_emendas_titulo">Emendas</string>
-    <string name="dinheiro_emendas_indicou">Indicou</string>
+    <string name="dinheiro_emendas_empenhado">Empenhado</string>
     <string name="dinheiro_emendas_pago">Já pago</string>
-    <string name="dinheiro_emendas_vazio">Nenhuma emenda indicada em %1$d.</string>
+    <string name="dinheiro_emendas_vazio">Nenhuma emenda empenhada em %1$d.</string>
     <!-- D-22: valor primeiro -->
-    <string name="dinheiro_emendas_indicadas_a11y">%1$s, indicados em emendas</string>
+    <string name="dinheiro_emendas_empenhadas_a11y">%1$s, empenhados em emendas</string>
     <string name="dinheiro_emendas_pagas_a11y">%1$s, já pagos</string>
-    <string name="dinheiro_emendas_progresso_a11y">%1$d%% das emendas indicadas já foram pagas</string>
+    <string name="dinheiro_emendas_progresso_a11y">%1$d%% do valor empenhado em emendas já foi pago</string>
     <string name="dinheiro_emendas_legenda">%1$d%% pago. O resto depende do governo federal liberar.</string>
     <string name="dinheiro_emendas_legenda_nada">Nada pago ainda. O pagamento depende do governo federal liberar.</string>
     <string name="dinheiro_emendas_legenda_tudo">Tudo pago.</string>
     <string name="dinheiro_emenda_titulo">%1$s · %2$s</string>
-    <!-- D-28: os municípios somam o valor pago -->
+    <!-- D-28: os destinos somam o valor pago -->
     <string name="dinheiro_emenda_a11y">%1$s, %2$s, %3$s pagos</string>
     <plurals name="dinheiro_emendas_outros">
-        <item quantity="one">Outro %1$d município</item>
-        <item quantity="other">Outros %1$d municípios</item>
+        <item quantity="one">Outro destino</item>
+        <item quantity="other">Outros %1$d destinos</item>
     </plurals>
     <string name="dinheiro_emendas_outros_a11y">%1$s, %2$s pagos</string>
     <string name="dinheiro_patrimonio_titulo">Patrimônio declarado</string>

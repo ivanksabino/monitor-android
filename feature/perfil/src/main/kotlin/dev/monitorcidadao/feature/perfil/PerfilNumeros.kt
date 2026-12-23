@@ -105,7 +105,7 @@ private fun itensDoResumo(r: ResumoMandato): List<StatItem> {
                 },
             )
         },
-        r.emendasIndicadas?.let { emendas ->
+        r.emendasEmpenhadas?.let { emendas ->
             StatItem(
                 chave = "emendas",
                 valor = format.moedaCompacta(emendas.centavos),
@@ -234,20 +234,20 @@ private fun linhasDosNumeros(n: NumerosMandato, ano: Int?): List<LinhaDeDado> {
             )
         },
         n.emendasPagas?.let { pagas ->
-            val indicadas = n.emendasIndicadas
+            val empenhadas = n.emendasEmpenhadas
             val chave = stringResource(R.string.perfil_numeros_emendas_chave)
-            if (indicadas != null) {
+            if (empenhadas != null) {
                 LinhaDeDado(
                     chave = chave,
                     valor = stringResource(
                         R.string.perfil_numeros_emendas_valor,
                         format.moedaCompacta(pagas.centavos),
-                        format.moedaCompacta(indicadas.centavos),
+                        format.moedaCompacta(empenhadas.centavos),
                     ),
                     falado = stringResource(
                         R.string.perfil_numeros_emendas_a11y,
                         format.moedaPorExtenso(pagas.centavos),
-                        format.moedaPorExtenso(indicadas.centavos),
+                        format.moedaPorExtenso(empenhadas.centavos),
                     ),
                 )
             } else {

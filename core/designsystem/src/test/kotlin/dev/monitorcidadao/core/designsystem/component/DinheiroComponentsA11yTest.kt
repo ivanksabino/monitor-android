@@ -173,11 +173,11 @@ class DinheiroComponentsA11yTest {
     fun `ProportionBar informativa e imagem e a decorativa sai da arvore`() {
         setContent {
             Box {
-                ProportionBar(0.37f, Modifier.testTag("info"), accessibilityLabel = "37% das emendas indicadas já foram pagas")
+                ProportionBar(0.37f, Modifier.testTag("info"), accessibilityLabel = "37% do valor empenhado em emendas já foi pago")
                 ProportionBar(0.5f, Modifier.testTag("deco"))
             }
         }
-        rule.onNodeWithTag("info").assert(hasRole(Role.Image)).assert(hasContentDescription("37% das emendas indicadas já foram pagas"))
+        rule.onNodeWithTag("info").assert(hasRole(Role.Image)).assert(hasContentDescription("37% do valor empenhado em emendas já foi pago"))
         val deco = rule.onNodeWithTag("deco").fetchSemanticsNode()
         assertNull(deco.config.getOrNull(SemanticsProperties.ContentDescription))
         assertFalse(rule.noDeAcessibilidade("deco").isImportantForAccessibility && rule.noDeAcessibilidade("deco").contentDescription != null)

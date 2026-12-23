@@ -41,7 +41,7 @@ object Amostras {
             presencaUltimas = List(20) { it != 5 && it != 14 },
             cota = Dinheiro(11_234_018),
             emendasPagas = Dinheiro(310_000_000),
-            emendasIndicadas = Dinheiro(840_000_000),
+            emendasEmpenhadas = Dinheiro(840_000_000),
             patrimonioTse = Patrimonio(2026, Dinheiro(124_000_000)),
             votouComPartidoPct = 94,
             fontes = listOf("Câmara dos Deputados", "TSE", "Portal da Transparência"),

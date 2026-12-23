@@ -15,12 +15,12 @@ import dev.monitorcidadao.domain.Cota
 import dev.monitorcidadao.domain.DeclaracaoBens
 import dev.monitorcidadao.domain.Dinheiro
 import dev.monitorcidadao.domain.DinheiroDaPessoa
-import dev.monitorcidadao.domain.EmendaMunicipio
+import dev.monitorcidadao.domain.EmendaDestino
 import dev.monitorcidadao.domain.Emendas
 import dev.monitorcidadao.domain.FonteDado
 import dev.monitorcidadao.domain.Fornecedor
 import dev.monitorcidadao.domain.MesCota
-import dev.monitorcidadao.domain.OutrosMunicipios
+import dev.monitorcidadao.domain.OutrosDestinos
 import dev.monitorcidadao.domain.PatrimonioDeclarado
 import dev.monitorcidadao.domain.PessoaId
 import kotlinx.serialization.SerializationException
@@ -66,11 +66,12 @@ private fun CotaDto.paraDominio() = Cota(
 )
 
 private fun EmendasDto.paraDominio() = Emendas(
-    indicadas = Dinheiro(indicadasCentavos),
+    empenhadas = Dinheiro(empenhadasCentavos),
     pagas = Dinheiro(pagasCentavos),
     pagoPct = pagoPct.coerceIn(0, 100),
-    porMunicipio = porMunicipio.map { EmendaMunicipio(it.ibge, it.municipio, it.area, Dinheiro(it.pagasCentavos)) },
-    outros = outros?.let { OutrosMunicipios(it.municipios, Dinheiro(it.pagasCentavos)) },
+    porDestino = porDestino.map { EmendaDestino(it.uf, it.nome, it.area, Dinheiro(it.pagasCentavos)) },
+    outros = outros?.let { OutrosDestinos(it.destinos, Dinheiro(it.pagasCentavos)) },
+    nota = nota?.ifBlank { null },
 )
 
 private fun PatrimonioDeclaradoDto.paraDominio() = PatrimonioDeclarado(

@@ -26,7 +26,7 @@ class AdaptiveGridLayoutTest {
     fun `cards da mesma linha tem a mesma altura`() {
         val itens = listOf(
             "curto" to "de presença",
-            "longo" to "em emendas indicadas ao orçamento da União em 2027",
+            "longo" to "em emendas empenhadas ao orçamento da União em 2027",
         )
         rule.setContent {
             MonitorTheme(darkTheme = false, reduceMotion = true, screenReaderEnabled = false, announcer = A11yAnnouncer.None) {

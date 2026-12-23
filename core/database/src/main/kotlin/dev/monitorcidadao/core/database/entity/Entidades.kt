@@ -35,14 +35,14 @@ data class ResumoColunas(
     @ColumnInfo(name = "presenca_pct") val presencaPct: Int?,
     @ColumnInfo(name = "projetos_apresentados") val projetosApresentados: Int?,
     @ColumnInfo(name = "cota_centavos") val cotaCentavos: Long?,
-    @ColumnInfo(name = "emendas_indicadas_centavos") val emendasIndicadasCentavos: Long?,
+    @ColumnInfo(name = "emendas_empenhadas_centavos") val emendasEmpenhadasCentavos: Long?,
 )
 
 data class NumerosColunas(
     @ColumnInfo(name = "presenca_ultimas") val presencaUltimas: List<Boolean>,
     @ColumnInfo(name = "cota_centavos") val cotaCentavos: Long?,
     @ColumnInfo(name = "emendas_pagas_centavos") val emendasPagasCentavos: Long?,
-    @ColumnInfo(name = "emendas_indicadas_centavos") val emendasIndicadasCentavos: Long?,
+    @ColumnInfo(name = "emendas_empenhadas_centavos") val emendasEmpenhadasCentavos: Long?,
     @ColumnInfo(name = "patrimonio_tse_ano") val patrimonioTseAno: Int?,
     @ColumnInfo(name = "patrimonio_tse_centavos") val patrimonioTseCentavos: Long?,
     @ColumnInfo(name = "votou_com_partido_pct") val votouComPartidoPct: Int?,

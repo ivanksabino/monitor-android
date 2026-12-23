@@ -53,14 +53,14 @@ private fun ResumoDto.paraDominio() = ResumoMandato(
     presencaPct = presencaPct,
     projetosApresentados = projetosApresentados,
     cota = cotaCentavos?.let(::Dinheiro),
-    emendasIndicadas = emendasIndicadasCentavos?.let(::Dinheiro),
+    emendasEmpenhadas = emendasEmpenhadasCentavos?.let(::Dinheiro),
 )
 
 private fun NumerosDto.paraDominio() = NumerosMandato(
     presencaUltimas = presencaUltimas.orEmpty(),
     cota = cotaCentavos?.let(::Dinheiro),
     emendasPagas = emendasPagasCentavos?.let(::Dinheiro),
-    emendasIndicadas = emendasIndicadasCentavos?.let(::Dinheiro),
+    emendasEmpenhadas = emendasEmpenhadasCentavos?.let(::Dinheiro),
     patrimonioTse = patrimonioOuNull(patrimonioTse?.ano, patrimonioTse?.centavos),
     votouComPartidoPct = votouComPartidoPct,
     fontes = fontes.orEmpty(),

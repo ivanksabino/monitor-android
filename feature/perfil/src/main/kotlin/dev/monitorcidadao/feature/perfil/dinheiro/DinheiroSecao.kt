@@ -86,11 +86,12 @@ object DinheiroTags {
     const val FORNECEDORES_TITULO = "dinheiro_fornecedores_titulo"
     const val VER_NOTAS = "dinheiro_ver_notas"
     const val EMENDAS_TITULO = "dinheiro_emendas_titulo"
-    const val EMENDAS_INDICADAS = "dinheiro_emendas_indicadas"
+    const val EMENDAS_EMPENHADAS = "dinheiro_emendas_empenhadas"
     const val EMENDAS_PAGAS = "dinheiro_emendas_pagas"
     const val EMENDAS_PROGRESSO = "dinheiro_emendas_progresso"
     const val EMENDAS_LEGENDA = "dinheiro_emendas_legenda"
     const val EMENDAS_OUTROS = "dinheiro_emendas_outros"
+    const val EMENDAS_NOTA = "dinheiro_emendas_nota"
     const val EMENDAS_VAZIO = "dinheiro_emendas_vazio"
     const val PATRIMONIO_TITULO = "dinheiro_patrimonio_titulo"
     const val PATRIMONIO_NOTA = "dinheiro_patrimonio_nota"
@@ -102,7 +103,9 @@ object DinheiroTags {
     fun mes(anoMes: String) = "dinheiro_cota_mes_$anoMes"
     fun categoria(id: String) = "dinheiro_categoria_$id"
     fun fornecedor(id: String) = "dinheiro_fornecedor_$id"
-    fun emenda(ibge: String) = "dinheiro_emenda_$ibge"
+
+    /** `dinheiro_emenda_1` a `_3`: posição na lista (D-47). */
+    fun emenda(posicao: String) = "dinheiro_emenda_$posicao"
     fun patrimonio(eleicao: Int) = "dinheiro_patrimonio_$eleicao"
 }
 
@@ -376,23 +379,24 @@ private fun CardEmendas(d: DinheiroDaPessoa, e: Emendas) {
                 color = colors.body,
                 modifier = Modifier.padding(top = MonitorSpacing.sm).testTag(DinheiroTags.EMENDAS_VAZIO),
             )
+            NotaEmendas(e.nota)
             return@Card
         }
-        // "Indicou" e "Já pago" = DOIS elementos, valor primeiro (D-22); em fonte grande, um embaixo do outro.
-        val indicou: @Composable (Modifier) -> Unit = { m ->
-            RotuloValor(textos.indicouRotulo, textos.valorVisual(e.indicadas), m.testTag(DinheiroTags.EMENDAS_INDICADAS).a11yElement(textos.indicadasFalado(e)))
+        // "Empenhado" e "Já pago" = DOIS elementos, valor primeiro (D-22); em fonte grande, um embaixo do outro.
+        val empenhado: @Composable (Modifier) -> Unit = { m ->
+            RotuloValor(textos.empenhadoRotulo, textos.valorVisual(e.empenhadas), m.testTag(DinheiroTags.EMENDAS_EMPENHADAS).a11yElement(textos.empenhadasFalado(e)))
         }
         val pago: @Composable (Modifier) -> Unit = { m ->
             RotuloValor(textos.pagoRotulo, textos.valorVisual(e.pagas), m.testTag(DinheiroTags.EMENDAS_PAGAS).a11yElement(textos.pagasFalado(e)))
         }
         if (isAccessibilityFontScale()) {
             Column(Modifier.padding(top = MonitorSpacing.sm)) {
-                indicou(Modifier)
+                empenhado(Modifier)
                 pago(Modifier)
             }
         } else {
             Row(Modifier.fillMaxWidth().padding(top = MonitorSpacing.sm), horizontalArrangement = Arrangement.SpaceBetween) {
-                indicou(Modifier)
+                empenhado(Modifier)
                 pago(Modifier)
             }
         }
@@ -410,7 +414,7 @@ private fun CardEmendas(d: DinheiroDaPessoa, e: Emendas) {
             modifier = Modifier.padding(top = MonitorSpacing.xs).testTag(DinheiroTags.EMENDAS_LEGENDA),
         )
         Column(Modifier.padding(top = MonitorSpacing.md)) {
-            textos.municipios(e).forEach { linha ->
+            textos.destinos(e).forEach { linha ->
                 ValueRow(
                     title = linha.titulo,
                     value = linha.valor,
@@ -422,10 +426,23 @@ private fun CardEmendas(d: DinheiroDaPessoa, e: Emendas) {
                 )
             }
         }
+        NotaEmendas(e.nota)
     }
 }
 
-/** "Indicou **R$ 8,4 mi**". */
+/** Texto pronto do servidor no fim do card (emenda reindicada, D-47): UMA parada, só quando vem. */
+@Composable
+private fun NotaEmendas(nota: String?) {
+    if (nota == null) return
+    Text(
+        nota,
+        style = MonitorType.caption,
+        color = Monitor.colors.muted,
+        modifier = Modifier.padding(top = MonitorSpacing.sm).testTag(DinheiroTags.EMENDAS_NOTA),
+    )
+}
+
+/** "Empenhado **R$ 8,4 mi**". */
 @Composable
 private fun RotuloValor(rotulo: String, valor: String, modifier: Modifier) {
     val colors = Monitor.colors

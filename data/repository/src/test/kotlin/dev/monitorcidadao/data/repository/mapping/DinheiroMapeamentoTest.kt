@@ -56,6 +56,7 @@ class DinheiroMapeamentoTest {
         assertEquals(Casa.Senado, lucia.casa)
         assertEquals(1, lucia.patrimonio!!.declaracoes.size)
         assertNull(lucia.patrimonio!!.variacaoPct)
+        assertEquals("Inclui 1 emenda reindicada, de autoria original de Carlos Menezes.", lucia.emendas!!.nota)
         assertTrue(dto("dinheiro_cam-1001_vazio.json").paraDominio().vazio)
     }
 
@@ -95,6 +96,12 @@ class DinheiroMapeamentoTest {
         val cota = original.cota!!
         val d = original.copy(cota = cota.copy(fornecedores = cota.fornecedores.map { it.copy(cpf = " ") })).paraDominio()
         assertTrue(d.cota!!.fornecedores.all { it.cpf == null })
+    }
+
+    @Test
+    fun `nota das emendas em branco conta como ausente`() {
+        val original = dto("dinheiro_sen-2001.json")
+        assertNull(original.copy(emendas = original.emendas!!.copy(nota = " ")).paraDominio().emendas!!.nota)
     }
 
     /** O banco não pode confundir os dois: ausente some da tela, vazio mostra a frase. */
