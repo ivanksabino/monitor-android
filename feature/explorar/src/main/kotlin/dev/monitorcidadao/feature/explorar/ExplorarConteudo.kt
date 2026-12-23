@@ -67,7 +67,7 @@ internal fun ListaFiscalizar.fonte(uf: UF): List<String> {
             stringResource(R.string.explorar_fonte_em_breve),
         )
         ListaFiscalizar.Emendas -> listOf(
-            stringResource(R.string.explorar_fonte_por_municipio_da_uf, daUf),
+            stringResource(R.string.explorar_fonte_por_area_da_bancada, daUf),
             stringResource(R.string.explorar_fonte_portal_transparencia),
             stringResource(R.string.explorar_fonte_em_breve),
         )

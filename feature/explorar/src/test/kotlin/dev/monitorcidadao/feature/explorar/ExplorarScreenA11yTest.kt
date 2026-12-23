@@ -305,7 +305,7 @@ class ExplorarScreenA11yTest {
         no(ExplorarTags.lista(ListaFiscalizar.Projetos), "Projetos que andaram na semana. Câmara e Senado, em breve")
         no(
             ExplorarTags.lista(ListaFiscalizar.Emendas),
-            "Para onde foram as emendas da bancada. Por município de Pernambuco, Portal da Transparência, em breve",
+            "Para onde foram as emendas da bancada. Por área, bancada de Pernambuco, Portal da Transparência, em breve",
         )
         no(ExplorarTags.LISTAS_NOTA, "As listas mostram o dado como saiu da fonte, sem nota nem selo de bom ou ruim. Cada número abre a origem.")
         // Slugs dos ids iguais aos do iOS.
@@ -334,7 +334,7 @@ class ExplorarScreenA11yTest {
                 "explorar_lista_gastos_cota" to listOf("Maiores gastos da cota", "Deputados da Paraíba · Câmara · em breve"),
                 "explorar_lista_projetos_semana" to listOf("Projetos que andaram na semana", "Câmara e Senado · em breve"),
                 "explorar_lista_emendas_bancada" to
-                    listOf("Para onde foram as emendas da bancada", "Por município da Paraíba · Portal da Transparência · em breve"),
+                    listOf("Para onde foram as emendas da bancada", "Por área, bancada da Paraíba · Portal da Transparência · em breve"),
             ),
             visiveis,
         )

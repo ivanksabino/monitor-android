@@ -73,7 +73,7 @@
     <string name="explorar_lista_emendas">Para onde foram as emendas da bancada</string>
     <!-- Partes da linha de fonte; %1$s = UF com preposição ("da Paraíba") -->
     <string name="explorar_fonte_deputados_da_uf">Deputados %1$s</string>
-    <string name="explorar_fonte_por_municipio_da_uf">Por município %1$s</string>
+    <string name="explorar_fonte_por_area_da_bancada">Por área, bancada %1$s</string>
     <string name="explorar_fonte_camara">Câmara</string>
     <string name="explorar_fonte_camara_e_senado">Câmara e Senado</string>
     <string name="explorar_fonte_portal_transparencia">Portal da Transparência</string>
